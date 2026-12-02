@@ -48,7 +48,7 @@
     "react-i18next": "^16.0.0",
     "react-konva": "^19.2.5",
     "react-markdown": "^10.1.0",
-    "react-router": "^8.3.0",
+    "react-router": "^8.5.1",
     "recharts": "^3.9.2",
     "rehype-raw": "^7.0.0",
     "uuid": "^13.0.0"
