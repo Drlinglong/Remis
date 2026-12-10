@@ -4,7 +4,7 @@ from typing import List, Optional, Dict, Any, Sequence
 from contextlib import asynccontextmanager
 from sqlmodel import select, col
 from sqlmodel.ext.asyncio.session import AsyncSession
-from sqlalchemy import update
+from sqlalchemy import text, update
 from sqlalchemy.orm import selectinload
 from scripts.core.db_models import (
     ActivityLog,
@@ -16,7 +16,7 @@ from scripts.core.db_models import (
     ProjectWatchFileSnapshot,
     SteamWorkshopWorkspace,
 )
-from scripts.app_settings import PROJECTS_DB_PATH, relativize_path, resolve_path
+from scripts.app_settings import relativize_path, resolve_path
 import uuid
 
 logger = logging.getLogger(__name__)
@@ -28,6 +28,10 @@ def normalize_project_file_status(status: Optional[str]) -> Optional[str]:
     return status
 
 
+class ProjectHasContextArchiveError(RuntimeError):
+    """Explicit archive removal is required before project deletion."""
+
+
 class ProjectRepository:
     """
     Persistence layer for Projects and Project Files using Async SQLModel.
@@ -35,7 +39,7 @@ class ProjectRepository:
     Returns Pydantic Models (Project, ProjectFile) where applicable.
     """
     
-    def __init__(self, db_path: str = PROJECTS_DB_PATH):
+    def __init__(self, db_path: Optional[str] = None):
         self.db_path = db_path
 
     @asynccontextmanager
@@ -44,7 +48,7 @@ class ProjectRepository:
             yield session
         else:
             from scripts.core.db_manager import db_manager
-            async for local_session in db_manager.get_async_session():
+            async for local_session in db_manager.get_async_session(self.db_path):
                 local_session.info["_remis_repository_owns_session"] = True
                 yield local_session
                 break
@@ -320,6 +324,19 @@ class ProjectRepository:
             try:
                 from sqlalchemy import delete
 
+                context = await session.execute(text("""
+                    SELECT EXISTS (
+                        SELECT 1 FROM context_analysis_runs WHERE project_id = :project_id
+                        UNION ALL SELECT 1 FROM context_releases WHERE project_id = :project_id
+                        UNION ALL SELECT 1 FROM context_drafts WHERE project_id = :project_id
+                        UNION ALL SELECT 1 FROM context_source_items WHERE project_id = :project_id
+                        UNION ALL SELECT 1 FROM context_aggregates WHERE project_id = :project_id
+                    )
+                """), {"project_id": project_id})
+                if context.scalar_one():
+                    raise ProjectHasContextArchiveError(
+                        "Remove this project's Mod Context archive before deleting the project."
+                    )
                 await session.execute(
                     update(SteamWorkshopWorkspace)
                     .where(SteamWorkshopWorkspace.project_id == project_id)

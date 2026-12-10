@@ -1,12 +1,16 @@
 import pytest
 import json
 import os
+import sqlite3
 from unittest.mock import MagicMock, patch, AsyncMock
 from fastapi.testclient import TestClient
 from scripts.routers import projects as projects_router
 from scripts.schemas.project import IncrementalUpdateRequest
 from scripts.shared.state import tasks
 from scripts.web_server import app
+from scripts.core.db_migrations import migrate_main_database
+from scripts.core.project_manager import ProjectManager
+from scripts.core.repositories.context_archive_repository import ContextArchiveRepository
 
 # We Mock the project_manager in the router module
 @pytest.fixture
@@ -46,6 +50,35 @@ def test_read_projects(mock_project_manager):
     assert response.status_code == 200
     assert response.json() == [{"project_id": "1", "name": "Test Project", "status": "active"}]
     mock_project_manager.get_projects.assert_called_once()
+
+
+def test_project_delete_preserves_context_until_explicit_removal(tmp_path, monkeypatch):
+    db = str(tmp_path / "projects.sqlite")
+    source = tmp_path / "source"
+    source.mkdir()
+    migrate_main_database(db)
+    with sqlite3.connect(db) as conn:
+        conn.execute(
+            "INSERT INTO projects (project_id, name, game_id, source_path, source_language, status) "
+            "VALUES ('p', 'Fixture', 'victoria3', ?, 'en', 'active')",
+            (str(source),),
+        )
+        conn.execute("""
+            INSERT INTO context_analysis_runs
+                (run_id, project_id, source_snapshot_hash, config_fingerprint, phase, status, created_at, updated_at)
+            VALUES ('r', 'p', 'hash', 'cfg', 'extraction', 'failed', '2026-01-01', '2026-01-01')
+        """)
+    monkeypatch.setattr(projects_router, "project_manager", ProjectManager(db_path=db))
+    client = TestClient(app)
+    blocked = client.delete("/api/project/p?delete_files=true")
+    assert blocked.status_code == 409
+    assert "Mod Context archive" in blocked.json()["detail"]
+    assert source.is_dir()
+
+    assert ContextArchiveRepository(db).remove_project_archive("p")["removed"]
+    assert client.delete("/api/project/p").status_code == 200
+    assert client.delete("/api/project/p").status_code == 404
+    assert source.is_dir()
 
 
 def test_upload_translations_exposes_archive_write_failure(mock_project_manager):

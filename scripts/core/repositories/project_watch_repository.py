@@ -7,12 +7,12 @@ from sqlalchemy import delete, text
 from sqlmodel import select, col
 from sqlmodel.ext.asyncio.session import AsyncSession
 
-from scripts.app_settings import PROJECTS_DB_PATH, relativize_path, resolve_path
+from scripts.app_settings import relativize_path, resolve_path
 from scripts.core.db_models import ProjectWatch, ProjectWatchFileSnapshot
 
 
 class ProjectWatchRepository:
-    def __init__(self, db_path: str = PROJECTS_DB_PATH):
+    def __init__(self, db_path: Optional[str] = None):
         self.db_path = db_path
 
     @asynccontextmanager
@@ -21,7 +21,7 @@ class ProjectWatchRepository:
             yield session
         else:
             from scripts.core.db_manager import db_manager
-            async for local_session in db_manager.get_async_session():
+            async for local_session in db_manager.get_async_session(self.db_path):
                 local_session.info["_remis_repository_owns_session"] = True
                 yield local_session
                 break
