@@ -69,7 +69,7 @@ class IncrementalBuildService:
             delta_indices = record["key_delta_indices"]
             canonical_entries = fd.get("canonical_entries", ())
 
-            ai_results = translated_results.get(fd["file_path"] if structured else filename, [])
+            ai_results = translated_results.get(fd["file_path"], [])
             if (structured or is_surviving_mars) and len(ai_results) != len(delta_indices):
                 raise ValueError(f"Incomplete incremental translations for {fd['file_path']}")
             baseline = [entry["translation"] or "" for entry in full_entries] if shell else None
@@ -132,13 +132,12 @@ class IncrementalBuildService:
                     game_profile=game_profile,
                 )
                 written_files.append(out_path)
-            except Exception as e:
-                logger.error(f"Failed to rebuild file {filename}: {e}")
-                if structured or is_surviving_mars:
+            except Exception:
+                if not shell:
                     raise
-                if shell:
-                    warnings.append(self._shell_warning(fd, "output_write_failed"))
-                    all_translations = baseline
+                logger.exception("Failed to rebuild shell localization file %s", fd["file_path"])
+                warnings.append(self._shell_warning(fd, "output_write_failed"))
+                all_translations = baseline
 
             self._record_archive_file(fd, full_entries, all_translations, archive_files_data, archive_results)
 

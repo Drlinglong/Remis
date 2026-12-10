@@ -12,6 +12,7 @@ from scripts.core.services.translation_recovery_service import TranslationRecove
 from scripts.core.services.agent_incremental_plan_service import (
     preview_for_request, bind_incremental_preview, create_incremental_dry_plan,
 )
+from scripts.core.services.agent_incremental_preview_service import UnsupportedIncrementalShellError
 
 
 @dataclass(frozen=True)
@@ -80,7 +81,7 @@ def _game_plan_support(request, plan):
     inspection = plan.get("inspection") or {}
     game_id = inspection.get("game_id")
     support = get_game_support(game_id) if game_id else {}
-    if request.custom_lang_config and (
+    if game_id and request.custom_lang_config and (
         support.get("shell_languages_supported") is False
         or (request.workflow == "incremental" and not supports_incremental_shell(game_id))
     ):
@@ -105,6 +106,8 @@ async def _preview_incremental_request(request):
     _game_plan_support(request, {})
     try:
         return await preview_for_request(request)
+    except UnsupportedIncrementalShellError as exc:
+        raise AgentTranslationPlanError(400, "unsupported_shell_language", str(exc)) from exc
     except (ValueError, FileNotFoundError) as exc:
         raise AgentTranslationPlanError(400, "incremental_preview_invalid", str(exc)) from exc
 

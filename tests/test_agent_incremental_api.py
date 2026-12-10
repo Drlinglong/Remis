@@ -119,6 +119,42 @@ def test_reviewed_fingerprint_is_required_to_still_match(scenario):
     assert "stale" in response.json()["detail"]["message"]
 
 
+@pytest.mark.parametrize("dry_run", [True, False])
+def test_shell_incremental_plan_checks_the_project_game(scenario, monkeypatch, dry_run):
+    client, project, new = scenario
+    shell = {"name": "Italian", "code": "custom", "key": "l_english", "folder_prefix": "it-"}
+    body = {"project_id": project["project_id"], "workflow": "incremental",
+            "custom_source_path": str(new), "target_lang_codes": ["custom"],
+            "custom_lang_config": shell, "dry_run": dry_run,
+            "api_provider": "lm_studio", "model": "offline", "translation_context_mode": "none"}
+
+    async def plan_factory(**kwargs):
+        kwargs["custom_lang_config"] = kwargs["custom_lang_config"].model_dump()
+        return {"execution_args": kwargs, "inspection": {"game_id": project["game_id"]}}
+
+    provider_plan = AsyncMock(side_effect=plan_factory)
+    monkeypatch.setattr(agent_router, "create_translation_plan", provider_plan)
+    monkeypatch.setattr(agent_router, "translation_context_readiness", type("Readiness", (), {
+        "inspect": AsyncMock(return_value={"status": "ready", "can_start": True}),
+    })())
+    unsupported = client.post("/api/agent/jobs/plan", json=body)
+    assert unsupported.status_code == 400
+    assert unsupported.json()["detail"]["code"] == "unsupported_shell_language"
+    provider_plan.assert_not_called()
+
+    project["game_id"] = "victoria3"
+    loc = new / "localization" / "english" / "ui_l_english.yml"
+    loc.parent.mkdir(parents=True)
+    loc.write_text('l_english:\n title:0 "Updated"\n', encoding="utf-8-sig")
+    monkeypatch.setattr(preview_service.IncrementalArchiveService, "get_language_entries",
+                        lambda *args, **kwargs: [])
+    supported = client.post("/api/agent/jobs/plan", json=body)
+    assert supported.status_code == 200, supported.text
+    assert supported.json()["requires_approval"] is not dry_run
+    assert supported.json()["translation"]["incremental_preview"]["summary"]["new"] == 1
+    assert provider_plan.await_count == int(not dry_run)
+
+
 def test_legacy_task_result_includes_entry_counts_and_details():
     from scripts.core.services.incremental_result_service import build_incremental_task_result
     fields = {"file_summaries": [{"dirty_entries": [{"key": "7", "status": "new"}]}],

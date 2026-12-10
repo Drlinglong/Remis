@@ -209,7 +209,7 @@ def test_build_output_reuses_old_translation_and_applies_ai_result(tmp_path):
     build_service = IncrementalBuildService()
     result = build_service.build_language_output(
         processing_records=processing_records,
-        translated_results={"sample_l_english.yml": ["New Alpha"]},
+        translated_results={file_data["file_path"]: ["New Alpha"]},
         source_path=str(source_root),
         lang_output_dir=tmp_path / "output_mod",
         source_lang_info={"code": "en", "key": "l_english"},
