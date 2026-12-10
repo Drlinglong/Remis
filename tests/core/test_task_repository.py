@@ -1,4 +1,7 @@
 from datetime import datetime, timedelta, timezone
+import sqlite3
+
+import pytest
 
 from scripts.core.db_migrations import migrate_main_database
 from scripts.core.repositories.task_repository import TaskRepository
@@ -261,6 +264,49 @@ def test_hydration_interrupts_orphaned_translation_and_non_resumable_tasks(tmp_p
         task_state.configure_repository(None)
         task_state.tasks.clear()
         task_state.tasks.update(previous_tasks)
+
+
+@pytest.mark.parametrize("kind", [
+    "glossary_merge", "glossary_health_check", "model_arena", "model_arena_retry", "agent_workshop_scan",
+])
+def test_hydration_releases_dedupe_for_interrupted_worker(tmp_path, monkeypatch, kind):
+    db = str(tmp_path / "tasks.sqlite")
+    migrate_main_database(db)
+    repo = TaskRepository(db)
+    monkeypatch.setattr(task_state, "tasks", {})
+    try:
+        task_state.configure_repository(repo)
+        task_state.create_task("task", status="queued", fields={"kind": kind}, dedupe_key="operation")
+        task_state.configure_repository(TaskRepository(db), hydrate=True, replace=True)
+        assert repo.get_task("task")["status"] == "interrupted"
+        assert task_state.find_active_task_by_dedupe_key("operation") is None
+    finally:
+        task_state.configure_repository(None)
+
+
+def test_hydration_continues_after_one_translation_cannot_be_saved(tmp_path, monkeypatch):
+    db = str(tmp_path / "tasks.sqlite")
+    migrate_main_database(db)
+    repo = TaskRepository(db)
+    monkeypatch.setattr(task_state, "tasks", {})
+    try:
+        task_state.configure_repository(repo)
+        for task_id, kind in [("first", "translation"), ("second", "incremental_translation")]:
+            task_state.create_task(task_id, status="processing", fields={"kind": kind})
+        first, second = [task["task_id"] for task in repo.list_tasks(statuses={"processing"})]
+        save_task = repo.save_task
+
+        def fail_first(task, **kwargs):
+            if task["task_id"] == first:
+                raise sqlite3.OperationalError("fixture write unavailable")
+            return save_task(task, **kwargs)
+
+        monkeypatch.setattr(repo, "save_task", fail_first)
+        task_state.configure_repository(repo, hydrate=True, replace=True)
+        assert repo.get_task(first)["status"] == "processing"
+        assert repo.get_task(second)["status"] == "interrupted"
+    finally:
+        task_state.configure_repository(None)
 
 
 def test_hydration_interrupts_persisted_reference_maintenance_and_releases_dedupe(tmp_path):

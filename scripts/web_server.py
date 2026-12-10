@@ -119,9 +119,11 @@ try:
     from scripts.core.db_initializer import initialize_database
     initialize_database()
     from scripts.app_settings import REMIS_DB_PATH
+    from scripts.core.repositories.model_arena_restart import recover_interrupted_arena_runs
     from scripts.core.repositories.task_repository import TaskRepository
     from scripts.shared import task_state
 
+    recover_interrupted_arena_runs(REMIS_DB_PATH)
     task_state.configure_repository(TaskRepository(REMIS_DB_PATH), hydrate=True)
 except Exception as e:
     panic_log(f"INIT CRASH: {e}")

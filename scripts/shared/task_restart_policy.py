@@ -39,6 +39,12 @@ def restart_recovery(task: Dict[str, Any]) -> Optional[tuple[str, str, bool]]:
             "This reference library task cannot resume automatically. Review the current library state before retrying.",
             False,
         )
+    if kind in {"glossary_merge", "glossary_health_check", "model_arena", "model_arena_retry", "agent_workshop_scan"}:
+        return (
+            "The app restarted before this task finished.",
+            "Return to the workflow to check the current result and retry if needed.",
+            False,
+        )
     if kind in {"neologism_mining", "context_archive_analysis"}:
         return (
             "The app restarted before this context-analysis task finished.",
