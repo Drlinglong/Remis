@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
+import { useGlossaryMergePreview } from '../../hooks/useGlossaryMergePreview';
+import { useGlossaryHealthApproval } from '../../hooks/useGlossaryHealthApproval';
 import {
     ActionIcon,
     Alert,
@@ -60,11 +62,9 @@ const GlossaryOperations = ({
     const [mergeTargetName, setMergeTargetName] = useState('');
     const [mergeTargetId, setMergeTargetId] = useState(null);
     const [conflictStrategy, setConflictStrategy] = useState('skip_conflicts');
-    const [mergePreview, setMergePreview] = useState(null);
     const [healthOpened, setHealthOpened] = useState(false);
     const [targetLang, setTargetLang] = useState(null);
     const [includeAiAdvice, setIncludeAiAdvice] = useState(false);
-    const [confirmModelUsage, setConfirmModelUsage] = useState(false);
     const [provider, setProvider] = useState(null);
     const [model, setModel] = useState(null);
     const [concurrencyLimit, setConcurrencyLimit] = useState('1');
@@ -111,31 +111,21 @@ const GlossaryOperations = ({
         setMergeTargetMode('new');
         setMergeTargetId(null);
         setConflictStrategy('skip_conflicts');
-        setMergePreview(null);
         setMergeOpened(true);
     };
 
-    const mergeOptions = () => ({
+    const mergeOptions = {
         target_mode: mergeTargetMode,
-        target_glossary_id: mergeTargetMode === 'existing' && mergeTargetId
-            ? Number(mergeTargetId)
-            : null,
+        target_glossary_id: mergeTargetMode === 'existing' && mergeTargetId ? Number(mergeTargetId) : null,
         target_name: mergeTargetMode === 'new' ? mergeTargetName.trim() : null,
         conflict_strategy: conflictStrategy,
+    };
+    const { mergePreview, previewMerge, startMerge } = useGlossaryMergePreview({
+        selectedIds, mergeOptions, mergeOpened, setMergeOpened, onPreviewMerge, onStartMerge,
     });
-
-    const previewMerge = async () => {
-        const preview = await onPreviewMerge(selectedIds, mergeOptions());
-        if (preview) setMergePreview(preview);
-    };
-
-    const startMerge = async () => {
-        const started = await onStartMerge(selectedIds, mergeOptions());
-        if (started) {
-            setMergeOpened(false);
-            setMergePreview(null);
-        }
-    };
+    const { confirmed: confirmModelUsage, canStart: canStartHealth, setConfirmed } = useGlossaryHealthApproval({
+        opened: healthOpened, selectedIds, targetLang, provider, model, concurrencyLimit, includeAiAdvice,
+    });
 
     const openHealth = () => {
         const localProvider = apiProviders.find((item) => (
@@ -155,13 +145,13 @@ const GlossaryOperations = ({
             String(Math.min(6, Math.max(1, Number(selection.concurrencyLimit) || 1)))
         );
         setIncludeAiAdvice(defaultIncludeAiAdvice);
-        setConfirmModelUsage(false);
         setHealthTaskId(null);
         setHealthPreview(null);
         setHealthOpened(true);
     };
 
     const startHealth = async () => {
+        if (!canStartHealth) return;
         const started = await onStartHealthCheck(selectedIds, {
             target_lang: targetLang || null,
             include_ai_advice: includeAiAdvice,
@@ -270,7 +260,6 @@ const GlossaryOperations = ({
                         onChange={(value) => {
                             setMergeTargetMode(value || 'new');
                             setConflictStrategy(value === 'existing' ? 'keep_target' : 'skip_conflicts');
-                            setMergePreview(null);
                         }}
                     />
                     {mergeTargetMode === 'new' ? (
@@ -281,7 +270,6 @@ const GlossaryOperations = ({
                             required
                             onChange={(event) => {
                                 setMergeTargetName(event.currentTarget.value);
-                                setMergePreview(null);
                             }}
                         />
                     ) : (
@@ -293,7 +281,6 @@ const GlossaryOperations = ({
                             required
                             onChange={(value) => {
                                 setMergeTargetId(value);
-                                setMergePreview(null);
                             }}
                         />
                     )}
@@ -312,7 +299,6 @@ const GlossaryOperations = ({
                         ]}
                         onChange={(value) => {
                             setConflictStrategy(value || 'skip_conflicts');
-                            setMergePreview(null);
                         }}
                     />
 
@@ -434,10 +420,7 @@ const GlossaryOperations = ({
                     />
                     <Checkbox
                         checked={includeAiAdvice}
-                        onChange={(event) => {
-                            setIncludeAiAdvice(event.currentTarget.checked);
-                            setConfirmModelUsage(false);
-                        }}
+                        onChange={(event) => setIncludeAiAdvice(event.currentTarget.checked)}
                         label={t('glossary_health_include_ai', 'Add advisory AI review after deterministic checks')}
                         description={t(
                             'glossary_health_include_ai_desc',
@@ -489,7 +472,7 @@ const GlossaryOperations = ({
                             />
                             <Checkbox
                                 checked={confirmModelUsage}
-                                onChange={(event) => setConfirmModelUsage(event.currentTarget.checked)}
+                                onChange={(event) => setConfirmed(event.currentTarget.checked)}
                                 label={t(
                                     'glossary_health_confirm_model',
                                     'I approve this model request. It may use a paid provider and will return suggestions only.'
@@ -578,12 +561,7 @@ const GlossaryOperations = ({
                                     color="teal"
                                     onClick={startHealth}
                                     loading={isMutating}
-                                    disabled={includeAiAdvice && (
-                                        !targetLang
-                                        || !provider
-                                        || !model
-                                        || !confirmModelUsage
-                                    )}
+                                    disabled={!canStartHealth}
                                 >
                                     {t('glossary_health_start', 'Start health task')}
                                 </Button>

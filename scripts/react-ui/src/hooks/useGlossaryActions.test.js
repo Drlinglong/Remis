@@ -143,6 +143,36 @@ describe('useGlossaryActions', () => {
     }
   );
 
+  it.each([false, true])('ignores late content from the previous glossary (error: %s)', async (lateError) => {
+    const handleGet = api.get.getMockImplementation();
+    let finishOld;
+    api.get.mockImplementation((url) => {
+      if (url.startsWith('/api/glossary/content?glossary_id=7&')) {
+        return new Promise((resolve, reject) => {
+          finishOld = () => lateError
+            ? reject(new Error('old error'))
+            : resolve({ data: { entries: [{ id: 'old' }], totalCount: 1 } });
+        });
+      }
+      if (url.startsWith('/api/glossary/content?glossary_id=8&')) {
+        return Promise.resolve({ data: { entries: [{ id: 'current' }], totalCount: 1 } });
+      }
+      return handleGet(url);
+    });
+    const { result } = renderGlossaryHook();
+    await waitFor(() => expect(result.current.treeData).not.toHaveLength(0));
+    act(() => result.current.openGlossary({ game_id: 'vic3', glossary_id: 7, name: 'A' }));
+    await waitFor(() => expect(finishOld).toBeTypeOf('function'));
+    act(() => result.current.openGlossary({ game_id: 'vic3', glossary_id: 8, name: 'B' }));
+    await waitFor(() => expect(result.current.data).toEqual([{ id: 'current' }]));
+    await act(async () => { finishOld(); });
+    expect(result.current.data).toEqual([{ id: 'current' }]);
+    expect(result.current.isLoadingContent).toBe(false);
+    expect(notifications.show).not.toHaveBeenCalledWith(expect.objectContaining({ message: 'Failed to load content.' }));
+    expect(await result.current.handleDelete('old')).toBe(false);
+    expect(api.delete).not.toHaveBeenCalled();
+  });
+
   it('loads initial tree/config data and picks default game plus target language', async () => {
     const { result } = renderGlossaryHook();
 

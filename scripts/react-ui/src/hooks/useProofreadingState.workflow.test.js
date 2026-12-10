@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import useProofreadingState from './useProofreadingState';
 import api from '../utils/api';
 
-const settleSavedRows = vi.fn();
+const settleSavedRows = vi.fn(() => true);
+const getEditVersion = vi.fn(() => 0);
 const editorState = {
   rows: [{
     entry_id: 'entry-0',
@@ -22,6 +23,7 @@ const editorState = {
   getRowsAsSaveEntries: vi.fn(() => [{ key: 'demo.key:0', value: '[ROOT.GetName]' }]),
   getStructurePatches: vi.fn(() => []),
   settleSavedRows,
+  getEditVersion,
   updateRowFinalValue: vi.fn(),
   discardCurrentDraft: vi.fn(),
   dismissDraftConflict: vi.fn(),
@@ -50,6 +52,7 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: key => key }) }));
 describe('useProofreadingState workflow', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    getEditVersion.mockReturnValue(0);
     sessionStorage.clear();
     editorState.isDirty = true;
   });
@@ -81,6 +84,24 @@ describe('useProofreadingState workflow', () => {
     await act(async () => result.current.handleValidate());
     await waitFor(() => expect(result.current.validationResults).toHaveLength(1));
     expect(result.current.validationResults[0].key).toBe('demo.key:0');
+  });
+
+  it('does not leave the document if the user edited again while saving', async () => {
+    let finishSave;
+    api.post.mockReturnValueOnce(new Promise((resolve) => { finishSave = resolve; }));
+    const afterSave = vi.fn();
+    const { result } = renderHook(() => useProofreadingState());
+    act(() => result.current.requestSave(afterSave));
+    let pending;
+    act(() => { pending = result.current.confirmSave(); });
+    getEditVersion.mockReturnValue(1);
+    await act(async () => {
+      finishSave({ data: { document_revision: 'revision-2' } });
+      await pending;
+    });
+    expect(settleSavedRows).toHaveBeenCalledWith('revision-2', true);
+    expect(afterSave).not.toHaveBeenCalled();
+    expect(result.current.saving).toBe(false);
   });
 
   it('normalizes wrapped validation issues and ignores malformed issue records', async () => {

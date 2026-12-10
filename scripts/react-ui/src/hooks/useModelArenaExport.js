@@ -1,24 +1,8 @@
 import { useState } from 'react';
 import modelArenaService from '../services/modelArenaService';
 import { apiErrorDetail } from '../utils/apiErrorDetail';
+import { downloadBlob } from '../utils/downloadBlob';
 import { useRequestScope } from './useRequestScope';
-
-function downloadArtifact(response, runId) {
-  const blob = response.data instanceof Blob
-    ? response.data
-    : new Blob([JSON.stringify(response.data, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = `remis-model-arena-${runId}.json`;
-  document.body.appendChild(link);
-  try {
-    link.click();
-  } finally {
-    link.remove();
-    URL.revokeObjectURL(url);
-  }
-}
 
 export function useModelArenaExport(errorFallback) {
   const { begin, invalidate } = useRequestScope();
@@ -54,7 +38,10 @@ export function useModelArenaExport(errorFallback) {
     setSession({ runId, mode, artifact, exporting: true });
     try {
       const response = await modelArenaService.exportRun(runId, mode);
-      downloadArtifact(response, runId);
+      const blob = response.data instanceof Blob
+        ? response.data
+        : new Blob([JSON.stringify(response.data, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `remis-model-arena-${runId}-${mode}.json`);
       const path = response.headers?.['x-remis-export-path'];
       if (path) await modelArenaService.openExportPath(decodeURIComponent(path));
       if (isCurrent()) setSession({ runId, mode, artifact });

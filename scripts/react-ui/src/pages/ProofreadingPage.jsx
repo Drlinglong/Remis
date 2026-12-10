@@ -15,6 +15,7 @@ import {
   Title,
 } from '@mantine/core';
 import { IconArrowRight, IconCheck, IconFolder, IconHistory } from '@tabler/icons-react';
+import { notifications } from '@mantine/notifications';
 import { useBeforeUnload, useBlocker, useNavigate } from 'react-router';
 import { isTauri } from '@tauri-apps/api/core';
 import layoutStyles from '../components/layout/Layout.module.css';
@@ -182,9 +183,14 @@ const ProofreadingPage = () => {
   }, [completePendingLeave, state]);
 
   const keepDraftAndLeave = useCallback(() => {
-    state.persistSessionNow();
-    completePendingLeave();
-  }, [completePendingLeave, state]);
+    if (state.persistSessionNow()) completePendingLeave();
+    else notifications.show({
+      color: 'red',
+      message: t('proofreading.draft_storage_failed', {
+        defaultValue: 'Could not keep the draft. Save the file or keep editing.',
+      }),
+    });
+  }, [completePendingLeave, state, t]);
 
   const sourceFileSelector = (
     <SourceFileSelector
