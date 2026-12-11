@@ -23,6 +23,7 @@ from scripts.core.vic3_country_adjective_context import prompt_policy
 from scripts.core.provider_errors import (
     classify_provider_fatal_error, provider_failure_task_fields, raise_safe_provider_fatal_error,
 )
+from scripts.core.provider_models import resolve_model_id
 
 
 def _build_numbered_input(task: BatchTask, chunk: list[str]):
@@ -171,7 +172,7 @@ class BaseApiHandler(ABC):
         if provider_snapshot is not None:
             resolved = copy.deepcopy(provider_snapshot)
             if self.model_id:
-                resolved["default_model"] = self.model_id
+                resolved["default_model"] = resolve_model_id(resolved, self.model_id)
             reasoning_override = getattr(self, "reasoning_override", None)
             if reasoning_override:
                 resolved.update(reasoning_override)
@@ -186,16 +187,16 @@ class BaseApiHandler(ABC):
         # Merge user overrides
         if user_overrides:
             # Priority: 1. Request param (self.model_id), 2. User Override, 3. Base Default
-            selected_model = self.model_id or user_overrides.get("selected_model")
+            selected_model = resolve_model_id(
+                base_config, self.model_id or user_overrides.get("selected_model")
+            )
             available_models = base_config.get("available_models", [])
             custom_models = user_overrides.get("models", [])
             
             # Use selected model only if it exists in the available list or is a custom model
             if selected_model:
-                # If the model was explicitly passed as a request parameter (self.model_id),
-                # always use it directly — the user knows what they're doing.
                 if self.model_id:
-                    base_config["default_model"] = self.model_id
+                    base_config["default_model"] = selected_model
                 elif available_models:
                     # Only enforce list validation for models from user config overrides
                     if (
@@ -224,7 +225,7 @@ class BaseApiHandler(ABC):
                     base_config[key] = user_overrides[key]
         elif self.model_id:
             # If no overrides but we have a request model, use it
-            base_config["default_model"] = self.model_id
+            base_config["default_model"] = resolve_model_id(base_config, self.model_id)
             
         reasoning_override = getattr(self, "reasoning_override", None)
         if reasoning_override:

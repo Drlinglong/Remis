@@ -26,21 +26,14 @@ import {
 import ProviderReasoningSettings from './ProviderReasoningSettings';
 import { isReasoningSelectionValid, selectReasoningModel } from './reasoningForm';
 import styles from '../ApiSettingsTab.module.css';
+import { DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_OPENAI_PROVIDERS, LOCAL_PROVIDERS, isConcreteOpenAIEndpoint } from '../../utils/localProviders';
 
-const URL_EDITABLE_PROVIDER_IDS = ['lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui', 'ollama'];
-const LOCAL_OPENAI_PROVIDER_IDS = ['lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui'];
 const OLLAMA_PROVIDER_ID = 'ollama';
-const CONCRETE_OPENAI_ENDPOINTS = ['/responses', '/chat/completions'];
-
-const isConcreteOpenAIEndpoint = (providerId, apiUrl) => {
-    if (!LOCAL_OPENAI_PROVIDER_IDS.includes(providerId) || !apiUrl) return false;
-    const normalized = apiUrl.trim().replace(/\/+$/, '').toLowerCase();
-    return CONCRETE_OPENAI_ENDPOINTS.some((endpoint) => normalized.endsWith(endpoint));
-};
 
 const getApiUrlPlaceholder = (providerId) => {
     if (providerId === OLLAMA_PROVIDER_ID) return 'http://localhost:11434';
-    if (LOCAL_OPENAI_PROVIDER_IDS.includes(providerId)) return 'http://localhost:1234/v1';
+    if (DISCOVERABLE_LOCAL_PROVIDERS.includes(providerId)) return 'http://127.0.0.1:8080/v1';
+    if (LOCAL_OPENAI_PROVIDERS.includes(providerId)) return 'http://localhost:1234/v1';
     return 'https://api.example.com/v1';
 };
 
@@ -59,8 +52,8 @@ const BuiltInProviderCard = ({
 }) => {
     if (!provider) return null;
 
-    const canEditUrl = URL_EDITABLE_PROVIDER_IDS.includes(provider.id);
-    const isLocalOpenAIProvider = LOCAL_OPENAI_PROVIDER_IDS.includes(provider.id);
+    const canEditUrl = LOCAL_PROVIDERS.includes(provider.id);
+    const isLocalOpenAIProvider = LOCAL_OPENAI_PROVIDERS.includes(provider.id);
     const isOllamaProvider = provider.id === OLLAMA_PROVIDER_ID;
     const apiUrlError = isConcreteOpenAIEndpoint(provider.id, editForm.apiUrl)
         ? t('api_url_endpoint_error')
@@ -68,7 +61,7 @@ const BuiltInProviderCard = ({
     const apiUrlHelp = isOllamaProvider
         ? t('api_url_ollama_help')
         : isLocalOpenAIProvider
-            ? t('api_url_openai_compatible_help')
+            ? t(DISCOVERABLE_LOCAL_PROVIDERS.includes(provider.id) ? 'api_url_local_discovery_help' : 'api_url_openai_compatible_help')
             : t('api_url_generic_help');
     const selectedReasoningCapability = provider.reasoning_models?.[editForm.selectedModel];
     const reasoningPresets = selectedReasoningCapability?.presets || {};
@@ -85,7 +78,7 @@ const BuiltInProviderCard = ({
                 <Text className={styles.title}>{provider.name}</Text>
                 {provider.is_keyless && <Badge color="blue" variant="light" className={styles.statusBadge}>{t('api_key_no_required') || 'No Key Needed'}</Badge>}
                 {!provider.is_keyless && provider.has_key && <Badge color="green" variant="light" className={styles.statusBadge}>{t('api_key_active')}</Badge>}
-                {!provider.is_keyless && !provider.has_key && <Badge color="gray" variant="light" className={styles.statusBadge}>{t('api_key_not_configured')}</Badge>}
+                {!provider.is_keyless && !provider.has_key && <Badge color="gray" variant="light" className={styles.statusBadge}>{t(provider.api_key_optional ? 'api_key_optional' : 'api_key_not_configured')}</Badge>}
             </div>
             <Text className={styles.description}>{t(provider.description_key)}</Text>
             <div className={styles.actions}>
@@ -94,7 +87,7 @@ const BuiltInProviderCard = ({
                         <Divider label={t('settings_api_label_configuration')} labelPosition="center" />
                         {!provider.is_keyless && (
                             <PasswordInput
-                                label={t('api_key_label', 'API Key')}
+                                label={t(provider.api_key_optional ? 'api_key_optional' : 'api_key_label')}
                                 placeholder={t('api_key_placeholder')}
                                 value={editForm.apiKey}
                                 onChange={(event) => setEditForm({ ...editForm, apiKey: event.currentTarget.value })}

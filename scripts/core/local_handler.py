@@ -6,6 +6,7 @@ from typing import Any
 from urllib.parse import urlsplit
 from openai import APIConnectionError, OpenAI
 
+from scripts.app_settings import get_api_key
 from scripts.core.base_handler import BaseApiHandler
 from scripts.core.provider_errors import raise_for_status_with_detail
 from scripts.core.translation_output_contract import (
@@ -91,8 +92,11 @@ class LocalLLMHandler(BaseApiHandler):
             ) or provider_config.get("base_url", "http://localhost:1234/v1")
             self.base_url = self._validate_openai_base_url(raw_base_url)
             
-            # Dummy Key for local services that don't need it
-            api_key = provider_config.get("api_key", "local-no-key-required")
+            env_name = provider_config.get("api_key_env")
+            api_key = self._api_key_override
+            if api_key is None and env_name:
+                api_key = get_api_key(self.provider_name, env_name)
+            api_key = api_key or provider_config.get("api_key") or "local-no-key-required"
             
             try:
                 client = OpenAI(api_key=api_key, base_url=self.base_url)
@@ -183,7 +187,7 @@ class LocalLLMHandler(BaseApiHandler):
             return self._call_ollama_native(conversation)
 
         provider_config = self.get_provider_config()
-        model_name = provider_config.get("default_model", "local-model")
+        model_name = self._chat_model_id(provider_config)
         prepared_messages = [dict(message) for message in messages]
         suffix = provider_config.get("system_prompt_suffix")
         if suffix:
@@ -206,6 +210,12 @@ class LocalLLMHandler(BaseApiHandler):
             message = self._connection_error_message()
             self.logger.error(message)
             raise ConnectionError(message) from exc
+
+    def _chat_model_id(self, provider_config: dict) -> str:
+        model_id = provider_config.get("default_model", "local-model")
+        if not model_id:
+            raise ValueError(f"Select a model for {self.provider_name.title()} in Remis API Settings.")
+        return model_id
 
     def _call_ollama_native(self, prompt: str, output_format: dict | None = None) -> str:
         provider_config = self.get_provider_config()
@@ -269,7 +279,7 @@ class LocalLLMHandler(BaseApiHandler):
         system_prompt: str = "You are a professional translator for game mods.",
     ) -> str:
         provider_config = self.get_provider_config()
-        model_name = provider_config.get("default_model", "local-model")
+        model_name = self._chat_model_id(provider_config)
         
         try:
             messages = [

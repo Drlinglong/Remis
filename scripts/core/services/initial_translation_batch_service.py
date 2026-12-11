@@ -4,17 +4,11 @@ from dataclasses import dataclass
 from typing import Iterable, Optional
 
 from scripts.app_settings import RECOMMENDED_MAX_WORKERS
+from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.utils.rate_limiter import rate_limiter
 
 
-LOCAL_SERIAL_PROVIDERS = {
-    "ollama",
-    "lm_studio",
-    "local",
-    "vllm",
-    "koboldcpp",
-    "oobabooga",
-}
+LOCAL_SERIAL_PROVIDERS = LOCAL_OPENAI_PROVIDERS - {"text-generation-webui"} | {"ollama", "local"}
 
 RECOVERABLE_BATCH_WARNING_CODES = {"api_error", "context_exceeded"}
 

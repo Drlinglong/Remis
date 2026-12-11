@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import Any
 
 from scripts.app_settings import API_PROVIDERS, DEFAULT_API_PROVIDER, config_manager, get_api_key
+from scripts.core.provider_models import resolve_model_id
 from scripts.core.services.custom_provider_profile_service import (
     CUSTOM_ADAPTER_ID,
     LEGACY_PROFILE_ID,
@@ -30,7 +31,9 @@ def _config_overrides(provider_id: str) -> dict[str, Any]:
 def _built_in_runtime(selection_id: str, model_id: str | None) -> ProviderRuntimeSnapshot:
     provider = dict(API_PROVIDERS[selection_id])
     overrides = _config_overrides(selection_id)
-    selected_model = model_id or overrides.get("selected_model") or provider.get("default_model")
+    selected_model = resolve_model_id(
+        provider, model_id or overrides.get("selected_model") or provider.get("default_model")
+    )
     if selected_model:
         provider["default_model"] = str(selected_model)
     if overrides.get("api_url"):

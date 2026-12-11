@@ -32,6 +32,7 @@ import {
     resolveProviderModels,
 } from '../../hooks/incrementalTranslationProviders';
 import { taskDetailRoute } from '../../utils/taskRoutes';
+import { LOCAL_PROVIDERS } from '../../utils/localProviders';
 import { formatLocalizedDateTime, getResolvedInterfaceLocale } from '../../utils/localizedDateTime';
 const taskHealthReport = (task) => {
     const metadata = task?.result?.metadata || {};
@@ -138,7 +139,7 @@ const GlossaryOperations = ({
 
     const openHealth = () => {
         const localProvider = apiProviders.find((item) => (
-            ['ollama', 'lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui']
+            LOCAL_PROVIDERS
                 .includes(item.value)
         ));
         const selection = buildProviderSelection({

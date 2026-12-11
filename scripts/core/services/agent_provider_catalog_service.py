@@ -42,11 +42,11 @@ def agent_provider_setup(
     configured_cloud = [
         item_id
         for item_id, config in provider_catalog.items()
-        if config.get("api_key_env")
+        if config.get("api_key_env") and not config.get("api_key_optional")
         and key_resolver(item_id, config["api_key_env"])
     ]
     selected = provider_catalog.get(provider_id) if provider_id else None
-    selected_requires_key = bool(selected and selected.get("api_key_env"))
+    selected_requires_key = bool(selected and selected.get("api_key_env") and not selected.get("api_key_optional"))
     selected_ready = None
     if selected is not None:
         selected_ready = not selected_requires_key or provider_id in configured_cloud

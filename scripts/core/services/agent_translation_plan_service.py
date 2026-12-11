@@ -117,7 +117,7 @@ def _require_provider(request, api_providers, key_resolver):
     if provider is None:
         raise AgentTranslationPlanError(400, "invalid_provider", "Unknown API provider")
     env_name = provider.get("api_key_env")
-    if env_name and not key_resolver(request.api_provider, env_name):
+    if env_name and not provider.get("api_key_optional") and not key_resolver(request.api_provider, env_name):
         raise AgentTranslationPlanError(
             409,
             "provider_setup_required",

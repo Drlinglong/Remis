@@ -10,6 +10,7 @@ import logging
 import concurrent.futures
 import threading
 from typing import List, Dict, Any, Callable, Optional, Tuple
+from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.parallel_types import FileTask, BatchTask
 from scripts.core.provider_errors import ProviderFatalError
 from scripts.core.glossary_manager import glossary_manager
@@ -22,7 +23,7 @@ class ProcessingCancelledError(RuntimeError):
 
 
 class ParallelProcessor:
-    LOCAL_PROVIDERS = {"ollama", "lm_studio", "vllm", "koboldcpp", "oobabooga", "text-generation-webui"}
+    LOCAL_PROVIDERS = LOCAL_OPENAI_PROVIDERS | {"ollama"}
 
     """批次级全局并行处理器 - 实现真正的批次级并行调度"""
 

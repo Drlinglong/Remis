@@ -17,6 +17,9 @@ import { normalizeArrayPayload } from '../utils/payload';
 import styles from './ApiSettingsTab.module.css';
 import ProviderReasoningSettings from './apiSettings/ProviderReasoningSettings';
 import { shouldEnableBuiltinReasoning } from './apiSettings/reasoningForm';
+import {
+    DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_PROVIDERS, applyDiscoveredModels, isConcreteOpenAIEndpoint,
+} from '../utils/localProviders';
 import { parseCustomParameters } from './apiSettings/reasoningForm';
 import ApiResourceGuides from './apiSettings/ApiResourceGuides';
 import CustomProviderProfiles from './apiSettings/CustomProviderProfiles';
@@ -38,7 +41,7 @@ const PROVIDER_GROUPS = {
     local: {
         title_key: 'api_group_local',
         icon: <IconHome size={20} />,
-        providers: ['ollama', 'lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui']
+        providers: LOCAL_PROVIDERS
     }
 };
 
@@ -52,14 +55,6 @@ const EMPTY_PROVIDER_FORM = {
     reasoningBuiltinEnabled: false,
     reasoningPreset: 'medium',
     customParametersText: ''
-};
-
-const LOCAL_OPENAI_PROVIDER_IDS = ['lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui'];
-const CONCRETE_OPENAI_ENDPOINTS = ['/responses', '/chat/completions'];
-const isConcreteOpenAIEndpoint = (providerId, apiUrl) => {
-    if (!LOCAL_OPENAI_PROVIDER_IDS.includes(providerId) || !apiUrl) return false;
-    const normalized = apiUrl.trim().replace(/\/+$/, '').toLowerCase();
-    return CONCRETE_OPENAI_ENDPOINTS.some((endpoint) => normalized.endsWith(endpoint));
 };
 
 const ApiSettingsContent = () => {
@@ -204,13 +199,18 @@ const ApiSettingsContent = () => {
 
         setTestingConnection(true);
         try {
-            await api.post('/api/providers/test-connection', {
+            const apiKey = DISCOVERABLE_LOCAL_PROVIDERS.includes(providerId) ? editForm.apiKey.trim() : '';
+            const { data } = await api.post('/api/providers/test-connection', {
                 provider_id: providerId,
                 api_url: editForm.apiUrl,
+                ...(apiKey ? { api_key: apiKey } : {}),
             });
+            if (data.models?.length) {
+                setEditForm((current) => current === editForm ? applyDiscoveredModels(current, data.models) : current);
+            }
             notifications.show({
                 title: t('api_test_connection'),
-                message: t('api_connection_success'),
+                message: data.models?.length === 0 ? t('api_local_no_models') : t('api_connection_success'),
                 color: 'green',
             });
         } catch (error) {

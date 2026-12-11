@@ -10,7 +10,7 @@
     "scripts/core/project_manager.py": 1054,
     "scripts/core/services/model_arena_execution_service.py": 1163,
     "scripts/core/services/model_arena_service.py": 949,
-    "scripts/routers/agent.py": 957,
+    "scripts/routers/agent.py": 950,
     "scripts/routers/agent_workshop.py": 1316
   },
   "function_line_exceptions": {

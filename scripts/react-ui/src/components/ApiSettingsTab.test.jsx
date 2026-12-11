@@ -128,6 +128,31 @@ describe('ApiSettingsTab Stability', () => {
         expect(screen.getByText('api_group_usa')).toBeInTheDocument();
     });
 
+    it.each(['Strata', 'Basalt'])('discovers and saves the model IDs reported by %s', async (name) => {
+        const providerId = name.toLowerCase();
+        const url = 'http://127.0.0.1:8080/v1';
+        const modelId = 'server-specific-model-id';
+        api.get.mockResolvedValue({
+            data: [{ id: providerId, name, api_url: url, api_key_optional: true }],
+        });
+        api.post.mockResolvedValue({ data: { status: 'success', models: [modelId] } });
+
+        renderWithProvider(<ApiSettingsTab />);
+        await screen.findByText(name);
+        fireEvent.click(screen.getByRole('button', { name: 'settings_api_label_configure' }));
+        fireEvent.change(screen.getByLabelText('api_key_optional'), { target: { value: 'test-key' } });
+        fireEvent.click(screen.getByRole('button', { name: 'api_test_connection' }));
+
+        await waitFor(() => expect(screen.getByPlaceholderText('api_model_select_placeholder')).toHaveValue(modelId));
+        expect(api.post).toHaveBeenCalledWith('/api/providers/test-connection', {
+            provider_id: providerId, api_url: url, api_key: 'test-key',
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'save' }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/providers/config', expect.objectContaining({
+            provider_id: providerId, selected_model: modelId, models: [modelId],
+        })));
+    });
+
     it('falls back to an empty provider list for malformed payloads', async () => {
         api.get.mockResolvedValue({ data: { unexpected: true } });
 

@@ -217,13 +217,12 @@ def _help_agent_error_reply(provider: str, model: str | None, error: Exception) 
 def _connection_error_reply(provider: str, model: str | None, error: Exception) -> str:
     if _is_context_length_error(error):
         return _provider_error_reply(provider, model, error)
-    if provider not in {"lm_studio", "ollama", "vllm", "koboldcpp", "oobabooga", "hunyuan"}:
+    if provider not in {"lm_studio", "ollama", "vllm", "koboldcpp", "oobabooga", "hunyuan", "strata", "basalt"}:
         return _provider_error_reply(provider, model, error)
     return (
         f"无法连接本地模型服务（{provider}）。\n\n"
         f"{error}\n\n"
-        "请确认 LM Studio 已启动并加载了模型，Base URL 一般为 "
-        "`http://localhost:1234/v1`。之后可在小助手页面选择其他供应商。"
+        "请确认本地服务已启动并加载模型，然后在 Remis 的 API 设置中核对服务地址。"
     )
 
 
