@@ -2741,6 +2741,7 @@
     "drag_hint": "Przeciągnij i upuść logo swojego projektu tutaj, aby zobaczyć podgląd wyniku w czasie rzeczywistym."
   },
   "proofreading": {
+    "draft_storage_failed": "Nie udało się zachować wersji roboczej. Zapisz plik lub kontynuuj edycję.",
     "target_language": "Język docelowy",
     "save_and_next_entry": "Zapisz i przejdź do następnego wpisu",
     "return_to_task": "Wróć do zadania źródłowego",

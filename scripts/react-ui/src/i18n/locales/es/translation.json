@@ -2745,6 +2745,7 @@
     "drag_hint": "Arrastre y suelte el logotipo de su proyecto aquí para ver el resultado en tiempo real."
   },
   "proofreading": {
+    "draft_storage_failed": "No se pudo conservar el borrador. Guarda el archivo o sigue editando.",
     "target_language": "Idioma de destino",
     "scale": "Escala",
     "select_project_placeholder": "Seleccionar proyecto",

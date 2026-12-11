@@ -2742,6 +2742,7 @@
     "drag_hint": "Arraste e solte o logotipo do seu projeto aqui para visualizar o resultado em tempo real."
   },
   "proofreading": {
+    "draft_storage_failed": "Não foi possível manter o rascunho. Salve o arquivo ou continue editando.",
     "target_language": "Idioma de Destino",
     "save_and_next_entry": "Salvar e ir para a próxima entrada",
     "return_to_task": "Voltar à tarefa de origem",

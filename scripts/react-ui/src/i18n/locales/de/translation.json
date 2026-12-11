@@ -2744,6 +2744,7 @@
     "drag_hint": "Ziehe dein Projektlogo hierher, um das Ergebnis in Echtzeit in der Vorschau anzuzeigen."
   },
   "proofreading": {
+    "draft_storage_failed": "Der Entwurf konnte nicht gespeichert werden. Speichere die Datei oder bearbeite sie weiter.",
     "target_language": "Zielsprache",
     "scale": "Skalierung",
     "select_project_placeholder": "Projekt auswählen",

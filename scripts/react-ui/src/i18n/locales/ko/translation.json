@@ -2746,6 +2746,7 @@
     "drag_hint": "실시간으로 결과를 미리 보려면 여기에 프로젝트 로고를 드래그 앤 드롭하세요."
   },
   "proofreading": {
+    "draft_storage_failed": "초안을 보관하지 못했습니다. 파일을 저장하거나 계속 편집하세요.",
     "target_language": "대상 언어",
     "scale": "화면 배율",
     "select_project_placeholder": "프로젝트 선택",
