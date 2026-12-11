@@ -2223,6 +2223,8 @@
     }
   },
   "project_management": {
+    "delete_context_archive_required": "这个项目还有模组档案馆数据。请先到“模组档案馆”点“删除档案数据”，再回来删除项目。",
+    "delete_failed": "项目删除失败：{{detail}}",
     "list": {
       "title": "项目列表",
       "desc": "在这里查看和管理您的所有本地化项目。"

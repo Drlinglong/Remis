@@ -2639,6 +2639,8 @@
   },
   "recent_activity_type_translate": "Artımlı Güncelleme",
   "project_management": {
+    "delete_context_archive_required": "Bu projenin Mod Archive'da hâlâ verileri var. Önce Mod Archive'ı açıp \"Remove project archive\" seçeneğini kullanın, ardından projeyi yeniden silin.",
+    "delete_failed": "Proje silinemedi: {{detail}}",
     "tabs_validation": "Format Kontrolü",
     "list": {
       "title": "Proje Listesi",

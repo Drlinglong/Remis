@@ -2640,6 +2640,8 @@
   },
   "recent_activity_type_translate": "Atualização Incremental",
   "project_management": {
+    "delete_context_archive_required": "Este projeto ainda tem dados no Mod Archive. Abra o Mod Archive, escolha primeiro “Remove project archive” e depois exclua o projeto novamente.",
+    "delete_failed": "Não foi possível excluir o projeto: {{detail}}",
     "tabs_validation": "Verificação de Formato",
     "list": {
       "title": "Lista de Projetos",

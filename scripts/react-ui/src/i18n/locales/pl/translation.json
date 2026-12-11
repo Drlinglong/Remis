@@ -2639,6 +2639,8 @@
   },
   "recent_activity_type_translate": "Aktualizacja przyrostowa",
   "project_management": {
+    "delete_context_archive_required": "Ten projekt nadal ma dane w Mod Archive. Otwórz Mod Archive, najpierw wybierz „Remove project archive”, a potem ponownie usuń projekt.",
+    "delete_failed": "Nie udało się usunąć projektu: {{detail}}",
     "tabs_validation": "Sprawdzanie formatu",
     "list": {
       "title": "Lista projektów",

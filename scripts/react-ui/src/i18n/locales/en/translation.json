@@ -2758,6 +2758,8 @@
   },
   "recent_activity_type_translate": "Incremental Update",
   "project_management": {
+    "delete_context_archive_required": "This project still has Mod Archive data. Open Mod Archive and choose “Delete archive data” first, then delete the project again.",
+    "delete_failed": "The project could not be deleted: {{detail}}",
     "tabs_validation": "Format Check",
     "list": {
       "title": "Project List",

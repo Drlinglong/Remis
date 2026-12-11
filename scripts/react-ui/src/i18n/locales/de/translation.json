@@ -2642,6 +2642,8 @@
   },
   "recent_activity_type_translate": "Inkrementelles Update",
   "project_management": {
+    "delete_context_archive_required": "Dieses Projekt hat noch Daten im Mod Archive. Öffne das Mod Archive, wähle zuerst „Remove project archive“ und lösche das Projekt danach erneut.",
+    "delete_failed": "Das Projekt konnte nicht gelöscht werden: {{detail}}",
     "tabs_validation": "Formatprüfung",
     "list": {
       "title": "Projektliste",

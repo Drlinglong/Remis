@@ -2644,6 +2644,8 @@
   },
   "recent_activity_type_translate": "インクリメンタル更新",
   "project_management": {
+    "delete_context_archive_required": "このプロジェクトには Mod Archive のデータが残っています。先に Mod Archive を開いて「Remove project archive」を実行してから、もう一度プロジェクトを削除してください。",
+    "delete_failed": "プロジェクトを削除できませんでした：{{detail}}",
     "tabs_validation": "フォーマットチェック",
     "list": {
       "title": "プロジェクトリスト",

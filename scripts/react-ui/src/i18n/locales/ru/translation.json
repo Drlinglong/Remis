@@ -2616,6 +2616,8 @@
     "browse": "Обзор"
   },
   "project_management": {
+    "delete_context_archive_required": "У этого проекта ещё есть данные в Mod Archive. Откройте Mod Archive, сначала выберите «Remove project archive», а затем снова удалите проект.",
+    "delete_failed": "Не удалось удалить проект: {{detail}}",
     "tabs_validation": "Проверка формата",
     "list": {
       "title": "Список проектов",

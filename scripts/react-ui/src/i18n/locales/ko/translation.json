@@ -2644,6 +2644,8 @@
   },
   "recent_activity_type_translate": "증분 업데이트",
   "project_management": {
+    "delete_context_archive_required": "이 프로젝트에는 아직 Mod Archive 데이터가 있습니다. 먼저 Mod Archive에서 \"Remove project archive\"를 실행한 뒤 프로젝트를 다시 삭제하세요.",
+    "delete_failed": "프로젝트를 삭제하지 못했습니다: {{detail}}",
     "tabs_validation": "형식 검사",
     "list": {
       "title": "프로젝트 목록",
