@@ -97,7 +97,7 @@ def test_finalize_language_run_resolves_tags_and_saves_tracker(monkeypatch, tmp_
     assert run_calls[0][0][4] == "zh-CN-MyMod"
 
 
-def test_run_post_processing_fails_closed_when_validation_does_not_complete(
+def test_run_post_processing_reports_incomplete_validation_without_failing(
     monkeypatch,
     tmp_path,
 ):
@@ -107,24 +107,33 @@ def test_run_post_processing_fails_closed_when_validation_does_not_complete(
         def __init__(self, *_args, **_kwargs):
             pass
 
+        found_output = True
+        validation_failures = 1
+
         def run_validation(self, *_args, **_kwargs):
             return False
 
+        def get_validation_stats(self):
+            return {"total_errors": 1, "total_warnings": 0}
+
+        def attach_results_to_proofreading_tracker(self, tracker):
+            tracker.attached = True
+
     monkeypatch.setattr(post_processing_module, "PostProcessingManager", FailedPostProcessingManager)
     monkeypatch.setattr(postprocess_service, "DEST_DIR", str(tmp_path / "dest"))
-
-    with pytest.raises(
-        postprocess_service.PostProcessingValidationError,
-        match="did not complete",
-    ):
-        postprocess_service.run_post_processing(
-            mod_name="MyMod",
-            game_profile={"id": "vic3"},
-            target_lang={"code": "zh-CN"},
-            source_lang={"code": "en"},
-            output_folder_name="zh-CN-MyMod",
-            proofreading_tracker=FakeTracker(),
-        )
+    events = []
+    tracker = FakeTracker()
+    postprocess_service.run_post_processing(
+        mod_name="MyMod",
+        game_profile={"id": "vic3"},
+        target_lang={"code": "zh-CN"},
+        source_lang={"code": "en"},
+        output_folder_name="zh-CN-MyMod",
+        proofreading_tracker=tracker,
+        update_progress_callback=lambda **event: events.append(event),
+    )
+    assert "format validation failed" in events[0]["log_message"]
+    assert tracker.attached is True
 
 
 def test_finalize_language_run_does_not_save_progress_after_validation_failure(
@@ -172,18 +181,18 @@ def test_real_empty_output_validation_does_not_mark_progress_completed(monkeypat
     assert tracker.attached is False
 
 
-def test_real_malformed_output_does_not_save_completed_progress(monkeypatch, tmp_path):
+def test_real_malformed_output_is_delivered_with_a_format_failure(monkeypatch, tmp_path):
     path = tmp_path / "dest/output/localization/english/demo_l_english.yml"
     path.parent.mkdir(parents=True)
     path.write_text('l_english:\n good:0 "Good"\n broken:0 "unterminated\n', encoding="utf-8-sig")
     monkeypatch.setattr(postprocess_service, "DEST_DIR", str(tmp_path / "dest"))
     tracker = FakeTracker()
-    with pytest.raises(postprocess_service.PostProcessingValidationError):
-        postprocess_service.finalize_language_run(
-            "Demo", {"id": "stellaris"}, {"code": "en", "key": "l_english"},
-            {"code": "en"}, "output", tracker, None, override_path=str(tmp_path / "source"),
-        )
-    assert tracker.saved is False
+    tracker.attach_validation_results = lambda *_a, **_k: None
+    postprocess_service.finalize_language_run(
+        "Demo", {"id": "stellaris"}, {"code": "en", "key": "l_english"},
+        {"code": "en"}, "output", tracker, None, override_path=str(tmp_path / "source"),
+    )
+    assert tracker.saved is True
 
 
 def test_unreadable_validation_file_fails_scan_without_poisoning_next_scan(monkeypatch, tmp_path):

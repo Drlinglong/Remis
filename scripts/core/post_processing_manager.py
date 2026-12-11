@@ -54,6 +54,8 @@ class PostProcessingManager:
         self.total_errors = 0
         self.parse_errors = 0
         self.validation_failures = 0
+        # None until the output scan finishes; False only when it found no files.
+        self.found_output = None
         self.total_warnings = 0
         self.total_info = 0
         
@@ -92,6 +94,7 @@ class PostProcessingManager:
             # 扫描翻译后的文件
             translated_files = self._scan_translated_files(target_lang)
             self.total_files = len(translated_files)
+            self.found_output = bool(translated_files)
             
             if not translated_files:
                 raise ValueError("No translated files were found for final validation.")
