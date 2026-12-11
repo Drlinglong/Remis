@@ -216,7 +216,7 @@ class IncrementalPreparationService:
             file_summaries.append(file_summary)
             if texts_to_translate:
                 file_tasks_for_ai.append(_build_incremental_file_task(
-                    filename=file_path if file_data.get("adapter_key_map") else filename,
+                    filename=file_path,
                     file_data=file_data,
                     texts=texts_to_translate,
                     key_delta_indices=key_delta_indices,

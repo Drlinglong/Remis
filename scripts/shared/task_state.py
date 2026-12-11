@@ -153,11 +153,14 @@ def configure_repository(
         if _translation_lifecycle is not None:
             try:
                 recovered_translation_tasks = _translation_lifecycle.recover_orphaned_tasks()
-                for task in recovered_translation_tasks:
+            except (OSError, sqlite3.Error, ValueError, KeyError, AttributeError) as exc:
+                logging.error("Failed to list orphaned translation tasks: %s", exc)
+            for task in recovered_translation_tasks:
+                try:
                     TranslationRecoveryService(repository).decorate_interrupted_task(task)
                     repository.save_task(task)
-            except (OSError, sqlite3.Error, ValueError, KeyError, AttributeError) as exc:
-                logging.error("Failed to recover orphaned translation tasks: %s", exc)
+                except (OSError, sqlite3.Error, ValueError, KeyError, AttributeError) as exc:
+                    logging.error("Failed to decorate recovered translation task %s: %s", task.get("task_id"), exc)
 
         # Only active work needs an in-memory mirror for live updates and
         # duplicate-write protection. Historical tasks remain queryable from

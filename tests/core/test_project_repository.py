@@ -2,6 +2,7 @@
 import pytest
 import pytest_asyncio
 import os
+import sqlite3
 from datetime import datetime
 from sqlmodel import select
 from scripts.core.repositories.project_repository import ProjectRepository
@@ -19,6 +20,28 @@ from scripts.core.db_models import (
     SteamWorkshopWorkspace,
 )
 from scripts.core.db_manager import DatabaseConnectionManager, db_manager
+from scripts.core.db_migrations import migrate_main_database
+
+
+@pytest.mark.asyncio
+async def test_project_and_watch_repositories_use_their_explicit_databases(tmp_path):
+    first, second = [str(tmp_path / name) for name in ("first.sqlite", "second.sqlite")]
+    for path in (first, second):
+        migrate_main_database(path)
+
+    for path, marker in ((first, "first"), (second, "second")):
+        await ProjectRepository(path).create_project(Project(
+            project_id=marker, name=marker, game_id="victoria3",
+            source_path=str(tmp_path), source_language="en",
+        ))
+        await ProjectWatchRepository(path).create_watch({
+            "watch_id": marker, "name": marker, "path": str(tmp_path), "project_id": marker,
+        })
+
+    for path, marker in ((first, "first"), (second, "second")):
+        with sqlite3.connect(path) as conn:
+            assert conn.execute("SELECT project_id FROM projects").fetchall() == [(marker,)]
+            assert conn.execute("SELECT watch_id FROM project_watches").fetchall() == [(marker,)]
 
 @pytest_asyncio.fixture
 async def repo(tmp_path):
@@ -166,6 +189,7 @@ async def test_create_project_does_not_mutate_input_model(repo):
 
 @pytest.mark.asyncio
 async def test_delete_project_removes_foreign_key_dependents(repo):
+    migrate_main_database(repo.db_path)
     project_id = "project-with-dependents"
     await repo.create_project(Project(
         project_id=project_id,

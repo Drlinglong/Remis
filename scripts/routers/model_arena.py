@@ -10,7 +10,6 @@ from urllib.parse import quote
 import uuid
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Query, Response
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from scripts import app_settings
@@ -343,14 +342,14 @@ def export_model_arena_run(run_id: str, request: ModelArenaExportRequest):
     content = json.dumps(artifact, ensure_ascii=False, indent=2)
     export_dir = Path(app_settings.OUTPUT_DIR) / "model_arena_exports"
     export_dir.mkdir(parents=True, exist_ok=True)
-    filename = f"remis-model-arena-{run_id}.json"
+    filename = f"remis-model-arena-{run_id}-{request.mode}.json"
     export_path = export_dir / filename
     export_path.write_text(content, encoding="utf-8")
-    return FileResponse(
-        path=export_path,
+    return Response(
+        content=content,
         media_type="application/json",
-        filename=filename,
         headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
             "X-Remis-Export-Path": quote(str(export_path)),
         },
     )

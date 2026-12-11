@@ -83,18 +83,22 @@ export const useFileNavigation = () => {
         }
     }, [groupFiles]);
 
+    const selectProject = useCallback((project) => {
+        projectFilesRequestRef.current += 1;
+        setSourceFiles([]);
+        setTargetFilesMap({});
+        setCurrentSourceFile(null);
+        setCurrentTargetFile(null);
+        setSelectedProject(project);
+    }, []);
+
     const handleProjectSelect = useCallback((val) => {
-        const proj = projects.find(p => p.project_id === val);
+        const proj = projects.find(p => String(p.project_id) === String(val));
         if (proj) {
-            projectFilesRequestRef.current += 1;
-            setSourceFiles([]);
-            setTargetFilesMap({});
-            setCurrentSourceFile(null);
-            setCurrentTargetFile(null);
-            setSelectedProject(proj);
+            if (proj !== selectedProject) selectProject(proj);
             setSearchParams(withWorkflowContext({ projectId: proj.project_id }));
         }
-    }, [projects, setSearchParams, withWorkflowContext]);
+    }, [projects, selectProject, selectedProject, setSearchParams, withWorkflowContext]);
 
     const handleSourceFileChange = useCallback((val) => {
         const source = sourceFiles.find(s => s.file_id === val);
@@ -113,7 +117,7 @@ export const useFileNavigation = () => {
 
     const handleTargetFileChange = useCallback((val) => {
         if (!currentSourceFile) return;
-        const targets = targetFilesMap[currentSourceFile.file_id];
+        const targets = targetFilesMap[currentSourceFile.file_id] || [];
         const target = targets.find(t => t.file_id === val);
         if (target) {
             setCurrentTargetFile(target);
@@ -130,10 +134,10 @@ export const useFileNavigation = () => {
     // URL Sync - Project
     useEffect(() => {
         const pId = searchParams.get('projectId') || restoredSessionRef.current?.projectId;
-        if (pId && projects.length > 0 && !selectedProject) {
-            const proj = projects.find(p => p.project_id === pId);
+        if (pId && projects.length > 0 && String(selectedProject?.project_id) !== String(pId)) {
+            const proj = projects.find(p => String(p.project_id) === String(pId));
+            if (proj || selectedProject) selectProject(proj || null);
             if (proj) {
-                setSelectedProject(proj);
                 if (!searchParams.get('projectId')) {
                     setSearchParams(withWorkflowContext({
                         projectId: proj.project_id,
@@ -142,23 +146,20 @@ export const useFileNavigation = () => {
                 }
             }
         }
-    }, [searchParams, projects, selectedProject, setSearchParams, withWorkflowContext]);
+    }, [searchParams, projects, selectProject, selectedProject, setSearchParams, withWorkflowContext]);
 
     // Fetch files when project changes
     useEffect(() => {
         if (selectedProject) {
-            setSourceFiles([]);
-            setTargetFilesMap({});
-            setCurrentSourceFile(null);
-            setCurrentTargetFile(null);
             fetchProjectFiles(selectedProject.project_id, selectedProject);
         }
     }, [selectedProject, fetchProjectFiles]);
 
     // URL Sync - File (Enforce URL source of truth)
     useEffect(() => {
-        if (sourceFiles.length > 0 && selectedProject) {
-            const urlFileId = searchParams.get('fileId') || restoredSessionRef.current?.fileId;
+        if (sourceFiles.length > 0 && selectedProject
+            && (!requestedProjectId || String(selectedProject.project_id) === String(requestedProjectId))) {
+            const urlFileId = searchParams.get('fileId');
 
             let resolvedSource = null;
             let resolvedTarget = null;
@@ -191,7 +192,7 @@ export const useFileNavigation = () => {
             if (resolvedSource) {
                 const isMismatch = !currentSourceFile ||
                     String(currentSourceFile.file_id) !== String(resolvedSource.file_id) ||
-                    (resolvedTarget && (!currentTargetFile || String(currentTargetFile.file_id) !== String(resolvedTarget.file_id)));
+                    String(currentTargetFile?.file_id) !== String(resolvedTarget?.file_id);
 
                 if (isMismatch) {
                     setCurrentSourceFile(resolvedSource);
@@ -207,7 +208,7 @@ export const useFileNavigation = () => {
                 }
             }
         }
-    }, [searchParams, sourceFiles, targetFilesMap, selectedProject, currentSourceFile, currentTargetFile, setSearchParams, withWorkflowContext]);
+    }, [searchParams, sourceFiles, targetFilesMap, selectedProject, currentSourceFile, currentTargetFile, requestedProjectId, setSearchParams, withWorkflowContext]);
 
     return {
         projects,

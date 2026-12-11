@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActionIcon,
   Alert,
@@ -42,6 +42,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router';
 import { useTaskCenter } from '../context/TaskCenterContextCore';
 import { useTutorial } from '../context/TutorialContextCore';
+import { useTaskDetailController } from '../hooks/useTaskDetailController';
 import GlossaryHealthPenaltyBreakdown from '../components/glossary/GlossaryHealthPenaltyBreakdown';
 import ContextAnalysisReportPanel from '../components/tasks/ContextAnalysisReportPanel';
 import api from '../utils/api';
@@ -130,29 +131,9 @@ export default function TaskDetailPage() {
   const navigate = useNavigate();
   const { openTaskCenter, refreshTasks } = useTaskCenter();
   const { setPageContext } = useTutorial();
-  const [task, setTask] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [mutating, setMutating] = useState(false);
+  const { task, loading, error, loadTask, mutating, mutateArchive, actionError, setActionError, downloadLog } =
+    useTaskDetailController({ taskId: decodedTaskId, refreshTasks, t });
   const [logExpanded, setLogExpanded] = useState(false);
-  const [actionError, setActionError] = useState('');
-  const loadTask = useCallback(async ({ quiet = false } = {}) => {
-    if (!quiet) setLoading(true);
-    try {
-      const response = await api.get(`/api/tasks/${encodeURIComponent(decodedTaskId)}`, {
-        params: { include_diagnostics: true },
-      });
-      setTask(response.data);
-      setError('');
-    } catch (loadError) {
-      setError(loadError.response?.data?.detail || loadError.message || t('task_detail.load_error'));
-    } finally {
-      if (!quiet) setLoading(false);
-    }
-  }, [decodedTaskId, t]);
-  useEffect(() => {
-    loadTask();
-  }, [loadTask]);
 
   useEffect(() => {
     setPageContext('task-detail');
@@ -279,16 +260,6 @@ export default function TaskDetailPage() {
   const hasGlossaryHealthCases = (resultMetadata.issues || []).some((issue) => (
     (issue.items || []).length > 0
   ));
-
-  const mutateArchive = async (action) => {
-    setMutating(true);
-    try {
-      await api.post(`/api/tasks/${encodeURIComponent(decodedTaskId)}/${action}`);
-      await Promise.all([loadTask({ quiet: true }), refreshTasks({ quiet: true })]);
-    } finally {
-      setMutating(false);
-    }
-  };
 
   const openOutputPath = async (outputPath) => {
     try {
@@ -431,9 +402,7 @@ export default function TaskDetailPage() {
                 </div>
                 <Group gap="xs">
                   <Button
-                    component="a"
-                    href={`/api/tasks/${encodeURIComponent(decodedTaskId)}/events/export?include_diagnostics=true`}
-                    download
+                    onClick={downloadLog}
                     variant="subtle"
                     size="compact-sm"
                     leftSection={<IconDownload size={15} />}

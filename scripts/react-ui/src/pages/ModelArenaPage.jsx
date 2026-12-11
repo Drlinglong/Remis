@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -30,7 +31,7 @@ import {
   IconSparkles,
 } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 
 import ArenaHistory from '../components/modelArena/ArenaHistory';
 import ArenaResults from '../components/modelArena/ArenaResults';
@@ -73,6 +74,7 @@ export default function ModelArenaPage() {
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedRunId = searchParams.get('run');
+  const { key: routeKey } = useLocation();
   const [activeTab, setActiveTab] = useState('arena');
   const [bootstrap, setBootstrap] = useState({ projects: [], providers: [], languages: {} });
   const [values, setValues] = useState(initialValues);
@@ -84,9 +86,20 @@ export default function ModelArenaPage() {
   const [savingVote, setSavingVote] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [error, setError] = useState('');
-  const [approvalOpen, setApprovalOpen] = useState(false);
-  const [approvalAction, setApprovalAction] = useState('start');
-  const [approved, setApproved] = useState(false);
+  const [approval, setApproval] = useState(null);
+  const [loadingRun, setLoadingRun] = useState(false);
+  const approvalOpen = Boolean(approval && approval.routeKey === routeKey
+    && approval.runId === run?.run_id && approval.runId === requestedRunId);
+  const approvalAction = approval?.action || 'start';
+  const approved = approvalOpen && approval.confirmed;
+  const requestApproval = (action) => setApproval({ routeKey, runId: run?.run_id, action });
+  useLayoutEffect(() => {
+    setApproval(null);
+    if (!requestedRunId) {
+      setRun(null);
+      setVotes({});
+    }
+  }, [routeKey, requestedRunId]);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const suppressedRunIdRef = useRef(null);
   const errorFallback = t('model_arena.error_generic');
@@ -129,8 +142,7 @@ export default function ModelArenaPage() {
     setRun(null);
     setVotes({});
     setActiveTab('arena');
-    setApprovalOpen(false);
-    setApproved(false);
+    setApproval(null);
   }, [invalidateRefresh, requestedRunId, run?.run_id, setSearchParams]);
 
   const loadHistory = useCallback(async () => {
@@ -184,9 +196,13 @@ export default function ModelArenaPage() {
       !requestedRunId
       || run?.run_id === requestedRunId
       || suppressedRunIdRef.current === requestedRunId
-    ) return;
+    ) {
+      setLoadingRun(false);
+      return;
+    }
     let cancelled = false;
-    setLoading(true);
+    setLoadingRun(true);
+    setError('');
     modelArenaService.getRun(requestedRunId)
       .then((detail) => {
         if (cancelled) return;
@@ -195,10 +211,13 @@ export default function ModelArenaPage() {
         restoreDraftValues(detail);
       })
       .catch((loadError) => {
-        if (!cancelled) setError(apiErrorDetail(loadError, t('model_arena.error_generic')));
+        if (cancelled) return;
+        setRun(null);
+        setVotes({});
+        setError(apiErrorDetail(loadError, t('model_arena.error_generic')));
       })
       .finally(() => {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) setLoadingRun(false);
       });
     return () => { cancelled = true; };
   }, [applyRun, invalidateRefresh, requestedRunId, restoreDraftValues, run?.run_id, t]);
@@ -260,13 +279,13 @@ export default function ModelArenaPage() {
   };
 
   const startRun = async () => {
+    if (!approved || approvalAction !== 'start') return;
     setLoading(true);
     try {
-      const nextRun = await modelArenaService.startRun(run.run_id);
+      const nextRun = await modelArenaService.startRun(approval.runId);
       invalidateRefresh();
       setRun(nextRun);
-      setApprovalOpen(false);
-      setApproved(false);
+      setApproval(null);
       setError('');
     } catch (startError) {
       setError(apiErrorDetail(startError, t('model_arena.error_generic')));
@@ -304,13 +323,13 @@ export default function ModelArenaPage() {
   };
 
   const retryFailures = async () => {
+    if (!approved || approvalAction !== 'retry') return;
     setRetrying(true);
     try {
-      const nextRun = await modelArenaService.retryFailures(run.run_id);
+      const nextRun = await modelArenaService.retryFailures(approval.runId);
       invalidateRefresh();
       setRun(nextRun);
-      setApprovalOpen(false);
-      setApproved(false);
+      setApproval(null);
       setError('');
     } catch (retryError) {
       setError(apiErrorDetail(retryError, t('model_arena.error_generic')));
@@ -319,21 +338,11 @@ export default function ModelArenaPage() {
     }
   };
 
-  const openHistoricalRun = async (summary) => {
-    setLoading(true);
-    try {
-      const detail = await modelArenaService.getRun(summary.run_id);
-      invalidateRefresh();
-      suppressedRunIdRef.current = null;
-      applyRun(detail);
-      restoreDraftValues(detail);
-      setSearchParams({ run: detail.run_id });
-      setActiveTab('arena');
-    } catch (openError) {
-      setError(apiErrorDetail(openError, t('model_arena.error_generic')));
-    } finally {
-      setLoading(false);
-    }
+  const openHistoricalRun = (summary) => {
+    suppressedRunIdRef.current = null;
+    setApproval(null);
+    setSearchParams({ run: summary.run_id });
+    setActiveTab('arena');
   };
 
   const deleteRun = async () => {
@@ -434,7 +443,7 @@ export default function ModelArenaPage() {
           radius="lg"
           p={{ base: 'md', md: 'xl' }}
         >
-          {loading && !run ? (
+          {(loading && !run) || (activeTab === 'arena' && (loadingRun || (run && run.run_id !== requestedRunId))) ? (
             <Group justify="center" py={80}><Loader /></Group>
           ) : activeTab === 'history' ? (
             <ArenaHistory
@@ -459,22 +468,14 @@ export default function ModelArenaPage() {
               onCreateDraft={createDraft}
               onResample={resample}
               onEditDraft={editDraft}
-              onRequestStart={() => {
-                setApprovalAction('start');
-                setApproved(false);
-                setApprovalOpen(true);
-              }}
+              onRequestStart={() => requestApproval('start')}
             />
           ) : stage === 1 ? (
             <ArenaRunStatus
               t={t}
               run={run}
               onRefresh={refreshRun}
-              onRetryFailures={() => {
-                setApprovalAction('retry');
-                setApproved(false);
-                setApprovalOpen(true);
-              }}
+              onRetryFailures={() => requestApproval('retry')}
               retrying={retrying}
             />
           ) : stage === 2 ? (
@@ -486,11 +487,7 @@ export default function ModelArenaPage() {
               saving={savingVote}
               onSaveVote={saveVote}
               onComplete={completeRun}
-              onRetryFailures={() => {
-                setApprovalAction('retry');
-                setApproved(false);
-                setApprovalOpen(true);
-              }}
+              onRetryFailures={() => requestApproval('retry')}
               retrying={retrying}
             />
           ) : (
@@ -498,11 +495,7 @@ export default function ModelArenaPage() {
               t={t}
               run={run}
               onPreviewExport={loadPreview}
-              onRetryFailures={() => {
-                setApprovalAction('retry');
-                setApproved(false);
-                setApprovalOpen(true);
-              }}
+              onRetryFailures={() => requestApproval('retry')}
               retrying={retrying}
             />
           )}
@@ -511,10 +504,7 @@ export default function ModelArenaPage() {
 
       <Modal
         opened={approvalOpen}
-        onClose={() => {
-          setApprovalOpen(false);
-          setApproved(false);
-        }}
+        onClose={() => setApproval(null)}
         title={t(
           approvalAction === 'retry'
             ? 'model_arena.retry_cost_title'
@@ -545,16 +535,13 @@ export default function ModelArenaPage() {
           <Text size="sm">{t('model_arena.cost_unknown')}</Text>
           <Checkbox
             checked={approved}
-            onChange={(event) => setApproved(event.currentTarget.checked)}
+            onChange={(event) => setApproval({ ...approval, confirmed: event.currentTarget.checked })}
             label={t('model_arena.cost_confirm')}
           />
           <Group justify="flex-end">
             <Button
               variant="default"
-              onClick={() => {
-                setApprovalOpen(false);
-                setApproved(false);
-              }}
+              onClick={() => setApproval(null)}
             >
               {t('cancel')}
             </Button>

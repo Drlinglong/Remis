@@ -320,6 +320,16 @@ def test_anonymous_vote_complete_reveal_and_safe_export(arena_client):
     export_path = Path(unquote(downloaded.headers["x-remis-export-path"]))
     assert export_path.is_file()
     assert json.loads(export_path.read_text(encoding="utf-8")) == preview.json()
+    summary = client.post(
+        f"/api/model-arena/runs/{run_id}/export",
+        json={"approved": True, "mode": "summary-only"},
+    )
+    assert summary.status_code == 200, summary.text
+    assert summary.json()["export_mode"] == "summary-only"
+    summary_path = Path(unquote(summary.headers["x-remis-export-path"]))
+    assert summary_path != export_path
+    assert json.loads(summary_path.read_text(encoding="utf-8")) == summary.json()
+    assert json.loads(export_path.read_text(encoding="utf-8")) == preview.json()
 
 
 def test_start_is_idempotent_and_delete_requires_confirmation(arena_client):

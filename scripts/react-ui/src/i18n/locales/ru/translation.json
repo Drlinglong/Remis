@@ -2264,6 +2264,11 @@
   "api_desc_nvidia": "Актуальные текстовые модели через API NVIDIA NIM",
   "api_desc_siliconflow": "Модели ИИ через SiliconFlow",
   "api_desc_modelscope": "Модели ИИ через ModelScope",
+  "api_desc_strata": "Подключиться к запущенному серверу вывода Strata.",
+  "api_desc_basalt": "Подключиться к запущенному серверу вывода Basalt.",
+  "api_key_optional": "Необязательный ключ API",
+  "api_url_local_discovery_help": "Используйте адрес сервера с /v1 в конце, например http://127.0.0.1:8080/v1. Проверьте подключение, чтобы импортировать ID моделей.",
+  "api_local_no_models": "Подключено. Сервер пока не сообщил ни об одной модели.",
   "api_desc_ollama": "Локальные модели Ollama, ключ API не требуется",
   "api_desc_lm_studio": "Подключение к локальному LM Studio (порт 1234)",
   "api_desc_vllm": "Подключение к локальному сервису vLLM (порт 8000)",
@@ -2611,6 +2616,8 @@
     "browse": "Обзор"
   },
   "project_management": {
+    "delete_context_archive_required": "У этого проекта ещё есть данные в Mod Archive. Откройте Mod Archive, сначала выберите «Remove project archive», а затем снова удалите проект.",
+    "delete_failed": "Не удалось удалить проект: {{detail}}",
     "tabs_validation": "Проверка формата",
     "list": {
       "title": "Список проектов",
@@ -2779,6 +2786,7 @@
     "drag_hint": "Перетащите фоновое изображение сюда, чтобы быстро начать создание."
   },
   "proofreading": {
+    "draft_storage_failed": "Не удалось сохранить черновик. Сохраните файл или продолжайте редактирование.",
     "target_language": "Целевой язык",
     "save_and_next_entry": "Сохранить и перейти к следующей записи",
     "return_to_task": "Вернуться к исходной задаче",

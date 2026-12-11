@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
     Text,
     Group,
@@ -16,8 +16,10 @@ import api from '../utils/api';
 import { normalizeArrayPayload } from '../utils/payload';
 import styles from './ApiSettingsTab.module.css';
 import ProviderReasoningSettings from './apiSettings/ProviderReasoningSettings';
-import { shouldEnableBuiltinReasoning } from './apiSettings/reasoningForm';
-import { parseCustomParameters } from './apiSettings/reasoningForm';
+import { applyDiscoveredModels, parseCustomParameters, shouldEnableBuiltinReasoning } from './apiSettings/reasoningForm';
+import {
+    DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_PROVIDERS, isConcreteOpenAIEndpoint,
+} from '../utils/localProviders';
 import ApiResourceGuides from './apiSettings/ApiResourceGuides';
 import CustomProviderProfiles from './apiSettings/CustomProviderProfiles';
 import BuiltInProviderCard from './apiSettings/BuiltInProviderCard';
@@ -38,7 +40,7 @@ const PROVIDER_GROUPS = {
     local: {
         title_key: 'api_group_local',
         icon: <IconHome size={20} />,
-        providers: ['ollama', 'lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui']
+        providers: LOCAL_PROVIDERS
     }
 };
 
@@ -51,15 +53,8 @@ const EMPTY_PROVIDER_FORM = {
     systemPromptSuffix: '',
     reasoningBuiltinEnabled: false,
     reasoningPreset: 'medium',
+    reasoningModels: {},
     customParametersText: ''
-};
-
-const LOCAL_OPENAI_PROVIDER_IDS = ['lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui'];
-const CONCRETE_OPENAI_ENDPOINTS = ['/responses', '/chat/completions'];
-const isConcreteOpenAIEndpoint = (providerId, apiUrl) => {
-    if (!LOCAL_OPENAI_PROVIDER_IDS.includes(providerId) || !apiUrl) return false;
-    const normalized = apiUrl.trim().replace(/\/+$/, '').toLowerCase();
-    return CONCRETE_OPENAI_ENDPOINTS.some((endpoint) => normalized.endsWith(endpoint));
 };
 
 const ApiSettingsContent = () => {
@@ -76,6 +71,12 @@ const ApiSettingsContent = () => {
 
     const [submitting, setSubmitting] = useState(false);
     const [testingConnection, setTestingConnection] = useState(false);
+    // Latest edit target, read after an awaited connection test to detect stale results.
+    const editTargetRef = useRef({ providerId: null, apiUrl: '' });
+
+    useEffect(() => {
+        editTargetRef.current = { providerId: editingId, apiUrl: editForm.apiUrl };
+    }, [editingId, editForm.apiUrl]);
 
     const fetchProviders = useCallback(async () => {
         try {
@@ -110,6 +111,7 @@ const ApiSettingsContent = () => {
                 && provider.reasoning_models?.[provider.selected_model],
             ),
             reasoningPreset: provider.reasoning?.selected_preset || 'medium',
+            reasoningModels: provider.reasoning_models || {},
             customParametersText: Object.keys(provider.reasoning?.custom_parameters || {}).length
                 ? JSON.stringify(provider.reasoning.custom_parameters, null, 2)
                 : ''
@@ -138,7 +140,6 @@ const ApiSettingsContent = () => {
         setSubmitting(true);
         try {
             const customParameters = parseCustomParameters(editForm.customParametersText);
-            const provider = providers.find((item) => item.id === providerId);
             const payload = {
                 provider_id: providerId,
                 models: editForm.models,
@@ -147,7 +148,7 @@ const ApiSettingsContent = () => {
                 prompt_prefix: editForm.promptPrefix,
                 system_prompt_suffix: editForm.systemPromptSuffix,
                 reasoning_builtin_enabled: shouldEnableBuiltinReasoning(
-                    editForm, provider?.reasoning_models || {},
+                    editForm, editForm.reasoningModels,
                 ),
                 reasoning_preset: editForm.reasoningPreset,
                 custom_parameters: customParameters
@@ -202,15 +203,26 @@ const ApiSettingsContent = () => {
             return;
         }
 
+        const requestUrl = editForm.apiUrl;
         setTestingConnection(true);
         try {
-            await api.post('/api/providers/test-connection', {
+            const apiKey = DISCOVERABLE_LOCAL_PROVIDERS.includes(providerId) ? editForm.apiKey.trim() : '';
+            const { data } = await api.post('/api/providers/test-connection', {
                 provider_id: providerId,
-                api_url: editForm.apiUrl,
+                api_url: requestUrl,
+                ...(apiKey ? { api_key: apiKey } : {}),
             });
+            const target = editTargetRef.current;
+            // The result describes a provider or URL that is no longer being edited.
+            if (target.providerId !== providerId || target.apiUrl !== requestUrl) return;
+            if (data.models?.length) {
+                setEditForm((current) => (current.apiUrl === requestUrl
+                    ? applyDiscoveredModels(current, data.models, data.reasoning_models)
+                    : current));
+            }
             notifications.show({
                 title: t('api_test_connection'),
-                message: t('api_connection_success'),
+                message: data.models?.length === 0 ? t('api_local_no_models') : t('api_connection_success'),
                 color: 'green',
             });
         } catch (error) {

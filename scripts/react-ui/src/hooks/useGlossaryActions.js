@@ -12,6 +12,7 @@ import {
     normalizeGlossaryTaskHistoryPayload,
     normalizeGlossaryTreePayload,
 } from '../utils/glossaryPayload';
+import { useGlossaryContent } from './useGlossaryContent';
 import { isGlossaryTaskActive, pollGlossaryTask } from './glossaryTaskMonitor';
 
 const localizeHealthTaskError = (t, message = '') => (
@@ -37,7 +38,6 @@ const useGlossaryActions = () => {
     const [treeData, setTreeData] = useState([]);
     const [overview, setOverview] = useState(EMPTY_GLOSSARY_OVERVIEW);
     const [viewMode, setViewMode] = useState('overview');
-    const [data, setData] = useState([]);
     const [selectedGame, setSelectedGame] = usePersistentState('glossary_selected_game', null);
     const [selectedFile, setSelectedFile] = usePersistentState('glossary_selected_file', {
         key: null,
@@ -56,12 +56,10 @@ const useGlossaryActions = () => {
     const [searchScope, setSearchScope] = usePersistentState('glossary_search_scope', 'file');
     const [filtering, setFiltering] = usePersistentState('glossary_filtering', '');
     const [pagination, setPagination] = usePersistentState('glossary_pagination', { pageIndex: 0, pageSize: 25 });
-    const [rowCount, setRowCount] = useState(0);
     const [focusedEntry, setFocusedEntry] = useState(null);
 
     const [isLoadingTree, setIsLoadingTree] = useState(true);
     const [isLoadingOverview, setIsLoadingOverview] = useState(true);
-    const [isLoadingContent, setIsLoadingContent] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const selectedGameRef = useRef(selectedGame);
     const selectedTargetLangRef = useRef(selectedTargetLang);
@@ -198,70 +196,10 @@ const useGlossaryActions = () => {
     ]);
 
     // ==================== 词典内容获取 ====================
-    const fetchGlossaryContent = useCallback(async () => {
-        if (viewMode !== 'editor') {
-            setIsLoadingContent(false);
-            return;
-        }
+    const { data, rowCount, isLoadingContent, fetchGlossaryContent, ownsContent } = useGlossaryContent({
+        viewMode, selectedFile, selectedGame, searchScope, filtering, pagination,
+    });
 
-        const { pageIndex, pageSize } = pagination;
-        setIsLoadingContent(true);
-
-        try {
-            let response;
-
-            if (searchScope === 'file' && !filtering) {
-                if (!selectedFile.glossaryId) {
-                    setData([]);
-                    setRowCount(0);
-                    setIsLoadingContent(false);
-                    return;
-                }
-                response = await api.get(
-                    `/api/glossary/content?glossary_id=${selectedFile.glossaryId}&page=${pageIndex + 1}&pageSize=${pageSize}`
-                );
-            } else {
-                const payload = {
-                    scope: searchScope,
-                    query: filtering,
-                    page: pageIndex + 1,
-                    pageSize: pageSize,
-                    game_id: searchScope === 'game' ? (selectedFile.gameId || selectedGame) : null,
-                    file_name: searchScope === 'file' ? selectedFile.key : null,
-                };
-
-                if ((payload.scope === 'file' && !payload.file_name) ||
-                    (payload.scope === 'game' && !payload.game_id)) {
-                    setData([]);
-                    setRowCount(0);
-                    setIsLoadingContent(false);
-                    return;
-                }
-
-                response = await api.post('/api/glossary/search', payload);
-            }
-
-            const normalizedContent = normalizeGlossaryContentPayload(response.data);
-            setData(normalizedContent.entries);
-            setRowCount(normalizedContent.totalCount);
-        } catch {
-            notifications.show({
-                title: 'Error',
-                message: 'Failed to load content.',
-                color: 'red'
-            });
-            setData([]);
-            setRowCount(0);
-        } finally {
-            setIsLoadingContent(false);
-        }
-    }, [filtering, pagination, searchScope, selectedFile, selectedGame, viewMode]);
-
-    useEffect(() => {
-        fetchGlossaryContent();
-    }, [fetchGlossaryContent]);
-
-    // ==================== 事件处理器 ====================
     const refreshGlossaryOverview = useCallback(async () => {
         setIsLoadingOverview(true);
         try {
@@ -471,6 +409,7 @@ const useGlossaryActions = () => {
     };
 
     const handleDelete = async (id) => {
+        if (!ownsContent() || !data.some((entry) => entry.id === id)) return false;
         setIsSaving(true);
         try {
             await api.delete(`/api/glossary/entry/${id}`);
@@ -484,7 +423,7 @@ const useGlossaryActions = () => {
             const newTotalCount = rowCount - 1;
             const newPageCount = Math.ceil(newTotalCount / pagination.pageSize);
 
-            if (pagination.pageIndex >= newPageCount && newPageCount > 0) {
+            if (ownsContent() && pagination.pageIndex >= newPageCount && newPageCount > 0) {
                 setPagination(prev => ({ ...prev, pageIndex: newPageCount - 1 }));
             } else {
                 await fetchGlossaryContent();
@@ -647,8 +586,6 @@ const useGlossaryActions = () => {
 
             if (glossaryIds.includes(selectedFile.glossaryId)) {
                 setSelectedFile({ key: null, title: 'No file selected', gameId: null, glossaryId: null });
-                setData([]);
-                setRowCount(0);
             }
             await refreshGlossaryIndex();
             setViewMode('overview');
@@ -817,8 +754,6 @@ const useGlossaryActions = () => {
 
             // Reset selection and reload tree
             setSelectedFile({ key: null, title: 'No file selected', gameId: null, glossaryId: null });
-            setData([]);
-            setRowCount(0);
 
             await refreshGlossaryIndex();
             setViewMode('overview');

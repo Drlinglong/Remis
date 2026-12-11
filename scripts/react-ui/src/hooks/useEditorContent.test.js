@@ -81,6 +81,17 @@ describe('useEditorContent', () => {
     expect(result.current.isDirty).toBe(false);
   });
 
+  it('keeps edits made after submission dirty against the submitted baseline', async () => {
+    const { result } = renderHook(() => useEditorContent());
+    await act(async () => { await result.current.loadEditorData('project-1', 'file-1'); });
+    act(() => result.current.updateRowFinalValue('entry-0', 'Submitted'));
+    const settle = result.current.settleSavedRows;
+    act(() => result.current.updateRowFinalValue('entry-0', 'New edit'));
+    act(() => settle('revision-2'));
+    expect(result.current.rows[1]).toMatchObject({ final_value: 'New edit', baseline_value: 'Submitted' });
+    expect(result.current.isDirty).toBe(true);
+  });
+
   it('can discard comment edits while settling saved translation edits', async () => {
     const { result } = renderHook(() => useEditorContent());
     await act(async () => result.current.loadEditorData('project-1', 'file-1'));

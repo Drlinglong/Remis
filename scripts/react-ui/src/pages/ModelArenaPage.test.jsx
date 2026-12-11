@@ -1,7 +1,7 @@
 import React from 'react';
 import { MantineProvider } from '@mantine/core';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
+import { createMemoryRouter, MemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ModelArenaPage from './ModelArenaPage';
@@ -75,13 +75,14 @@ vi.mock('../components/modelArena/ArenaResults', () => ({
   default: ({ run }) => <div>{`results:${run.status}`}</div>,
 }));
 vi.mock('../components/modelArena/ArenaHistory', () => ({
-  default: ({ runs, onPreviewExport }) => (
+  default: ({ runs, onOpen, onPreviewExport }) => (
     <div>
       {`history:${runs.length}`}
       {runs.map((run) => (
-        <button key={run.run_id} type="button" onClick={() => onPreviewExport(run)}>
-          {`preview:${run.run_id}`}
-        </button>
+        <React.Fragment key={run.run_id}>
+          <button type="button" onClick={() => onOpen(run)}>{`open:${run.run_id}`}</button>
+          <button type="button" onClick={() => onPreviewExport(run)}>{`preview:${run.run_id}`}</button>
+        </React.Fragment>
       ))}
     </div>
   ),
@@ -179,6 +180,48 @@ describe('ModelArenaPage workflow state', () => {
     await screen.findByText('setup');
     fireEvent.click(screen.getByRole('tab', { name: 'model_arena.tab_history' }));
     expect(await screen.findByText('history:1')).toBeInTheDocument();
+  });
+
+  it('requires fresh approval after returning to another draft', async () => {
+    modelArenaService.getRun.mockImplementation(async (id) => ({ ...draftRun, run_id: id }));
+    const router = createMemoryRouter([{ path: '/model-arena', element: (
+      <MantineProvider><ModelArenaPage /></MantineProvider>
+    ) }], {
+      initialEntries: ['/model-arena?run=older', '/model-arena?run=newer'],
+    });
+    render(<RouterProvider router={router} />);
+    await screen.findByText('draft:newer');
+    fireEvent.click(screen.getByRole('button', { name: 'request-start' }));
+    fireEvent.click(await screen.findByLabelText('model_arena.cost_confirm'));
+    expect(screen.getByRole('button', { name: 'model_arena.confirm_start' })).toBeEnabled();
+
+    await act(async () => { await router.navigate(-1); });
+    await screen.findByText('draft:older');
+    await waitFor(() => expect(screen.queryByLabelText('model_arena.cost_confirm')).not.toBeInTheDocument());
+    fireEvent.click(screen.getByRole('button', { name: 'request-start' }));
+    expect(await screen.findByLabelText('model_arena.cost_confirm')).not.toBeChecked();
+    expect(screen.getByRole('button', { name: 'model_arena.confirm_start' })).toBeDisabled();
+    expect(modelArenaService.startRun).not.toHaveBeenCalled();
+  });
+
+  it('keeps the latest history selection when an earlier run arrives last', async () => {
+    const slow = deferred();
+    modelArenaService.listRuns.mockResolvedValue({ runs: [{ run_id: 'first' }, { run_id: 'second' }] });
+    modelArenaService.getRun.mockImplementation((id) => id === 'first'
+      ? slow.promise
+      : Promise.resolve({ ...draftRun, run_id: id }));
+    renderArena();
+    await screen.findByText('setup');
+    fireEvent.click(screen.getByRole('tab', { name: 'model_arena.tab_history' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'open:first' }));
+    await waitFor(() => expect(modelArenaService.getRun).toHaveBeenCalledWith('first'));
+    fireEvent.click(screen.getByRole('tab', { name: 'model_arena.tab_history' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'open:second' }));
+    await screen.findByText('draft:second');
+
+    await act(async () => { slow.resolve({ ...draftRun, run_id: 'first' }); });
+    expect(screen.getByText('draft:second')).toBeVisible();
+    expect(screen.queryByText('draft:first')).not.toBeInTheDocument();
   });
 
   it('does not let an in-flight refresh resurrect the previous run after New arena', async () => {

@@ -50,6 +50,18 @@ describe('proofreadingSession', () => {
     expect(readProofreadingSession(storage)).toBeNull();
   });
 
+  it('retains a legacy draft after opening and clearing a different document', () => {
+    const storage = createStorage();
+    const original = { projectId: 'p', fileId: 'original', patches: [{ final_value: 'Draft' }] };
+    const other = { projectId: 'p', fileId: 'other', patches: [] };
+    storage.setItem('remis_proofreading_session_v1', JSON.stringify({ version: 1, ...original }));
+    expect(writeProofreadingSession(other, storage)).toBe(true);
+    expect(readProofreadingSession(storage)).toMatchObject(other);
+    expect(readProofreadingSession(storage, original)).toMatchObject(original);
+    clearProofreadingSession(storage, other);
+    expect(readProofreadingSession(storage, original)).toMatchObject(original);
+  });
+
   it('never applies patches across document revisions', () => {
     const rows = [{ entry_id: 'entry-0', row_type: 'translation', key: 'a', final_value: 'Disk' }];
     const result = restoreProofreadingRows({

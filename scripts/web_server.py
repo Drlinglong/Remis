@@ -115,14 +115,25 @@ i18n.load_language() # Load default language
 # Initialize Database (Cold Start / Seed Data)
 # CRITICAL: This must be called BEFORE importing routers/services which instantiate managers
 # that open persistent DB connections, otherwise we get "database is locked" during copy/init.
+def initialize_task_center(db_path):
+    """Recover Arena runs, then attach the task ledger even if recovery fails."""
+    from scripts.core.repositories import model_arena_restart
+    from scripts.core.repositories.task_repository import TaskRepository
+    from scripts.shared import task_state
+
+    try:
+        model_arena_restart.recover_interrupted_arena_runs(db_path)
+    except Exception:
+        logging.exception("Arena startup recovery failed; continuing task-center initialisation.")
+    task_state.configure_repository(TaskRepository(db_path), hydrate=True)
+
+
 try:
     from scripts.core.db_initializer import initialize_database
     initialize_database()
     from scripts.app_settings import REMIS_DB_PATH
-    from scripts.core.repositories.task_repository import TaskRepository
-    from scripts.shared import task_state
 
-    task_state.configure_repository(TaskRepository(REMIS_DB_PATH), hydrate=True)
+    initialize_task_center(REMIS_DB_PATH)
 except Exception as e:
     panic_log(f"INIT CRASH: {e}")
 

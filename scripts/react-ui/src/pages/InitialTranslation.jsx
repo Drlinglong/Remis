@@ -1,3 +1,4 @@
+import { isProviderKeyMissing } from '../utils/providerCredentials';
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNotification } from '../context/NotificationContextCore';
@@ -71,11 +72,7 @@ const TranslationActionBar = ({
   const selectedProviderStatus = providerStatuses.find(
     (provider) => provider.id === form.values.api_provider,
   );
-  const missingApiKey = Boolean(
-    selectedProviderStatus
-    && !selectedProviderStatus.is_keyless
-    && !selectedProviderStatus.has_key,
-  );
+  const missingApiKey = isProviderKeyMissing(selectedProviderStatus);
   const hasModel = Boolean(form.values.model_name);
   const ready = Boolean(
     selectedProjectId

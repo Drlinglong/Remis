@@ -197,10 +197,13 @@ describe('TaskDetailPage', () => {
     expect(screen.getByText('task_detail.diagnostic')).toBeInTheDocument();
     expect(screen.queryByRole('switch', { name: 'task_detail.show_diagnostics' })).not.toBeInTheDocument();
     expect(screen.getByTestId('task-event-log')).toHaveAttribute('open');
-    expect(screen.getByRole('link', { name: 'task_detail.export_log' })).toHaveAttribute(
-      'href',
-      '/api/tasks/failed-task/events/export?include_diagnostics=true',
-    );
+    api.get.mockRejectedValueOnce(new Error('Export unavailable'));
+    fireEvent.click(screen.getByRole('button', { name: 'task_detail.export_log' }));
+    expect(api.get).toHaveBeenLastCalledWith('/api/tasks/failed-task/events/export', {
+      params: { include_diagnostics: true },
+      responseType: 'blob',
+    });
+    expect(await screen.findByText('Export unavailable')).toBeVisible();
   });
 
   it('relabels persisted Agent Workshop tasks as Format Repair', async () => {

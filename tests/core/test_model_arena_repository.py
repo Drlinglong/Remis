@@ -6,6 +6,7 @@ import pytest
 
 from scripts.core.db_migrations import MAIN_DB_TARGET_VERSION, migrate_main_database
 from scripts.core.repositories.model_arena_repository import ModelArenaRepository
+from scripts.core.repositories.model_arena_restart import recover_interrupted_arena_runs
 
 
 def _create_project(db_path, project_id="project-1"):
@@ -110,6 +111,32 @@ def test_migration_009_creates_independent_arena_schema(tmp_path):
             "completion_source",
             "usage_json",
         }.issubset(request_columns)
+
+
+@pytest.mark.parametrize("status, has_completed, expected", [
+    ("queued", False, "failed"),
+    ("running", True, "partial_failed"),
+    ("draft", False, "draft"),
+])
+def test_startup_recovery_preserves_completed_contestants_and_enables_retry(tmp_path, status, has_completed, expected):
+    db = str(tmp_path / "arena.sqlite")
+    migrate_main_database(db)
+    _create_project(db)
+    repository = ModelArenaRepository(db)
+    repository.create_run({**_draft(), "status": status}, _contestants(), _samples())
+    if has_completed:
+        repository.update_contestant("contestant-0", status="completed")
+
+    recover_interrupted_arena_runs(db)
+    recover_interrupted_arena_runs(db)
+    run = repository.get_run("run-1")
+    assert run["status"] == expected
+    if status == "draft":
+        assert [item["status"] for item in run["contestants"]] == ["draft", "draft"]
+    else:
+        assert run["contestants"][0]["status"] == ("completed" if has_completed else "failed")
+        assert run["contestants"][1]["status"] == "failed"
+        assert run["contestants"][1]["failure_code"] == "arena_interrupted_by_restart"
 
 
 def test_repository_round_trips_json_and_preserves_run_when_project_is_deleted(tmp_path):

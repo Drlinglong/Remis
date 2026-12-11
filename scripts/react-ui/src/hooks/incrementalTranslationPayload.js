@@ -1,6 +1,6 @@
 export const INCREMENTAL_STATE_STORAGE_KEY = 'incremental_translation_state_v1';
 
-export const LOCAL_PROVIDERS = ['ollama', 'lm_studio', 'vllm', 'koboldcpp', 'oobabooga', 'text-generation-webui'];
+export { LOCAL_PROVIDERS } from '../utils/localProviders';
 
 export { normalizeArrayPayload } from '../utils/payload';
 

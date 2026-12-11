@@ -13,6 +13,22 @@ from scripts.core.reasoning_policy import (
 )
 
 
+CATALOG_ADDITIONS = {
+    'gemini': ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+    'anthropic': ['claude-fable-5-2'],
+    'openai': ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-terra'],
+    'meta': ['muse-wonder-1.0', 'muse-spark-1.1', 'muse-ember-1.0', 'muse-ember-1.1'],
+    'qwen': ['qwen4-35b-a3b', 'qwen4-max', 'qwen3.7-plus'],
+    'openrouter': ['qwen/qwen3.8-max-0902', 'openai/gpt-6.2-sol', 'openai/gpt-6.2-astra', 'openai/gpt-6.1-terra', 'google/gemini-4-hydrogen', 'google/gemini-4-neon', 'google/gemini-4-carbon', 'anthropic/claude-fable-5.2', 'qwen/qwen4-35b-a3b', 'minimax/minimax-m4', 'z-ai/glm-5.4', 'moonshotai/kimi-k3.1-pro', 'x-ai/grok-4.7'],
+    'siliconflow': ['deepseek-ai/DeepSeek-V4.1-Flash'],
+    'kimi': ['kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed'],
+    'minimax': ['MiniMax-M4', 'MiniMax-M3.1-Flash'],
+    'zhipu': ['glm-5.4', 'glm-5.3', 'glm-5.3-flashx'],
+    'modelscope': ['deepseek-ai/DeepSeek-V4-Pro', 'deepseek-ai/DeepSeek-V4.1-Flash-1017'],
+    'nvidia': ['minimaxai/minimax-m3.1-flash', 'moonshotai/kimi-k3.1-pro'],
+}
+
+
 LOCAL_PROVIDER_IDS = {
     "ollama",
     "lm_studio",
@@ -79,7 +95,7 @@ def test_approved_provider_catalogs_and_defaults_are_locked():
 
     for provider_id, (default_model, models) in expected.items():
         assert API_PROVIDERS[provider_id]["default_model"] == default_model
-        assert API_PROVIDERS[provider_id]["available_models"] == models
+        assert API_PROVIDERS[provider_id]["available_models"] == models + CATALOG_ADDITIONS.get(provider_id, [])
 
 
 def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidence():
@@ -114,7 +130,7 @@ def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidenc
             ],
         ),
         "nvidia": (
-            "deepseek-ai/deepseek-v4.1-flash",
+            "minimaxai/minimax-m3.1-flash",
             ["deepseek-ai/deepseek-v4.1-flash"],
         ),
     }
@@ -122,7 +138,9 @@ def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidenc
     for provider_id, (default_model, models) in expected.items():
         config = API_PROVIDERS[provider_id]
         assert config["default_model"] == default_model
-        assert config["available_models"] == models
+        assert config["available_models"] == models + CATALOG_ADDITIONS.get(provider_id, [])
+        for model in CATALOG_ADDITIONS.get(provider_id, []):
+            assert config["reasoning"]["models"][model] is None
         for model in models:
             capability = config["reasoning"]["models"][model]
             if provider_id == "siliconflow" and model == "deepseek-ai/DeepSeek-V4-Flash":
@@ -456,3 +474,12 @@ def test_openrouter_gpt6_sol_and_astra_use_exact_effort_mapping(
         assert "none" not in resolution.available_presets
 
 
+
+
+@pytest.mark.parametrize(("model", "supports_none"), [
+    ("gpt-6.2-sol", False), ("gpt-6.2-astra", False), ("gpt-6.1-terra", True),
+])
+def test_new_openai_entries_expose_only_documented_effort_levels(model, supports_none):
+    mapping = API_PROVIDERS["openai"]["reasoning"]["models"][model]["presets"]
+    assert ("none" in mapping) is supports_none
+    assert mapping["xhigh"] == {"reasoning_effort": "xhigh"}

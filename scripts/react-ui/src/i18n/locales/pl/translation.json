@@ -2198,6 +2198,11 @@
   "api_desc_nvidia": "Aktualne modele tekstowe przez API NVIDIA NIM",
   "api_desc_siliconflow": "Modele AI przez SiliconFlow",
   "api_desc_modelscope": "Modele AI przez ModelScope",
+  "api_desc_strata": "Połącz się z uruchomionym serwerem inferencji Strata.",
+  "api_desc_basalt": "Połącz się z uruchomionym serwerem inferencji Basalt.",
+  "api_key_optional": "Opcjonalny klucz API",
+  "api_url_local_discovery_help": "Użyj adresu serwera zakończonego /v1, np. http://127.0.0.1:8080/v1. Przetestuj połączenie, aby zaimportować identyfikatory modeli.",
+  "api_local_no_models": "Połączono. Serwer nie zgłosił jeszcze żadnych modeli.",
   "api_desc_ollama": "Lokalne modele Ollama, klucz API nie jest wymagany",
   "api_desc_lm_studio": "Połącz z lokalnym LM Studio (Domyślny port 1234)",
   "api_desc_vllm": "Połącz z lokalną usługą vLLM (Domyślny port 8000)",
@@ -2634,6 +2639,8 @@
   },
   "recent_activity_type_translate": "Aktualizacja przyrostowa",
   "project_management": {
+    "delete_context_archive_required": "Ten projekt nadal ma dane w Mod Archive. Otwórz Mod Archive, najpierw wybierz „Remove project archive”, a potem ponownie usuń projekt.",
+    "delete_failed": "Nie udało się usunąć projektu: {{detail}}",
     "tabs_validation": "Sprawdzanie formatu",
     "list": {
       "title": "Lista projektów",
@@ -2734,6 +2741,7 @@
     "drag_hint": "Przeciągnij i upuść logo swojego projektu tutaj, aby zobaczyć podgląd wyniku w czasie rzeczywistym."
   },
   "proofreading": {
+    "draft_storage_failed": "Nie udało się zachować wersji roboczej. Zapisz plik lub kontynuuj edycję.",
     "target_language": "Język docelowy",
     "save_and_next_entry": "Zapisz i przejdź do następnego wpisu",
     "return_to_task": "Wróć do zadania źródłowego",

@@ -2201,6 +2201,11 @@
   "api_desc_nvidia": "Aktuelle Textmodelle über NVIDIA NIM APIs",
   "api_desc_siliconflow": "KI-Modelle über SiliconFlow",
   "api_desc_modelscope": "KI-Modelle über ModelScope",
+  "api_desc_strata": "Mit einem laufenden Strata-Inferenzserver verbinden.",
+  "api_desc_basalt": "Mit einem laufenden Basalt-Inferenzserver verbinden.",
+  "api_key_optional": "Optionaler API-Schlüssel",
+  "api_url_local_discovery_help": "Verwende die Serveradresse mit /v1, etwa http://127.0.0.1:8080/v1. Teste die Verbindung, um Modell-IDs zu importieren.",
+  "api_local_no_models": "Verbunden. Der Server hat noch keine Modelle gemeldet.",
   "api_desc_ollama": "Lokale Ollama-Modelle, kein API-Key erforderlich",
   "api_desc_lm_studio": "Verbindung zu lokalem LM Studio (Standard-Port 1234)",
   "api_desc_vllm": "Verbindung zu lokalem vLLM-Dienst (Standard-Port 8000)",
@@ -2637,6 +2642,8 @@
   },
   "recent_activity_type_translate": "Inkrementelles Update",
   "project_management": {
+    "delete_context_archive_required": "Dieses Projekt hat noch Daten im Mod Archive. Öffne das Mod Archive, wähle zuerst „Remove project archive“ und lösche das Projekt danach erneut.",
+    "delete_failed": "Das Projekt konnte nicht gelöscht werden: {{detail}}",
     "tabs_validation": "Formatprüfung",
     "list": {
       "title": "Projektliste",
@@ -2737,6 +2744,7 @@
     "drag_hint": "Ziehe dein Projektlogo hierher, um das Ergebnis in Echtzeit in der Vorschau anzuzeigen."
   },
   "proofreading": {
+    "draft_storage_failed": "Der Entwurf konnte nicht gespeichert werden. Speichere die Datei oder bearbeite sie weiter.",
     "target_language": "Zielsprache",
     "scale": "Skalierung",
     "select_project_placeholder": "Projekt auswählen",

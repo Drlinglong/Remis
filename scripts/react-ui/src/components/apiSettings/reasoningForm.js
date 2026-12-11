@@ -12,7 +12,7 @@ export const selectReasoningModel = (form, selectedModel, reasoningModels = {}) 
   const capability = reasoningModels[selectedModel];
   const presets = Object.keys(capability?.presets || {});
   const nextPreset = capability && !presets.includes(form.reasoningPreset)
-    ? (presets[0] || 'medium')
+    ? (capability.default_preset || presets[0] || 'medium')
     : form.reasoningPreset;
   return {
     ...form,
@@ -30,3 +30,12 @@ export const isReasoningSelectionValid = (form, reasoningModels = {}) => {
 export const shouldEnableBuiltinReasoning = (form, reasoningModels = {}) => (
   Boolean(form.reasoningBuiltinEnabled && isReasoningSelectionValid(form, reasoningModels))
 );
+
+export const applyDiscoveredModels = (form, models, capabilities = {}) => {
+  const reasoningModels = { ...form.reasoningModels, ...capabilities };
+  return {
+    ...selectReasoningModel(form, form.selectedModel || models[0], reasoningModels),
+    models: [...new Set([...form.models, ...models])],
+    reasoningModels,
+  };
+};

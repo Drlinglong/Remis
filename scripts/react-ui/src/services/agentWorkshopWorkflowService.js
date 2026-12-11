@@ -2,15 +2,9 @@ import configService from './configService';
 import projectService from './projectService';
 import workshopService from './workshopService';
 import { normalizeArrayPayload } from '../utils/payload';
+import { LOCAL_PROVIDERS } from '../utils/localProviders';
 
-export const LOCAL_AGENT_WORKSHOP_PROVIDERS = [
-  'ollama',
-  'lm_studio',
-  'vllm',
-  'koboldcpp',
-  'oobabooga',
-  'text-generation-webui',
-];
+export const LOCAL_AGENT_WORKSHOP_PROVIDERS = LOCAL_PROVIDERS;
 
 export const buildAgentWorkshopModelOptions = (provider = {}) => [
   ...(provider?.available_models || []),

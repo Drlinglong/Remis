@@ -22,6 +22,7 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from scripts.app_settings import API_PROVIDERS, config_manager, get_api_key
 from scripts.core.copilot.settings import pydantic_reasoning_settings
 from scripts.core.chat_request_policy import prepare_model_settings
+from scripts.core.local_providers import DISCOVERABLE_LOCAL_PROVIDERS
 from scripts.core.services.provider_runtime import ProviderRuntimeSnapshot
 
 
@@ -39,29 +40,33 @@ def _provider_config(
     if provider_runtime is not None:
         runtime_config = dict(provider_runtime.config)
         base_url = str(runtime_config.get("base_url") or runtime_config.get("api_url") or "")
-        selected_model = str(
+        requested_model = (
             provider_runtime.model_id
             or model_name
             or runtime_config.get("default_model")
-            or "local-model"
         )
+        selected_model = _require_local_model(provider, requested_model)
         env_name = str(config.get("api_key_env") or "")
-        api_key = provider_runtime.api_key or (
-            "local-no-key-required" if not env_name else ""
-        )
-        if env_name and not api_key:
+        requires_key = env_name and not config.get("api_key_optional")
+        api_key = provider_runtime.api_key or ("local-no-key-required" if not requires_key else "")
+        if requires_key and not api_key:
             raise RuntimeError(f"provider_not_configured: {provider} API key is not configured")
         return runtime_config, base_url, selected_model, api_key
     overrides = config_manager.get_value("provider_config", {}).get(provider, {}) or {}
     base_url = str(overrides.get("api_url") or config.get("base_url") or "")
-    selected_model = str(
-        model_name or overrides.get("selected_model") or config.get("default_model") or "local-model"
-    )
+    requested_model = model_name or overrides.get("selected_model") or config.get("default_model")
+    selected_model = _require_local_model(provider, requested_model)
     env_name = str(config.get("api_key_env") or "")
-    api_key = get_api_key(provider, env_name) if env_name else "local-no-key-required"
-    if env_name and not api_key:
+    api_key = get_api_key(provider, env_name) if env_name else None
+    if env_name and not config.get("api_key_optional") and not api_key:
         raise RuntimeError(f"provider_not_configured: {provider} API key is not configured")
-    return config, base_url, selected_model, api_key
+    return config, base_url, selected_model, api_key or "local-no-key-required"
+
+
+def _require_local_model(provider: str, model: str | None) -> str:
+    if provider in DISCOVERABLE_LOCAL_PROVIDERS and not model:
+        raise RuntimeError(f"provider_not_configured: select a discovered model for {provider}")
+    return str(model or "local-model")
 
 
 def _model(provider: str, base_url: str, model_name: str, api_key: str):

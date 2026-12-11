@@ -569,6 +569,42 @@ def test_glossary_binding_schema_allows_many_to_many_relationships(tmp_path):
     conn.close()
 
 
+def test_v20_keeps_v19_schema_when_context_foreign_keys_fail(tmp_path, monkeypatch):
+    from scripts.core import db_migrations
+
+    database = str(tmp_path / "legacy-context.sqlite")
+    with monkeypatch.context() as legacy:
+        legacy.setattr(db_migrations, "MAIN_DB_MIGRATIONS", [
+            entry for entry in db_migrations.MAIN_DB_MIGRATIONS if entry[0] <= 19
+        ])
+        db_migrations.migrate_main_database(database)
+
+    def read_schema_and_ledger(conn):
+        return (
+            conn.execute("SELECT sql FROM sqlite_master WHERE name = 'context_analysis_runs'").fetchone(),
+            conn.execute("SELECT MAX(version) FROM schema_migrations").fetchone(),
+        )
+
+    with sqlite3.connect(database) as conn:
+        conn.execute("""
+            INSERT INTO context_analysis_runs
+                (run_id, project_id, source_snapshot_hash, config_fingerprint, phase, status, created_at, updated_at)
+            VALUES ('orphan', 'missing', 'hash', 'cfg', 'extraction', 'failed', '2026-01-01', '2026-01-01')
+        """)
+        before = read_schema_and_ledger(conn)
+
+    for _ in range(2):
+        with pytest.raises(sqlite3.IntegrityError, match="invalid foreign keys"):
+            db_migrations.migrate_main_database(database)
+        with sqlite3.connect(database) as conn:
+            assert read_schema_and_ledger(conn) == before
+            assert conn.execute("SELECT run_id FROM context_analysis_runs").fetchall() == [("orphan",)]
+
+    with sqlite3.connect(database) as conn:
+        conn.execute("DELETE FROM context_analysis_runs WHERE run_id = 'orphan'")
+    assert db_migrations.migrate_main_database(database) == db_migrations.MAIN_DB_TARGET_VERSION
+
+
 def test_migration_rejects_future_schema_version(tmp_path):
     db_path = tmp_path / "future.sqlite"
     migrate_main_database(str(db_path))

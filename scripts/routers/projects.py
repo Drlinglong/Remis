@@ -8,6 +8,7 @@ from typing import Optional, Dict, Any, Callable, List
 from datetime import datetime, timezone
 
 from scripts.shared.services import glossary_manager, project_manager
+from scripts.core.repositories.project_repository import ProjectHasContextArchiveError
 from scripts.shared import task_state
 from scripts.core.project_json_manager import ProjectJsonManager
 from scripts.schemas.project import (
@@ -368,6 +369,8 @@ async def delete_project(project_id: str, delete_files: bool = False):
     try:
         await project_manager.delete_project(project_id, delete_source_files=delete_files)
         return {"status": "success", "message": f"Project deleted successfully (delete_files={delete_files})"}
+    except ProjectHasContextArchiveError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
     except Exception as e:
         logging.error(f"Error deleting project: {e}")
         raise HTTPException(status_code=500, detail=str(e))

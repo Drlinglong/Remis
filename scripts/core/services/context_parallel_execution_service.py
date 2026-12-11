@@ -12,22 +12,13 @@ from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from typing import Callable, Generic, Iterable, Optional, TypeVar
 
+from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
+
 
 InputT = TypeVar("InputT")
 OutputT = TypeVar("OutputT")
 
-LOCAL_SERIAL_PROVIDERS = frozenset(
-    {
-        "ollama",
-        "lm_studio",
-        "local",
-        "vllm",
-        "koboldcpp",
-        "oobabooga",
-        "text-generation-webui",
-        "hunyuan",
-    }
-)
+LOCAL_SERIAL_PROVIDERS = LOCAL_OPENAI_PROVIDERS | {"ollama", "local", "hunyuan"}
 DEFAULT_CLOUD_CONCURRENCY = 5
 MAX_CONTEXT_CONCURRENCY = 50
 

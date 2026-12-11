@@ -159,7 +159,6 @@ def migrate_context_analysis_synthesis_phase(db_path: str) -> None:
             ON context_analysis_runs(project_id, source_snapshot_hash, config_fingerprint, status);
         CREATE INDEX ix_context_analysis_batches_run
             ON context_analysis_batches(run_id, phase, batch_index);
-        COMMIT;
         """)
         violations = [
             row for row in connection.execute("PRAGMA foreign_key_check").fetchall()

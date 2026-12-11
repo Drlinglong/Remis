@@ -107,3 +107,29 @@ def test_agent_preview_frozen_build_enables_copilot_from_profile(monkeypatch):
     monkeypatch.setenv("REMIS_BUILD_CHANNEL", "agent-preview")
 
     assert web_server.copilot_router_enabled() is True
+
+def test_task_center_initialises_when_arena_recovery_fails(monkeypatch, caplog):
+    import sqlite3
+
+    import scripts.core.repositories.model_arena_restart as model_arena_restart
+    import scripts.core.repositories.task_repository as task_repository
+    from scripts.shared import task_state
+
+    def locked_recovery(db_path):
+        raise sqlite3.OperationalError("database is locked")
+
+    configured = []
+    monkeypatch.setattr(model_arena_restart, "recover_interrupted_arena_runs", locked_recovery)
+    monkeypatch.setattr(task_repository, "TaskRepository", lambda db_path: ("repository", db_path))
+    monkeypatch.setattr(
+        task_state,
+        "configure_repository",
+        lambda repository, *, hydrate=False: configured.append((repository, hydrate)),
+    )
+
+    with caplog.at_level("ERROR"):
+        web_server.initialize_task_center("remis.db")
+
+    assert configured == [(("repository", "remis.db"), True)]
+    assert "Arena startup recovery failed" in caplog.text
+    assert "database is locked" in caplog.text

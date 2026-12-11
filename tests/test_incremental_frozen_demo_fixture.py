@@ -59,7 +59,7 @@ def test_remis_vic3_frozen_incremental_fixture_has_expected_delta(tmp_path):
         "remis_news.1.t:0",
     }
 
-    tasks_by_file = {task.filename: task.texts_to_translate for task in result["file_tasks_for_ai"]}
+    tasks_by_file = {Path(task.filename).name: task.texts_to_translate for task in result["file_tasks_for_ai"]}
     assert len(tasks_by_file["remis_demo_l_simp_chinese.yml"]) == 4
     assert len(tasks_by_file["remis_newspaper_l_simp_chinese.yml"]) == 4
 

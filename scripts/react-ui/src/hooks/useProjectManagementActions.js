@@ -232,9 +232,19 @@ export function useProjectManagementActions({
       setDeleteSourceFiles(false);
       fetchProjects();
     } catch (error) {
-      alert(`Failed to delete project: ${error.response?.data?.detail || error.message}`);
+      if (error.response?.status === 409) {
+        // The Mod Archive must be removed first; the dialog cannot fix that.
+        setDeleteModalOpen(false);
+        notificationService.error(t('project_management.delete_context_archive_required'), notificationStyle);
+        return;
+      }
+      const detail = error.response?.data?.detail;
+      notificationService.error(
+        t('project_management.delete_failed', { detail: typeof detail === 'string' ? detail : error.message }),
+        notificationStyle,
+      );
     }
-  }, [deleteSourceFiles, fetchProjects, selectedProject, setSelectedProjectId]);
+  }, [deleteSourceFiles, fetchProjects, notificationStyle, selectedProject, setSelectedProjectId, t]);
 
   const handleRefreshFiles = useCallback(async () => {
     if (!selectedProject) return;

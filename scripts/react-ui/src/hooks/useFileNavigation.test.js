@@ -56,6 +56,7 @@ describe('useFileNavigation', () => {
     sessionStorage.clear();
     persistentStateStore.clear();
     searchParamsValue = new URLSearchParams('projectId=proj-1&fileId=target-1');
+    setSearchParamsMock.mockImplementation((next) => { searchParamsValue = new URLSearchParams(next); });
     api.get.mockImplementation((url) => {
       if (url === '/api/projects?status=active') {
         return Promise.resolve({
@@ -86,7 +87,7 @@ describe('useFileNavigation', () => {
   });
 
   it('loads projects, resolves project from URL, and picks current source/target file', async () => {
-    const { result } = renderHook(() => useFileNavigation());
+    const { result, rerender } = renderHook(() => useFileNavigation());
 
     await waitFor(() => {
       expect(result.current.selectedProject?.project_id).toBe('proj-1');
@@ -101,6 +102,13 @@ describe('useFileNavigation', () => {
       file_id: 'target-1',
       file_path: 'events_l_simp_chinese.yml',
     });
+    searchParamsValue = new URLSearchParams('projectId=proj-2');
+    rerender();
+    await waitFor(() => expect(result.current.selectedProject?.project_id).toBe('proj-2'));
+    expect(result.current.currentTargetFile).toBeNull();
+    searchParamsValue = new URLSearchParams('projectId=proj-1&fileId=target-1');
+    rerender();
+    await waitFor(() => expect(result.current.currentTargetFile?.file_id).toBe('target-1'));
   });
 
   it('normalizes wrapped collections and ignores malformed project/file records', async () => {

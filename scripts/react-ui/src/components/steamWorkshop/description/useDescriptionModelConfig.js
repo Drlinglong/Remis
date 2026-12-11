@@ -1,3 +1,4 @@
+import { isProviderKeyMissing } from '../../../utils/providerCredentials';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import i18n from '../../../i18n/i18n';
 
@@ -107,11 +108,7 @@ export function useDescriptionModelConfig() {
   }, [apiProviders, model, modelOptions, provider]);
 
   const selectedProviderStatus = providerStatuses.find((item) => item.id === provider);
-  const missingApiKey = Boolean(
-    selectedProviderStatus
-    && !selectedProviderStatus.is_keyless
-    && !selectedProviderStatus.has_key,
-  );
+  const missingApiKey = isProviderKeyMissing(selectedProviderStatus);
 
   return {
     isLoading,

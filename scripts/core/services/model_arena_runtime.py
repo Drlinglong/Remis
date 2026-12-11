@@ -6,6 +6,7 @@ from collections.abc import Mapping
 from typing import Any, Callable, Optional
 
 from scripts import app_settings
+from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.services.model_arena_execution_service import (
     ArenaContestant,
     ArenaHandlerCompletion,
@@ -13,14 +14,7 @@ from scripts.core.services.model_arena_execution_service import (
 
 
 SYSTEM_INSTRUCTION = "You are a professional translator for game mods."
-LOCAL_PROVIDER_IDS = {
-    "ollama",
-    "lm_studio",
-    "vllm",
-    "koboldcpp",
-    "oobabooga",
-    "text-generation-webui",
-}
+LOCAL_PROVIDER_IDS = LOCAL_OPENAI_PROVIDERS | {"ollama"}
 
 
 def safe_provider_snapshot(provider_id: str, model_id: str) -> dict[str, Any]:

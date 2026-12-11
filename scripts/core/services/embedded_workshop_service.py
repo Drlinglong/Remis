@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.agents.fix_agent import ReflexionFixAgent
 from scripts.core.api_handler import get_handler
 from scripts.core.services.workshop_issue_export_service import WorkshopIssueExportService
@@ -17,7 +18,7 @@ from scripts.core.services.vanilla_reference_service import normalize_reference_
 
 logger = logging.getLogger(__name__)
 
-LOCAL_PROVIDERS = {"ollama", "lm_studio", "vllm", "koboldcpp", "oobabooga", "text-generation-webui"}
+LOCAL_PROVIDERS = LOCAL_OPENAI_PROVIDERS | {"ollama"}
 
 
 def _resolve_model_config(
