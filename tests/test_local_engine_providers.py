@@ -103,3 +103,33 @@ async def test_discovery_readiness_and_translation_use_server_model(
     assert translated == "Port $NAME$ [Country.GetName]"
     assert server.completion_request["model"] == model_id
     assert server.completion_request["messages"][0]["content"] == source
+
+
+def test_discovery_does_not_read_saved_key_for_another_server(local_engine, monkeypatch):
+    server, base_url, model_id = local_engine
+    saved_key = "synthetic-saved-key"
+    key_lookups = []
+    monkeypatch.setattr(
+        "scripts.app_settings.config_manager.get_value",
+        lambda *_args: {"strata": {"api_url": "http://127.0.0.1:8888/v1"}},
+    )
+    def get_saved_key(*args):
+        key_lookups.append(args)
+        return saved_key
+    monkeypatch.setattr("scripts.routers.config.get_api_key", get_saved_key)
+
+    with TestClient(app) as client:
+        payload = {"provider_id": "strata", "api_url": base_url}
+        discovered = client.post("/api/providers/test-connection", json=payload)
+        assert discovered.status_code == 200
+        assert discovered.json()["models"] == [model_id]
+        assert key_lookups == []
+
+        server.expected_key = saved_key
+        monkeypatch.setattr(
+            "scripts.app_settings.config_manager.get_value",
+            lambda *_args: {"strata": {"api_url": base_url}},
+        )
+        discovered = client.post("/api/providers/test-connection", json=payload)
+        assert discovered.status_code == 200
+        assert key_lookups == [("strata", "STRATA_API_KEY")]

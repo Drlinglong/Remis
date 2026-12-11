@@ -416,8 +416,12 @@ def test_provider_connection(payload: TestProviderConnectionRequest):
 
 
 def _discover_local_models(payload, endpoint: str, provider_name: str, api_url: str) -> dict:
-    env_name = API_PROVIDERS[payload.provider_id]["api_key_env"]
-    api_key = (payload.api_key or "").strip() or get_api_key(payload.provider_id, env_name)
+    config = API_PROVIDERS[payload.provider_id]
+    overrides = config_manager.get_value("provider_config", {}).get(payload.provider_id, {}) or {}
+    stored_url = str(overrides.get("api_url") or config.get("base_url") or "").strip().rstrip("/")
+    api_key = (payload.api_key or "").strip()
+    if not api_key and api_url == stored_url:
+        api_key = get_api_key(payload.provider_id, config["api_key_env"])
     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
     try:
         response = requests.get(endpoint, headers=headers, timeout=5, allow_redirects=False)
@@ -432,6 +436,7 @@ def _discover_local_models(payload, endpoint: str, provider_name: str, api_url: 
             detail=f"Could not read the model list from {provider_name} at {api_url}.",
         ) from exc
     return {"status": "success", "provider": provider_name, "api_url": api_url, "models": models}
+
 
 @router.post("/api/config/rpm")
 def update_rpm_limit(payload: dict):
