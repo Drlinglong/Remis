@@ -22,7 +22,6 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from scripts.app_settings import API_PROVIDERS, config_manager, get_api_key
 from scripts.core.copilot.settings import pydantic_reasoning_settings
 from scripts.core.chat_request_policy import prepare_model_settings
-from scripts.core.provider_models import resolve_model_id
 from scripts.core.services.provider_runtime import ProviderRuntimeSnapshot
 
 
@@ -46,7 +45,7 @@ def _provider_config(
             or runtime_config.get("default_model")
             or "local-model"
         )
-        selected_model = str(resolve_model_id(runtime_config, requested_model))
+        selected_model = str(requested_model)
         env_name = str(config.get("api_key_env") or "")
         requires_key = env_name and not config.get("api_key_optional")
         api_key = provider_runtime.api_key or ("local-no-key-required" if not requires_key else "")
@@ -56,7 +55,7 @@ def _provider_config(
     overrides = config_manager.get_value("provider_config", {}).get(provider, {}) or {}
     base_url = str(overrides.get("api_url") or config.get("base_url") or "")
     requested_model = model_name or overrides.get("selected_model") or config.get("default_model") or "local-model"
-    selected_model = str(resolve_model_id(config, requested_model))
+    selected_model = str(requested_model)
     env_name = str(config.get("api_key_env") or "")
     api_key = get_api_key(provider, env_name) if env_name else None
     if env_name and not config.get("api_key_optional") and not api_key:

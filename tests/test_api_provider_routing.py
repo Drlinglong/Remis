@@ -63,8 +63,7 @@ def test_deepseek_current_flash_and_retained_pro_are_selectable_for_context_smok
     ]
 
 
-@pytest.mark.parametrize("model", ["deepseek-flash", "deepseek-v4-flash"])
-def test_deepseek_request_uses_current_flash_id(model):
+def test_deepseek_request_uses_explicit_current_flash_model():
     captured = {}
 
     class Completions:
@@ -77,24 +76,12 @@ def test_deepseek_request_uses_current_flash_id(model):
 
     handler = DeepSeekHandler.__new__(DeepSeekHandler)
     handler.provider_name = "deepseek"
-    handler.model_id = model
+    handler.model_id = "deepseek-flash"
     handler.logger = logging.getLogger("DeepSeekHandlerTest")
     client = SimpleNamespace(chat=SimpleNamespace(completions=Completions()))
 
     assert handler._call_api(client, "Analyze this text") == "{}"
     assert captured["model"] == "deepseek-flash"
-
-
-def test_saved_openrouter_qwen_model_uses_the_replacement_route():
-    with patch(
-        "scripts.app_settings.config_manager.get_value",
-        return_value={"openrouter": {"selected_model": "qwen/qwen3.8-max"}},
-    ):
-        handler = OpenRouterHandler.__new__(OpenRouterHandler)
-        handler.provider_name = "openrouter"
-        handler.model_id = None
-
-        assert handler.get_provider_config()["default_model"] == "qwen/qwen3.8-max-0902"
 
 
 def test_deepseek_routes_effort_top_level_and_thinking_through_extra_body():

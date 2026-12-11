@@ -43,104 +43,37 @@ def test_approved_provider_catalogs_and_defaults_are_locked():
     expected = {
         "gemini": (
             "gemini-3.8-flash",
-            [
-                "gemini-3.8-flash",
-                "gemini-3.6-flash",
-                "gemini-4-hydrogen",
-                "gemini-4-neon",
-                "gemini-4-carbon",
-                "gemini-3.5-flash-lite",
-                "gemini-3.1-flash-lite",
-            ],
+            ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"],
         ),
         "anthropic": (
             "claude-sonnet-5",
             [
-                "claude-opus-5",
-                "claude-opus-4-6",
-                "claude-sonnet-5",
-                "claude-fable-5-2",
-                "claude-opus-5-5",
-                "claude-sonnet-5-5",
-                "claude-haiku-5-5",
+                "claude-opus-5-5", "claude-haiku-5-5", "claude-sonnet-5-5",
+                "claude-opus-5", "claude-opus-4-6", "claude-sonnet-5",
             ],
         ),
         "openai": (
             "gpt-5.6-luna",
             [
-                "gpt-5.6-sol",
-                "gpt-5.6-terra",
-                "gpt-5.6-luna",
-                "gpt-6.2-sol",
-                "gpt-6.2-astra",
-                "gpt-6.1-terra",
-                "gpt-6.1-sol",
-                "gpt-6-sol",
-                "gpt-6-luna",
-                "gpt-6-astra",
+                "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna", "gpt-6-astra",
+                "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
             ],
         ),
-        "qwen": (
-            "qwen3.8-max",
-            [
-                "qwen3.8-max",
-                "qwen3.8-flash",
-                "qwen4-35b-a3b",
-                "qwen4-max",
-                "qwen3.7-plus",
-            ],
-        ),
-        "grok": (
-            "grok-4.6",
-            [
-                "grok-4.6",
-                "grok-4.7",
-            ],
-        ),
+        "qwen": ("qwen3.8-max", ["qwen3.8-max", "qwen3.8-flash"]),
+        "grok": ("grok-4.6", ["grok-4.7", "grok-4.6"]),
         "deepseek": (
             "deepseek-flash",
-            [
-                "deepseek-v4-pro",
-                "deepseek-flash",
-            ],
+            ["deepseek-v4-pro", "deepseek-flash"],
         ),
-        "kimi": (
-            "kimi-k3",
-            [
-                "kimi-k3",
-                "kimi-k2.7-code",
-                "kimi-k3.1-pro",
-                "kimi-k3.1-pro-highspeed",
-            ],
-        ),
+        "kimi": ("kimi-k3", ["kimi-k3", "kimi-k2.7-code"]),
         "minimax": (
             "MiniMax-M3",
-            [
-                "MiniMax-M3",
-                "MiniMax-M2.7",
-                "MiniMax-M2.7-highspeed",
-                "MiniMax-M4",
-                "MiniMax-M3.1-Flash",
-            ],
+            ["MiniMax-M3", "MiniMax-M2.7", "MiniMax-M2.7-highspeed"],
         ),
-        "zhipu": (
-            "glm-5.3-flash",
-            [
-                "glm-5.3-flash",
-                "glm-5.4",
-                "glm-5.3",
-                "glm-5.3-flashx",
-            ],
-        ),
+        "zhipu": ("glm-5.3-flash", ["glm-5.3-flash"]),
         "meta": (
             "muse-spark-1.3",
-            [
-                "muse-spark-1.2",
-                "muse-spark-1.3",
-                "muse-spark-1.1",
-                "muse-ember-1.0",
-                "muse-ember-1.1",
-            ],
+            ["muse-spark-1.2", "muse-spark-1.3"],
         ),
     }
 
@@ -154,10 +87,8 @@ def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidenc
         "modelscope": (
             "deepseek-ai/DeepSeek-V4.1-Flash",
             [
-                "deepseek-ai/DeepSeek-V4-Pro",
-                "deepseek-ai/DeepSeek-V4-Flash",
+                "deepseek-ai/DeepSeek-V4-Pro-0813",
                 "deepseek-ai/DeepSeek-V4.1-Flash",
-                "deepseek-ai/DeepSeek-V4.1-Flash-1017",
             ],
         ),
         "siliconflow": (
@@ -165,7 +96,6 @@ def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidenc
             [
                 "deepseek-ai/DeepSeek-V4-Flash",
                 "deepseek-ai/DeepSeek-V4-Pro",
-                "deepseek-ai/DeepSeek-V4.1-Flash",
             ],
         ),
         "openrouter": (
@@ -178,31 +108,14 @@ def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidenc
                 "openai/gpt-5.6-luna",
                 "google/gemini-3.8-flash",
                 "google/gemini-3.7-flash",
-                "qwen/qwen3.8-max-0902",
+                "qwen/qwen3.8-max",
                 "meta/muse-spark-1.2",
                 "meta/muse-spark-1.3",
-                "openai/gpt-6.2-sol",
-                "openai/gpt-6.2-astra",
-                "openai/gpt-6.1-terra",
-                "google/gemini-4-hydrogen",
-                "google/gemini-4-neon",
-                "google/gemini-4-carbon",
-                "anthropic/claude-fable-5.2",
-                "qwen/qwen4-35b-a3b",
-                "minimax/minimax-m4",
-                "z-ai/glm-5.4",
-                "moonshotai/kimi-k3.1-pro",
-                "x-ai/grok-4.7",
             ],
         ),
         "nvidia": (
-            "deepseek-ai/deepseek-v4-flash",
-            [
-                "deepseek-ai/deepseek-v4-flash",
-                "deepseek-ai/deepseek-v4-pro",
-                "minimaxai/minimax-m3",
-                "deepseek-ai/deepseek-v4.1-flash",
-            ],
+            "deepseek-ai/deepseek-v4.1-flash",
+            ["deepseek-ai/deepseek-v4.1-flash"],
         ),
     }
 

@@ -21,7 +21,6 @@ from scripts.utils.system_utils import sanitize_for_json
 from scripts.core.services.custom_provider_profile_service import CustomProviderProfileService
 from scripts.core.services.game_language_policy import supported_language_codes
 from scripts.core.local_providers import DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_OPENAI_PROVIDERS, local_model_ids
-from scripts.core.provider_models import resolve_model_id
 from scripts.core.reasoning_policy import (
     describe_reasoning_settings,
     resolve_reasoning_parameters,
@@ -94,7 +93,7 @@ def get_config():
             "label": pconf.get("name", pid.title()),
             "available_models": pconf.get("available_models", []),
             "default_model": pconf.get("default_model"),
-            "selected_model": resolve_model_id(pconf, override.get("selected_model", pconf.get("default_model"))),
+            "selected_model": override.get("selected_model", pconf.get("default_model")),
             "prompt_prefix": override.get("prompt_prefix", ""),
             "system_prompt_suffix": override.get("system_prompt_suffix", ""),
         }
@@ -166,7 +165,7 @@ def get_api_keys():
         # Get overrides
         override = provider_overrides.get(provider_id, {})
             
-        selected_model = resolve_model_id(config, override.get("selected_model", config.get("default_model")))
+        selected_model = override.get("selected_model", config.get("default_model"))
         effective_config = config.copy()
         effective_config["default_model"] = selected_model
         for key in (
