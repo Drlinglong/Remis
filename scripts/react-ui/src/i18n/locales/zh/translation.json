@@ -2887,6 +2887,7 @@
     "drag_hint": "将项目 Logo 拖放到这里，即可实时预览效果。"
   },
   "proofreading": {
+    "draft_storage_failed": "无法保留草稿。请保存文件或继续编辑。",
     "target_language": "目标语言",
     "scale": "页面缩放",
     "select_project_placeholder": "选择项目",

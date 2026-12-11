@@ -2744,6 +2744,7 @@
     "drag_hint": "プロジェクトのロゴをここにドラッグ＆ドロップすると、結果をリアルタイムでプレビューできます。"
   },
   "proofreading": {
+    "draft_storage_failed": "下書きを保持できませんでした。ファイルを保存するか、編集を続けてください。",
     "target_language": "ターゲット言語",
     "scale": "表示倍率",
     "select_project_placeholder": "プロジェクトを選択",

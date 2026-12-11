@@ -2739,6 +2739,7 @@
     "drag_hint": "Sonucu gerçek zamanlı olarak önizlemek için proje logonuzu buraya sürükleyip bırakın."
   },
   "proofreading": {
+    "draft_storage_failed": "Taslak saklanamadı. Dosyayı kaydedin veya düzenlemeye devam edin.",
     "target_language": "Hedef Dil",
     "save_and_next_entry": "Kaydet ve sonraki girdiye geç",
     "return_to_task": "Kaynak göreve dön",

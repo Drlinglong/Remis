@@ -2858,6 +2858,7 @@
     "drag_hint": "Drag and drop your project logo here to preview the result in real time."
   },
   "proofreading": {
+    "draft_storage_failed": "Could not keep the draft. Save the file or keep editing.",
     "target_language": "Target Language",
     "scale": "Scale",
     "select_project_placeholder": "Select a project",
