@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
     Text,
     Group,
@@ -71,6 +71,12 @@ const ApiSettingsContent = () => {
 
     const [submitting, setSubmitting] = useState(false);
     const [testingConnection, setTestingConnection] = useState(false);
+    // Latest edit target, read after an awaited connection test to detect stale results.
+    const editTargetRef = useRef({ providerId: null, apiUrl: '' });
+
+    useEffect(() => {
+        editTargetRef.current = { providerId: editingId, apiUrl: editForm.apiUrl };
+    }, [editingId, editForm.apiUrl]);
 
     const fetchProviders = useCallback(async () => {
         try {
@@ -197,16 +203,22 @@ const ApiSettingsContent = () => {
             return;
         }
 
+        const requestUrl = editForm.apiUrl;
         setTestingConnection(true);
         try {
             const apiKey = DISCOVERABLE_LOCAL_PROVIDERS.includes(providerId) ? editForm.apiKey.trim() : '';
             const { data } = await api.post('/api/providers/test-connection', {
                 provider_id: providerId,
-                api_url: editForm.apiUrl,
+                api_url: requestUrl,
                 ...(apiKey ? { api_key: apiKey } : {}),
             });
+            const target = editTargetRef.current;
+            // The result describes a provider or URL that is no longer being edited.
+            if (target.providerId !== providerId || target.apiUrl !== requestUrl) return;
             if (data.models?.length) {
-                setEditForm((current) => current === editForm ? applyDiscoveredModels(current, data.models, data.reasoning_models) : current);
+                setEditForm((current) => (current.apiUrl === requestUrl
+                    ? applyDiscoveredModels(current, data.models, data.reasoning_models)
+                    : current));
             }
             notifications.show({
                 title: t('api_test_connection'),
