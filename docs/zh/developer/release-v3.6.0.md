@@ -6,9 +6,9 @@
 
 ### 主要更新
 
-- 新增本地推理引擎 Strata 和 Basalt。在 API 设置中填写以 `/v1` 结尾的服务地址后，可直接读取服务上已加载的模型。API Key 可选；已保存的 Key 只发送到已保存的服务地址。Qwen4 和 Qwen3.8 Flash Next 系列模型提供已核对的推理档位。
-- 更新云端模型目录，加入 GPT-6.2 Sol／Astra、GPT-6.1 Terra、Claude Fable 5.2、Gemini 4 系列、Kimi K3.1、MiniMax M4／M3.1、GLM 5.4 等。已保存的模型选择不变。未保存过模型的 NVIDIA 用户，默认模型改为 `minimaxai/minimax-m3.1-flash`。
-- 删除仍有模组档案馆数据的项目时，会提示先到“模组档案馆”删除档案数据，不再弹出英文报错。
+- **用自己的电脑翻译 Mod。** Remis 现在支持 Basalt 和 Strata。这两款推理引擎专门为在本机运行 AI 模型做了优化。如果你的显卡受其中一款支持，特别推荐用它来翻译：在 Remis 里选好本机模型就能开始。
+- **云端翻译有更多模型可选。** 现在可以直接选用新版 GPT、Claude、Gemini 等模型。
+- **更新大型 Mod 更省心。** 增量翻译时，不同目录里的同名文件会各自保留。某个文件写入失败，其他文件也能照常完成。
 
 ### 工程质量与可靠性
 
@@ -26,9 +26,9 @@
 
 ### Highlights
 
-- Added the Strata and Basalt local inference engines. Enter a service address ending in `/v1` in API Settings and Remis reads the models the service has loaded. The API key is optional, and a saved key is sent only to the saved address. Qwen4 and Qwen3.8 Flash Next models offer verified reasoning levels.
-- Refreshed the cloud model catalogue with GPT-6.2 Sol and Astra, GPT-6.1 Terra, Claude Fable 5.2, the Gemini 4 family, Kimi K3.1, MiniMax M4 and M3.1, GLM 5.4 and others. Saved model selections are unchanged. NVIDIA users who never saved a model now default to `minimaxai/minimax-m3.1-flash`.
-- Deleting a project that still has Mod Archive data now explains that the archive data must be deleted first, instead of showing a raw error.
+- **Translate mods on your own PC.** Remis now supports Basalt and Strata, two inference engines optimized for running AI models locally. If your graphics card is supported by either engine, we especially recommend trying it for translation. Select the model you’ve loaded and start translating in Remis.
+- **More choices for cloud translation.** You can now select newer GPT, Claude and Gemini models directly in Remis.
+- **Smoother updates for large mods.** Incremental translation keeps files with the same name in separate folders. If one file can’t be saved, the others still finish.
 
 ### Engineering quality and reliability
 
