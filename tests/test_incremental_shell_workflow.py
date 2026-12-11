@@ -202,11 +202,11 @@ def test_shell_fallback_cannot_reach_the_archive(monkeypatch):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("case", ["same_name", "write_failure", "repair_failure"])
+@pytest.mark.parametrize("case", ["same_name", "write_failure", "write_failure_all", "repair_failure"])
 async def test_incremental_output_and_task_report_stay_consistent(tmp_path, monkeypatch, case):
     source = tmp_path / "source"
     files = [SOURCE]
-    if case == "same_name":
+    if case in {"same_name", "write_failure"}:
         files.append(f"second/{SOURCE}")
     for index, name in enumerate(files):
         path = source / name
@@ -242,13 +242,31 @@ async def test_incremental_output_and_task_report_stay_consistent(tmp_path, monk
                 translation_context_mode="none", use_resume=False,
                 embedded_workshop={"enabled": case == "repair_failure"})
 
-    if case == "write_failure":
+    if case == "write_failure_all":
         monkeypatch.setattr("scripts.core.services.incremental_build_service.rebuild_and_write_file",
                             Mock(side_effect=PermissionError("disk unavailable")))
-        with pytest.raises(PermissionError, match="disk unavailable"):
+        with pytest.raises(RuntimeError, match="No localization files were written"):
             await update_translate.run_incremental_update(**args)
         persist.assert_not_called()
         assert not list(out.rglob("*.yml"))
+        return
+    if case == "write_failure":
+        from scripts.core.services import incremental_build_service
+        real_write = incremental_build_service.rebuild_and_write_file
+
+        def flaky_write(**kwargs):
+            if "second" in Path(kwargs["dest_dir"]).parts:
+                raise PermissionError("disk unavailable")
+            return real_write(**kwargs)
+
+        monkeypatch.setattr(incremental_build_service, "rebuild_and_write_file", flaky_write)
+        result = await update_translate.run_incremental_update(**args)
+        assert result["status"] == "success"
+        failed = [w for w in result["warnings"] if w.get("code") == "incremental_output_write_failed"]
+        assert [w["filename"] for w in failed] == [f"second/{SOURCE}"]
+        assert len(list(out.rglob("*.yml"))) == 1
+        # The failed file keeps its paid translations so the next run can rebuild it.
+        assert persist.call_args.kwargs["archive_results"][f"second/{SOURCE}"] == ["Target 1"]
         return
 
     result = await update_translate.run_incremental_update(**args)

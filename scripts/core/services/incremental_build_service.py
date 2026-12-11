@@ -133,11 +133,15 @@ class IncrementalBuildService:
                 )
                 written_files.append(out_path)
             except Exception:
-                if not shell:
+                if structured or is_surviving_mars:
                     raise
-                logger.exception("Failed to rebuild shell localization file %s", fd["file_path"])
-                warnings.append(self._shell_warning(fd, "output_write_failed"))
-                all_translations = baseline
+                logger.exception("Failed to rebuild localization file %s", fd["file_path"])
+                if shell:
+                    warnings.append(self._shell_warning(fd, "output_write_failed"))
+                    all_translations = baseline
+                else:
+                    # Keep the paid translations in the archive; the next run rebuilds this file.
+                    warnings.append(self._output_write_warning(fd))
 
             self._record_archive_file(fd, full_entries, all_translations, archive_files_data, archive_results)
 
@@ -165,8 +169,14 @@ class IncrementalBuildService:
                 "reason": reason, "message": f"Shell file requires retry ({reason}): {filename}"}
 
     @staticmethod
+    def _output_write_warning(file_data):
+        filename = file_data["file_path"]
+        return {"code": "incremental_output_write_failed", "filename": filename,
+                "message": f"Output file could not be written; its translations were kept for the next run: {filename}"}
+
+    @staticmethod
     def collect_output_warnings(build_result, warnings):
         issues = build_result.get("warnings", [])
         if issues and not build_result["written_files"]:
-            raise RuntimeError("No shell localization files were written")
+            raise RuntimeError("No localization files were written")
         warnings.extend(issues)
