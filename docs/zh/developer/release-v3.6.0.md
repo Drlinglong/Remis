@@ -14,7 +14,7 @@
 
 - 增量翻译中，不同文件夹里的同名文件不再互相覆盖译文。
 - 增量翻译中，单个普通文件写入失败时，其他文件继续生成；失败文件会列入任务警告，译文保留在归档中，下次运行时重新生成。内嵌工坊修复失败也会列入任务警告。
-- 首次翻译的最终格式校验遇到无法检查的文件时，任务会标记为失败，不再当作已通过。
+- 首次翻译的最终格式校验不再决定任务成败。输出文件格式不对、读不出来或校验器出错时，会报“格式校验失败”并把结果交给校对，译文照常交付；只有没有生成任何输出文件时，任务才判为失败。
 - 应用重启后，未完成的词典合并、词典健康检查、Model Arena 和工坊扫描任务会标记为已中断并给出重试指引。Model Arena 保留已完成选手的结果。
 - 校对页按文件分别保留草稿；保存进行中不会重复提交，切换文件时不会把结果写到另一个文件。
 - 数据库迁移在提交前完成外键检查；项目与项目追踪读写配置的数据库。
@@ -34,7 +34,7 @@
 
 - Incremental updates no longer let files with the same name in different folders overwrite each other's translations.
 - When one ordinary file cannot be written during an incremental update, the other files are still produced. The failed file is listed as a task warning, and its translations stay in the archive so the next run rebuilds it. Embedded workshop failures are also reported as task warnings.
-- Final validation now marks the task as failed when a file cannot be checked, instead of treating it as passed.
+- Final format validation no longer decides whether an initial translation succeeds. Malformed or unreadable output files, or a validator fault, are reported as a format validation failure and passed to proofreading, while the translation is still delivered. The task fails only when no output files were produced.
 - After a restart, unfinished glossary merges, glossary health checks, Model Arena runs and workshop scans are marked as interrupted with retry guidance. Model Arena keeps completed contestants.
 - Proofreading keeps drafts per file, ignores repeated save requests while a save is in progress, and never applies a save to a different file.
 - Database migrations check foreign keys before committing, and project storage uses the configured database.
