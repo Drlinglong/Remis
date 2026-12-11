@@ -123,6 +123,7 @@ const configPayload = {
       available_models: ['gemini-3-flash-preview'],
       selected_model: 'gemini-3-flash-preview',
     },
+    ...['basalt', 'strata'].map((value) => ({ value, label: value, available_models: ['local-model'], selected_model: 'local-model' })),
     {
       value: 'lm_studio',
       label: 'LM Studio',
@@ -171,6 +172,7 @@ describe('InitialTranslation start contract', () => {
       if (url === '/api/api-keys') {
         return Promise.resolve({
           data: [
+            ...['basalt', 'strata'].map((id) => ({ id, is_keyless: false, api_key_optional: true, has_key: false })),
             { id: 'gemini', is_keyless: false, has_key: true },
             { id: 'lm_studio', is_keyless: true, has_key: false },
             { id: 'anthropic', is_keyless: false, has_key: false },
@@ -196,7 +198,7 @@ describe('InitialTranslation start contract', () => {
     });
   });
 
-  it('starts a Chinese-source project only after the user chooses a target language', async () => {
+  it.each(['lm_studio', 'basalt', 'strata'])('starts a Chinese-source project with %s and no key after choosing a target', async (provider) => {
     renderPage();
 
     const blockedStartButton = await screen.findByRole('button', {
@@ -218,7 +220,7 @@ describe('InitialTranslation start contract', () => {
     })).toBeDisabled();
 
     fireEvent.change(providerSelect, {
-      target: { value: 'lm_studio' },
+      target: { value: provider },
     });
     await waitFor(() => {
       expect(screen.getByDisplayValue('local-model')).toBeInTheDocument();
@@ -232,7 +234,7 @@ describe('InitialTranslation start contract', () => {
       expect(apiPostMock).toHaveBeenCalledWith(
         '/api/translate/start',
         expect.objectContaining({
-          api_provider: 'lm_studio',
+          api_provider: provider,
           model: 'local-model',
           project_id: 'project-cn',
           source_lang_code: 'zh-CN',

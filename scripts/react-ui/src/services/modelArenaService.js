@@ -1,3 +1,4 @@
+import { isProviderKeyMissing } from '../utils/providerCredentials';
 import api from '../utils/api';
 import configService from './configService';
 import projectService from './projectService';
@@ -92,7 +93,7 @@ export const loadModelArenaBootstrap = async () => {
     const status = statusById.get(provider.value || provider.id);
     return {
       ...provider,
-      configured: status ? Boolean(status.is_keyless || status.has_key) : true,
+      configured: !isProviderKeyMissing(status),
     };
   });
 
