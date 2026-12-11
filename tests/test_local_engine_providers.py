@@ -177,6 +177,19 @@ def test_agent_and_app_share_discovered_reasoning_and_wire_request(provider_id, 
     with handler.client:
         assert handler.generate_with_messages([{"role": "user", "content": "Harbor"}])
     assert server.completion_request["reasoning_effort"] == "xhigh"
+    saved[provider_id]["reasoning_preset"] = "none"
+    handler = get_handler(provider_id)
+    with handler.client:
+        assert handler.generate_with_messages([{"role": "user", "content": "Harbor"}])
+    assert server.completion_request["reasoning_effort"] == "none"
+
+    alternate = "pack/Qwen3.8-Flash-Next-test"
+    handler = get_handler(provider_id, model_name=alternate)
+    with handler.client:
+        assert handler.generate_with_messages([{"role": "user", "content": "Harbor"}])
+    assert server.completion_request["model"] == alternate
+    assert "reasoning_effort" not in server.completion_request
+
     saved[provider_id]["reasoning_builtin_enabled"] = False
     handler = get_handler(provider_id)
     with handler.client:

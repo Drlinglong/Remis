@@ -71,7 +71,9 @@ fields to `POST /api/providers/config`: `provider_id`, `models`, `selected_model
 `reasoning_builtin_enabled`, and `reasoning_preset` (the last only when supported).
 Re-read the settings route to verify the saved selection. Pass `api_provider`
 and the exact `model` to `POST /api/agent/jobs/plan`, with `dry_run: true` for
-readiness only; do not start translation just to check settings. Both external
+readiness only; do not start translation just to check settings. Saved built-in
+reasoning applies to the model selected in Settings, not a different model ID
+supplied for a single translation job. Both external
 engines commonly use port 8080; if both run at once they need different ports.
 Discovery is not an assertion that every advertised model is already loaded
 or that tool calling works with every pack.
