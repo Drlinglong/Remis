@@ -184,3 +184,27 @@ def test_real_malformed_output_does_not_save_completed_progress(monkeypatch, tmp
             {"code": "en"}, "output", tracker, None, override_path=str(tmp_path / "source"),
         )
     assert tracker.saved is False
+
+
+def test_unreadable_validation_file_fails_scan_without_poisoning_next_scan(monkeypatch, tmp_path):
+    from scripts.core import post_processing_manager as module
+
+    file = tmp_path / "l_english.yml"
+    file.write_text("l_english:\n", encoding="utf8")
+    manager = module.PostProcessingManager({"id": "victoria3"}, str(tmp_path))
+    monkeypatch.setattr(manager, "_scan_translated_files", lambda *_: [str(file)])
+    monkeypatch.setattr(manager, "_log_validation_summary", lambda: None)
+    monkeypatch.setattr(manager, "_generate_validation_report", lambda *_: None)
+    monkeypatch.setattr(manager, "_load_source_entries", lambda *_: {})
+
+    def failed_parse(_path):
+        raise OSError("cannot read validation input")
+
+    monkeypatch.setattr(module, "read_validation_entries", failed_parse)
+    assert manager.run_validation({"code": "en"}, {"code": "en"}) is False
+    assert manager.validation_results[str(file)][0].code == "file_validation_failed"
+    assert manager.total_errors == 1
+    monkeypatch.setattr(module, "read_validation_entries", lambda _path: ([], []))
+    assert manager.run_validation({"code": "en"}, {"code": "en"}) is True
+    assert manager.total_errors == 0
+    assert not manager.validation_results
