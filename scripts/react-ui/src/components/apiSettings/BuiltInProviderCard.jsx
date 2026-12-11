@@ -63,7 +63,8 @@ const BuiltInProviderCard = ({
         : isLocalOpenAIProvider
             ? t(DISCOVERABLE_LOCAL_PROVIDERS.includes(provider.id) ? 'api_url_local_discovery_help' : 'api_url_openai_compatible_help')
             : t('api_url_generic_help');
-    const selectedReasoningCapability = provider.reasoning_models?.[editForm.selectedModel];
+    const reasoningModels = editForm.reasoningModels || provider.reasoning_models || {};
+    const selectedReasoningCapability = reasoningModels[editForm.selectedModel];
     const reasoningPresets = selectedReasoningCapability?.presets || {};
     const effectiveReasoning = {
         ...provider.reasoning,
@@ -137,7 +138,7 @@ const BuiltInProviderCard = ({
                             value={editForm.selectedModel}
                             onChange={(value) => {
                                 setEditForm((current) => selectReasoningModel(
-                                    current, value, provider.reasoning_models,
+                                    current, value, reasoningModels,
                                 ));
                             }}
                             size="xs"
@@ -155,7 +156,7 @@ const BuiltInProviderCard = ({
                                 setEditForm((current) => {
                                     const selectedModel = isAdded ? models[models.length - 1] : current.selectedModel;
                                     return {
-                                        ...selectReasoningModel(current, selectedModel, provider.reasoning_models),
+                                        ...selectReasoningModel(current, selectedModel, reasoningModels),
                                         models,
                                     };
                                 });
@@ -195,7 +196,7 @@ const BuiltInProviderCard = ({
                                 size="xs"
                                 onClick={() => handleSave(provider.id)}
                                 loading={submitting}
-                                disabled={!isReasoningSelectionValid(editForm, provider.reasoning_models)}
+                                disabled={!isReasoningSelectionValid(editForm, reasoningModels)}
                                 leftSection={<IconCheck size={14} />}
                             >
                                 {t('save')}

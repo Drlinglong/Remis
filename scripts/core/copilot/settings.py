@@ -10,8 +10,7 @@ from scripts.core.services.custom_provider_profile_service import (
     LEGACY_PROFILE_ID,
     CustomProviderProfileService,
 )
-from scripts.core.reasoning_policy import describe_reasoning_settings
-from scripts.core.reasoning_policy import resolve_reasoning_parameters
+from scripts.core.reasoning_policy import describe_reasoning_settings, reasoning_capabilities, resolve_reasoning_parameters
 
 
 CONFIG_KEY = "copilot_settings"
@@ -135,7 +134,7 @@ def list_copilot_providers() -> list[dict[str, Any]]:
             "name": provider.get("name", provider_id),
             "models": models,
             "default_model": _default_model(provider_id),
-            "reasoning_models": (provider.get("reasoning") or {}).get("models", {}),
+            "reasoning_models": reasoning_capabilities(provider, models),
         })
     for profile in _profile_service().list_profiles():
         provider_id = profile["profile_id"]

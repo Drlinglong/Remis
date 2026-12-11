@@ -278,6 +278,7 @@
         "base_url": "http://127.0.0.1:8080/v1",
         "default_model": null,
         "available_models": [],
+        "reasoning": {"default_enabled": false, "local_engine": "strata"},
         "name": "Strata",
         "description_key": "api_desc_strata"
     },
@@ -287,6 +288,7 @@
         "base_url": "http://127.0.0.1:8080/v1",
         "default_model": null,
         "available_models": [],
+        "reasoning": {"default_enabled": false, "local_engine": "basalt"},
         "name": "Basalt",
         "description_key": "api_desc_basalt"
     },

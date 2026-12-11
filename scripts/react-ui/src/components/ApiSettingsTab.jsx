@@ -16,11 +16,10 @@ import api from '../utils/api';
 import { normalizeArrayPayload } from '../utils/payload';
 import styles from './ApiSettingsTab.module.css';
 import ProviderReasoningSettings from './apiSettings/ProviderReasoningSettings';
-import { shouldEnableBuiltinReasoning } from './apiSettings/reasoningForm';
+import { applyDiscoveredModels, parseCustomParameters, shouldEnableBuiltinReasoning } from './apiSettings/reasoningForm';
 import {
-    DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_PROVIDERS, applyDiscoveredModels, isConcreteOpenAIEndpoint,
+    DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_PROVIDERS, isConcreteOpenAIEndpoint,
 } from '../utils/localProviders';
-import { parseCustomParameters } from './apiSettings/reasoningForm';
 import ApiResourceGuides from './apiSettings/ApiResourceGuides';
 import CustomProviderProfiles from './apiSettings/CustomProviderProfiles';
 import BuiltInProviderCard from './apiSettings/BuiltInProviderCard';
@@ -54,6 +53,7 @@ const EMPTY_PROVIDER_FORM = {
     systemPromptSuffix: '',
     reasoningBuiltinEnabled: false,
     reasoningPreset: 'medium',
+    reasoningModels: {},
     customParametersText: ''
 };
 
@@ -105,6 +105,7 @@ const ApiSettingsContent = () => {
                 && provider.reasoning_models?.[provider.selected_model],
             ),
             reasoningPreset: provider.reasoning?.selected_preset || 'medium',
+            reasoningModels: provider.reasoning_models || {},
             customParametersText: Object.keys(provider.reasoning?.custom_parameters || {}).length
                 ? JSON.stringify(provider.reasoning.custom_parameters, null, 2)
                 : ''
@@ -133,7 +134,6 @@ const ApiSettingsContent = () => {
         setSubmitting(true);
         try {
             const customParameters = parseCustomParameters(editForm.customParametersText);
-            const provider = providers.find((item) => item.id === providerId);
             const payload = {
                 provider_id: providerId,
                 models: editForm.models,
@@ -142,7 +142,7 @@ const ApiSettingsContent = () => {
                 prompt_prefix: editForm.promptPrefix,
                 system_prompt_suffix: editForm.systemPromptSuffix,
                 reasoning_builtin_enabled: shouldEnableBuiltinReasoning(
-                    editForm, provider?.reasoning_models || {},
+                    editForm, editForm.reasoningModels,
                 ),
                 reasoning_preset: editForm.reasoningPreset,
                 custom_parameters: customParameters
@@ -206,7 +206,7 @@ const ApiSettingsContent = () => {
                 ...(apiKey ? { api_key: apiKey } : {}),
             });
             if (data.models?.length) {
-                setEditForm((current) => current === editForm ? applyDiscoveredModels(current, data.models) : current);
+                setEditForm((current) => current === editForm ? applyDiscoveredModels(current, data.models, data.reasoning_models) : current);
             }
             notifications.show({
                 title: t('api_test_connection'),

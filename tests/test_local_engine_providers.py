@@ -133,3 +133,62 @@ def test_discovery_does_not_read_saved_key_for_another_server(local_engine, monk
         discovered = client.post("/api/providers/test-connection", json=payload)
         assert discovered.status_code == 200
         assert key_lookups == [("strata", "STRATA_API_KEY")]
+
+
+@pytest.mark.parametrize("provider_id", ["strata", "basalt"])
+def test_agent_and_app_share_discovered_reasoning_and_wire_request(provider_id, local_engine, monkeypatch):
+    server, base_url, _ = local_engine
+    server.RequestHandlerClass.model_id = "pack/Qwen4-35B-A3B-Q4"
+    model_id = server.RequestHandlerClass.model_id
+    saved = {}
+    monkeypatch.setattr("scripts.app_settings.config_manager.get_value", lambda *_args: saved)
+
+    def save_value(_key, value):
+        saved.clear()
+        saved.update(value)
+
+    monkeypatch.setattr("scripts.app_settings.config_manager.set_value", save_value)
+    monkeypatch.setattr("scripts.routers.config.get_api_key", lambda *_args: None)
+    monkeypatch.setattr("scripts.core.local_handler.get_api_key", lambda *_args: None)
+    with TestClient(app) as client:
+        capabilities = client.get("/api/agent/capabilities").json()["local_inference"]
+        assert provider_id in capabilities["providers"]
+        probe = client.post(capabilities["discover_models"]["path"], json={
+            "provider_id": provider_id, "api_url": base_url,
+        })
+        assert probe.status_code == 200
+        presets = probe.json()["reasoning_models"][model_id]["presets"]
+        assert list(presets) == ["none", "low", "high", "xhigh"]
+        config = {
+            "provider_id": provider_id, "api_url": base_url,
+            "models": [model_id], "selected_model": model_id,
+            "reasoning_builtin_enabled": True, "reasoning_preset": "xhigh",
+        }
+        update = client.post(capabilities["save_settings"]["path"], json=config)
+        assert update.status_code == 200
+        settings = client.get(capabilities["settings"]["path"].format(provider_id=provider_id)).json()
+        assert settings["selected_model"] == model_id
+        assert settings["reasoning"]["mapping_preview"] == {"reasoning_effort": "xhigh"}
+        assert "api_key" not in settings and "masked_key" not in settings
+        config["reasoning_preset"] = "medium"
+        assert client.post(capabilities["save_settings"]["path"], json=config).status_code == 400
+
+    handler = get_handler(provider_id)
+    with handler.client:
+        assert handler.generate_with_messages([{"role": "user", "content": "Harbor"}])
+    assert server.completion_request["reasoning_effort"] == "xhigh"
+    saved[provider_id]["reasoning_builtin_enabled"] = False
+    handler = get_handler(provider_id)
+    with handler.client:
+        assert handler.generate_with_messages([{"role": "user", "content": "Harbor"}])
+    assert "reasoning_effort" not in server.completion_request
+
+
+def test_local_reasoning_does_not_guess_unidentified_alias_or_mix_qwen_families():
+    from scripts.core.local_reasoning import local_reasoning_capability
+
+    for engine in ("strata", "basalt"):
+        assert local_reasoning_capability(engine, "my-personal-alias") is None
+        flash = local_reasoning_capability(engine, "Qwen/Qwen3.8-Flash-Next-Q4")
+        assert list(flash["presets"]) == ["low", "medium", "xhigh"]
+        assert flash["default_preset"] == "xhigh"

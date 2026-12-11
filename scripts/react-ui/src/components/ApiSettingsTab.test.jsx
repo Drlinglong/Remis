@@ -131,11 +131,16 @@ describe('ApiSettingsTab Stability', () => {
     it.each(['Strata', 'Basalt'])('discovers and saves the model IDs reported by %s', async (name) => {
         const providerId = name.toLowerCase();
         const url = 'http://127.0.0.1:8080/v1';
-        const modelId = 'server-specific-model-id';
+        const modelId = 'Qwen4-35B-A3B-test';
         api.get.mockResolvedValue({
             data: [{ id: providerId, name, api_url: url, api_key_optional: true }],
         });
-        api.post.mockResolvedValue({ data: { status: 'success', models: [modelId] } });
+        api.post.mockResolvedValue({ data: {
+            status: 'success', models: [modelId],
+            reasoning_models: { [modelId]: { default_preset: 'high', presets: {
+                low: { reasoning_effort: 'low' }, high: { reasoning_effort: 'high' },
+            } } },
+        } });
 
         renderWithProvider(<ApiSettingsTab />);
         await screen.findByText(name);
@@ -147,9 +152,14 @@ describe('ApiSettingsTab Stability', () => {
         expect(api.post).toHaveBeenCalledWith('/api/providers/test-connection', {
             provider_id: providerId, api_url: url, api_key: 'test-key',
         });
+        const reasoningToggle = screen.getByRole('switch');
+        expect(reasoningToggle).toBeEnabled();
+        fireEvent.click(reasoningToggle);
+        expect(reasoningToggle).toBeChecked();
         fireEvent.click(screen.getByRole('button', { name: 'save' }));
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/providers/config', expect.objectContaining({
             provider_id: providerId, selected_model: modelId, models: [modelId],
+            reasoning_builtin_enabled: true, reasoning_preset: 'high',
         })));
     });
 

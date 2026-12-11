@@ -23,6 +23,7 @@ from scripts.core.services.game_language_policy import supported_language_codes
 from scripts.core.local_providers import DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_OPENAI_PROVIDERS, local_model_ids
 from scripts.core.reasoning_policy import (
     describe_reasoning_settings,
+    reasoning_capabilities,
     resolve_reasoning_parameters,
     validate_custom_parameters,
 )
@@ -192,7 +193,7 @@ def get_api_keys():
             "prompt_prefix": override.get("prompt_prefix", ""),
             "system_prompt_suffix": override.get("system_prompt_suffix", ""),
             "reasoning": describe_reasoning_settings(effective_config),
-            "reasoning_models": (config.get("reasoning") or {}).get("models", {}),
+            "reasoning_models": reasoning_capabilities(config, [*override.get("models", []), selected_model or ""]),
         })
     return sanitize_for_json(providers)
 
@@ -435,7 +436,35 @@ def _discover_local_models(payload, endpoint: str, provider_name: str, api_url: 
             status_code=502,
             detail=f"Could not read the model list from {provider_name} at {api_url}.",
         ) from exc
-    return {"status": "success", "provider": provider_name, "api_url": api_url, "models": models}
+    return {"status": "success", "provider": provider_name, "api_url": api_url, "models": models,
+            "reasoning_models": reasoning_capabilities(config, models)}
+
+
+@router.get("/api/agent/providers/{provider_id}/settings")
+def get_agent_local_provider_settings(provider_id: str):
+    """Read a local engine's configured endpoint, model IDs and verified controls."""
+    if provider_id not in DISCOVERABLE_LOCAL_PROVIDERS:
+        raise HTTPException(status_code=404, detail="Local engine provider not found.")
+    config = API_PROVIDERS[provider_id]
+    overrides = config_manager.get_value("provider_config", {}).get(provider_id, {}) or {}
+    selected = overrides.get("selected_model") or config.get("default_model")
+    models = list(dict.fromkeys([*overrides.get("models", []), *([selected] if selected else [])]))
+    policy = describe_reasoning_settings({
+        **config,
+        "default_model": selected,
+        "reasoning_builtin_enabled": overrides.get("reasoning_builtin_enabled", False),
+        "reasoning_preset": overrides.get("reasoning_preset"),
+    })
+    return {
+        "provider_id": provider_id,
+        "api_url": overrides.get("api_url") or config.get("base_url"),
+        "selected_model": selected,
+        "models": models,
+        "reasoning_models": reasoning_capabilities(config, models),
+        "reasoning": {key: policy[key] for key in (
+            "builtin_enabled", "selected_preset", "effective_preset", "available_presets", "mapping_preview",
+        )},
+    }
 
 
 @router.post("/api/config/rpm")

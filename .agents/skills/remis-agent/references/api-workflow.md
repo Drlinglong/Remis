@@ -41,6 +41,41 @@ Agent clients should inspect `response.detail.code`, display
 `response.detail.retryable` is `true`. Do not expect an `error` envelope or a
 `details` object.
 
+## Strata and Basalt from Codex or another Agent
+
+Run preflight for the chosen provider and read `local_inference` in capabilities.
+The App and the API use the same saved settings. Leave built-in reasoning disabled
+to let the server choose its own default. On a recognized Qwen4 model the
+choices are `none`, `low`, `high`, and `xhigh`; on Qwen3.8 Flash-Next they are
+`low`, `medium`, and `xhigh`. An arbitrary alias does not establish model
+capability; first use the engine's reported model ID or retain its default.
+Never quote or retrieve a key. If the engine requires one, ask the user to
+configure it in Remis Settings first.
+
+```powershell
+$base = 'http://127.0.0.1:1453'
+$provider = 'strata' # or basalt
+Invoke-RestMethod "$base/api/agent/preflight?provider_id=$provider"
+$cap = (Invoke-RestMethod "$base/api/agent/capabilities").local_inference
+$path = $cap.settings.path.Replace('{provider_id}', $provider)
+$current = Invoke-RestMethod "$base$path"
+$body = @{ provider_id = $provider; api_url = $current.api_url } | ConvertTo-Json -Compress
+$probe = Invoke-RestMethod "$base$($cap.discover_models.path)" -Method Post -ContentType 'application/json' -Body $body
+$probe.models
+$probe.reasoning_models
+```
+
+Discovery sends no generation request. After the user chooses the exact reported
+model and approves a persistent settings change, submit only the intended
+fields to `POST /api/providers/config`: `provider_id`, `models`, `selected_model`,
+`reasoning_builtin_enabled`, and `reasoning_preset` (the last only when supported).
+Re-read the settings route to verify the saved selection. Pass `api_provider`
+and the exact `model` to `POST /api/agent/jobs/plan`, with `dry_run: true` for
+readiness only; do not start translation just to check settings. Both external
+engines commonly use port 8080; if both run at once they need different ports.
+Discovery is not an assertion that every advertised model is already loaded
+or that tool calling works with every pack.
+
 ## Discover the runtime
 
 ```powershell

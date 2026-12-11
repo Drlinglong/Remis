@@ -10,9 +10,3 @@ export const isConcreteOpenAIEndpoint = (providerId, apiUrl) => {
   const normalized = apiUrl.trim().replace(/\/+$/, '').toLowerCase();
   return ['/responses', '/chat/completions'].some((endpoint) => normalized.endsWith(endpoint));
 };
-
-export const applyDiscoveredModels = (form, models) => ({
-  ...form,
-  models: [...new Set([...form.models, ...models])],
-  selectedModel: form.selectedModel || models[0],
-});
