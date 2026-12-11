@@ -8,6 +8,7 @@ import copy
 OPENAI_REASONING_MODELS = {
     "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
     "gpt-6-astra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna",
+    "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra",
 }
 OPENAI_REASONING_SAMPLING_FIELDS = {
     "temperature", "top_p", "top_logprobs", "logprobs",
@@ -36,13 +37,14 @@ def prepare_chat_request(provider_id: str, kwargs: dict) -> dict:
         effort = extra_body.get("reasoning_effort", prepared.get("reasoning_effort"))
         if effort != "none":
             fields = OPENAI_REASONING_SAMPLING_FIELDS
-    elif provider_id == "kimi" and model == "kimi-k3":
+    elif provider_id == "kimi" and model in {"kimi-k3", "kimi-k3.1-pro", "kimi-k3.1-pro-highspeed"}:
         fields = KIMI_K3_FIXED_FIELDS
     elif provider_id == "anthropic" and model in ANTHROPIC_FIXED_SAMPLING_MODELS:
         fields = {"temperature", "top_p", "top_k"}
     elif provider_id == "openrouter" and model in {
         "openai/gpt-5.6-luna", "openai/gpt-6-astra", "openai/gpt-6.1-sol",
         "openai/gpt-6-sol", "openai/gpt-6-luna",
+        "openai/gpt-6.2-sol", "openai/gpt-6.2-astra", "openai/gpt-6.1-terra",
     }:
         # These exact gateway routes do not advertise sampling parameters.
         fields = OPENAI_REASONING_SAMPLING_FIELDS

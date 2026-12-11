@@ -6,43 +6,24 @@
         "available_models": [
             "gemini-3.8-flash",
             "gemini-3.7-flash",
-            "gemini-3.6-flash"
+            "gemini-3.6-flash",
+            "gemini-4-hydrogen",
+            "gemini-4-neon",
+            "gemini-4-carbon",
+            "gemini-3.5-flash-lite",
+            "gemini-3.1-flash-lite"
         ],
         "base_url": "https://generativelanguage.googleapis.com",
-        "reasoning": {
-            "default_enabled": false,
-            "default_preset": "medium",
-            "models": {
-                "gemini-3.8-flash": {
-                    "presets": {
-                        "low": {"thinking_config": {"thinking_level": "low"}},
-                        "medium": {"thinking_config": {"thinking_level": "medium"}},
-                        "high": {"thinking_config": {"thinking_level": "high"}}
-                    },
-                    "source_url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash",
-                    "reviewed_at": "2026-09-03"
-                },
-                "gemini-3.7-flash": {
-                    "presets": {
-                        "low": {"thinking_config": {"thinking_level": "low"}},
-                        "medium": {"thinking_config": {"thinking_level": "medium"}},
-                        "high": {"thinking_config": {"thinking_level": "high"}}
-                    },
-                    "source_url": "https://ai.google.dev/gemini-api/docs/thinking",
-                    "reviewed_at": "2026-10-09"
-                },
-                "gemini-3.6-flash": {
-                    "presets": {
-                        "minimal": {"thinking_config": {"thinking_level": "minimal"}},
-                        "low": {"thinking_config": {"thinking_level": "low"}},
-                        "medium": {"thinking_config": {"thinking_level": "medium"}},
-                        "high": {"thinking_config": {"thinking_level": "high"}}
-                    },
-                    "source_url": "https://ai.google.dev/gemini-api/docs/generate-content/thinking",
-                    "reviewed_at": "2026-08-18"
-                }
-            }
-        },
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "gemini-3.8-flash": {"presets": {"low": {"thinking_config": {"thinking_level": "low"}}, "medium": {"thinking_config": {"thinking_level": "medium"}}, "high": {"thinking_config": {"thinking_level": "high"}}}, "source_url": "https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash", "reviewed_at": "2026-09-03"},
+            "gemini-3.7-flash": {"presets": {"low": {"thinking_config": {"thinking_level": "low"}}, "medium": {"thinking_config": {"thinking_level": "medium"}}, "high": {"thinking_config": {"thinking_level": "high"}}}, "source_url": "https://ai.google.dev/gemini-api/docs/thinking", "reviewed_at": "2026-10-09"},
+            "gemini-3.6-flash": {"presets": {"minimal": {"thinking_config": {"thinking_level": "minimal"}}, "low": {"thinking_config": {"thinking_level": "low"}}, "medium": {"thinking_config": {"thinking_level": "medium"}}, "high": {"thinking_config": {"thinking_level": "high"}}}, "source_url": "https://ai.google.dev/gemini-api/docs/generate-content/thinking", "reviewed_at": "2026-08-18"},
+            "gemini-4-hydrogen": {"presets": {"low": {"thinking_config": {"thinking_level": "low"}}, "medium": {"thinking_config": {"thinking_level": "medium"}}, "high": {"thinking_config": {"thinking_level": "high"}}, "xhigh": {"thinking_config": {"thinking_level": "xhigh"}}}, "source_url": "https://aistudio.google.com/docs/thinking", "reviewed_at": "2026-12-11"},
+            "gemini-4-neon": {"presets": {"low": {"thinking_config": {"thinking_level": "low"}}, "medium": {"thinking_config": {"thinking_level": "medium"}}, "high": {"thinking_config": {"thinking_level": "high"}}, "xhigh": {"thinking_config": {"thinking_level": "xhigh"}}}, "source_url": "https://aistudio.google.com/docs/thinking", "reviewed_at": "2026-12-11"},
+            "gemini-4-carbon": null,
+            "gemini-3.5-flash-lite": {"presets": {"minimal": {"thinking_config": {"thinking_level": "minimal"}}, "low": {"thinking_config": {"thinking_level": "low"}}, "medium": {"thinking_config": {"thinking_level": "medium"}}, "high": {"thinking_config": {"thinking_level": "high"}}}, "source_url": "https://aistudio.google.com/docs/thinking", "reviewed_at": "2026-12-11"},
+            "gemini-3.1-flash-lite": {"presets": {"minimal": {"thinking_config": {"thinking_level": "minimal"}}, "low": {"thinking_config": {"thinking_level": "low"}}, "medium": {"thinking_config": {"thinking_level": "medium"}}, "high": {"thinking_config": {"thinking_level": "high"}}}, "source_url": "https://aistudio.google.com/docs/thinking", "reviewed_at": "2026-12-11"}
+        }},
         "description_key": "api_desc_gemini"
     },
     "anthropic": {
@@ -56,20 +37,18 @@
             "claude-sonnet-5-5",
             "claude-opus-5",
             "claude-opus-4-6",
-            "claude-sonnet-5"
+            "claude-sonnet-5",
+            "claude-fable-5-2"
         ],
-        "reasoning": {
-            "default_enabled": false,
-            "default_preset": "medium",
-            "models": {
-                "claude-opus-5-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
-                "claude-haiku-5-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
-                "claude-sonnet-5-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
-                "claude-opus-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
-                "claude-opus-4-6": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
-                "claude-sonnet-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"}
-            }
-        },
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "claude-opus-5-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
+            "claude-haiku-5-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
+            "claude-sonnet-5-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
+            "claude-opus-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
+            "claude-opus-4-6": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
+            "claude-sonnet-5": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/build-with-claude/effort", "reviewed_at": "2026-10-09"},
+            "claude-fable-5-2": {"presets": {"low": {"output_config": {"effort": "low"}}, "medium": {"output_config": {"effort": "medium"}}, "high": {"output_config": {"effort": "high"}}, "xhigh": {"output_config": {"effort": "xhigh"}}, "max": {"output_config": {"effort": "max"}}}, "source_url": "https://platform.claude.com/docs/en/models/fable-5-2/migration-guide", "reviewed_at": "2026-12-11"}
+        }},
         "description_key": "api_desc_anthropic"
     },
     "openai": {
@@ -84,21 +63,23 @@
             "gpt-6-astra",
             "gpt-5.6-sol",
             "gpt-5.6-terra",
-            "gpt-5.6-luna"
+            "gpt-5.6-luna",
+            "gpt-6.2-sol",
+            "gpt-6.2-astra",
+            "gpt-6.1-terra"
         ],
-        "reasoning": {
-            "default_enabled": true,
-            "default_preset": "low",
-            "models": {
-                "gpt-6.1-sol": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol", "reviewed_at": "2026-10-09"},
-                "gpt-6-sol": {"presets": {"none": {"reasoning_effort": "none"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6-sol", "reviewed_at": "2026-10-09"},
-                "gpt-6-luna": {"presets": {"none": {"reasoning_effort": "none"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6-luna", "reviewed_at": "2026-10-09"},
-                "gpt-6-astra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6-astra", "reviewed_at": "2026-10-09"},
-                "gpt-5.6-sol": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"},
-                "gpt-5.6-terra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"},
-                "gpt-5.6-luna": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"}
-            }
-        },
+        "reasoning": {"default_enabled": true, "default_preset": "low", "models": {
+            "gpt-6.1-sol": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol", "reviewed_at": "2026-10-09"},
+            "gpt-6-sol": {"presets": {"none": {"reasoning_effort": "none"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6-sol", "reviewed_at": "2026-10-09"},
+            "gpt-6-luna": {"presets": {"none": {"reasoning_effort": "none"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6-luna", "reviewed_at": "2026-10-09"},
+            "gpt-6-astra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6-astra", "reviewed_at": "2026-10-09"},
+            "gpt-5.6-sol": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"},
+            "gpt-5.6-terra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"},
+            "gpt-5.6-luna": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"},
+            "gpt-6.2-sol": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/deployment-checklist", "reviewed_at": "2026-12-11"},
+            "gpt-6.2-astra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/deployment-checklist", "reviewed_at": "2026-12-11"},
+            "gpt-6.1-terra": {"presets": {"none": {"reasoning_effort": "none"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/deployment-checklist", "reviewed_at": "2026-12-11"}
+        }},
         "description_key": "api_desc_openai"
     },
     "meta": {
@@ -108,16 +89,20 @@
         "default_model": "muse-spark-1.3",
         "available_models": [
             "muse-spark-1.2",
-            "muse-spark-1.3"
+            "muse-spark-1.3",
+            "muse-wonder-1.0",
+            "muse-spark-1.1",
+            "muse-ember-1.0",
+            "muse-ember-1.1"
         ],
-        "reasoning": {
-            "default_enabled": false,
-            "default_preset": "medium",
-            "models": {
-                "muse-spark-1.2": {"presets": {"minimal": {"reasoning_effort": "minimal"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}}, "source_url": "https://dev.meta.ai/docs/reasoning", "reviewed_at": "2026-10-09"},
-                "muse-spark-1.3": {"presets": {"minimal": {"reasoning_effort": "minimal"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://dev.meta.ai/docs/reasoning", "reviewed_at": "2026-10-09"}
-            }
-        },
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "muse-spark-1.2": {"presets": {"minimal": {"reasoning_effort": "minimal"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}}, "source_url": "https://dev.meta.ai/docs/reasoning", "reviewed_at": "2026-10-09"},
+            "muse-spark-1.3": {"presets": {"minimal": {"reasoning_effort": "minimal"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://dev.meta.ai/docs/reasoning", "reviewed_at": "2026-10-09"},
+            "muse-wonder-1.0": null,
+            "muse-spark-1.1": null,
+            "muse-ember-1.0": null,
+            "muse-ember-1.1": null
+        }},
         "description_key": "api_desc_meta"
     },
     "qwen": {
@@ -125,19 +110,21 @@
         "default_model": "qwen3.8-max",
         "available_models": [
             "qwen3.8-max",
-            "qwen3.8-flash"
+            "qwen3.8-flash",
+            "qwen4-35b-a3b",
+            "qwen4-max",
+            "qwen3.7-plus"
         ],
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
         "region": "beijing",
         "name": "Qwen (通义千问)",
-        "reasoning": {
-            "default_enabled": false,
-            "default_preset": "medium",
-            "models": {
-                "qwen3.8-max": {"presets": {"high": {"enable_thinking": true}}, "source_url": "https://help.aliyun.com/en/model-studio/deep-thinking", "reviewed_at": "2026-08-18"},
-                "qwen3.8-flash": {"presets": {"high": {"enable_thinking": true}}, "source_url": "https://help.aliyun.com/en/model-studio/deep-thinking", "reviewed_at": "2026-10-09"}
-            }
-        },
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "qwen3.8-max": {"presets": {"high": {"enable_thinking": true}}, "source_url": "https://help.aliyun.com/en/model-studio/deep-thinking", "reviewed_at": "2026-08-18"},
+            "qwen3.8-flash": {"presets": {"high": {"enable_thinking": true}}, "source_url": "https://help.aliyun.com/en/model-studio/deep-thinking", "reviewed_at": "2026-10-09"},
+            "qwen4-35b-a3b": {"presets": {"high": {"enable_thinking": true}}, "source_url": "https://docs.qwencloud.com/developer-guides/text-generation/thinking", "reviewed_at": "2026-12-11"},
+            "qwen4-max": {"presets": {"high": {"enable_thinking": true}}, "source_url": "https://docs.qwencloud.com/developer-guides/text-generation/thinking", "reviewed_at": "2026-12-11"},
+            "qwen3.7-plus": {"presets": {"high": {"enable_thinking": true}}, "source_url": "https://docs.qwencloud.com/developer-guides/text-generation/thinking", "reviewed_at": "2026-12-11"}
+        }},
         "description_key": "api_desc_qwen"
     },
     "grok": {
@@ -181,10 +168,47 @@
             "google/gemini-3.7-flash",
             "qwen/qwen3.8-max",
             "meta/muse-spark-1.2",
-            "meta/muse-spark-1.3"
+            "meta/muse-spark-1.3",
+            "qwen/qwen3.8-max-0902",
+            "openai/gpt-6.2-sol",
+            "openai/gpt-6.2-astra",
+            "openai/gpt-6.1-terra",
+            "google/gemini-4-hydrogen",
+            "google/gemini-4-neon",
+            "google/gemini-4-carbon",
+            "anthropic/claude-fable-5.2",
+            "qwen/qwen4-35b-a3b",
+            "minimax/minimax-m4",
+            "z-ai/glm-5.4",
+            "moonshotai/kimi-k3.1-pro",
+            "x-ai/grok-4.7"
         ],
         "name": "OpenRouter",
-        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {"openai/gpt-5.6-luna": {"presets": {"none": {"reasoning": {"effort": "none"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "google/gemini-3.8-flash": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "google/gemini-3.7-flash": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "qwen/qwen3.8-max": null, "meta/muse-spark-1.2": {"presets": {"minimal": {"reasoning": {"effort": "minimal"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "meta/muse-spark-1.3": {"presets": {"minimal": {"reasoning": {"effort": "minimal"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "openai/gpt-6.1-sol": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "openai/gpt-6-sol": {"presets": {"none": {"reasoning": {"effort": "none"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "openai/gpt-6-luna": {"presets": {"none": {"reasoning": {"effort": "none"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}, "openai/gpt-6-astra": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"}}},
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "openai/gpt-5.6-luna": {"presets": {"none": {"reasoning": {"effort": "none"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "google/gemini-3.8-flash": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "google/gemini-3.7-flash": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "qwen/qwen3.8-max": null,
+            "meta/muse-spark-1.2": {"presets": {"minimal": {"reasoning": {"effort": "minimal"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "meta/muse-spark-1.3": {"presets": {"minimal": {"reasoning": {"effort": "minimal"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "openai/gpt-6.1-sol": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "openai/gpt-6-sol": {"presets": {"none": {"reasoning": {"effort": "none"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "openai/gpt-6-luna": {"presets": {"none": {"reasoning": {"effort": "none"}}, "low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "openai/gpt-6-astra": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
+            "qwen/qwen3.8-max-0902": null,
+            "openai/gpt-6.2-sol": null,
+            "openai/gpt-6.2-astra": null,
+            "openai/gpt-6.1-terra": null,
+            "google/gemini-4-hydrogen": null,
+            "google/gemini-4-neon": null,
+            "google/gemini-4-carbon": null,
+            "anthropic/claude-fable-5.2": null,
+            "qwen/qwen4-35b-a3b": null,
+            "minimax/minimax-m4": null,
+            "z-ai/glm-5.4": null,
+            "moonshotai/kimi-k3.1-pro": null,
+            "x-ai/grok-4.7": null
+        }},
         "description_key": "api_desc_openrouter"
     },
     "ollama": {
@@ -214,14 +238,18 @@
         "default_model": "deepseek-ai/DeepSeek-V4.1-Flash",
         "available_models": [
             "deepseek-ai/DeepSeek-V4-Pro-0813",
-            "deepseek-ai/DeepSeek-V4.1-Flash"
+            "deepseek-ai/DeepSeek-V4.1-Flash",
+            "deepseek-ai/DeepSeek-V4-Pro",
+            "deepseek-ai/DeepSeek-V4.1-Flash-1017"
         ],
         "reasoning": {
             "default_enabled": false,
             "default_preset": "medium",
             "models": {
                 "deepseek-ai/DeepSeek-V4-Pro-0813": null,
-                "deepseek-ai/DeepSeek-V4.1-Flash": null
+                "deepseek-ai/DeepSeek-V4.1-Flash": null,
+                "deepseek-ai/DeepSeek-V4-Pro": null,
+                "deepseek-ai/DeepSeek-V4.1-Flash-1017": null
             }
         },
         "name": "ModelScope (魔搭)",
@@ -233,30 +261,35 @@
         "default_model": "deepseek-ai/DeepSeek-V4-Flash",
         "available_models": [
             "deepseek-ai/DeepSeek-V4-Flash",
-            "deepseek-ai/DeepSeek-V4-Pro"
+            "deepseek-ai/DeepSeek-V4-Pro",
+            "deepseek-ai/DeepSeek-V4.1-Flash"
         ],
-        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {"deepseek-ai/DeepSeek-V4-Flash": {"presets": {"high": {"enable_thinking": true, "reasoning_effort": "high"}, "max": {"enable_thinking": true, "reasoning_effort": "max"}}, "source_url": "https://docs.siliconflow.cn/docs/api/chat-completions-post", "reviewed_at": "2026-10-09"}, "deepseek-ai/DeepSeek-V4-Pro": null}},
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "deepseek-ai/DeepSeek-V4-Flash": {"presets": {"high": {"enable_thinking": true, "reasoning_effort": "high"}, "max": {"enable_thinking": true, "reasoning_effort": "max"}}, "source_url": "https://docs.siliconflow.cn/docs/api/chat-completions-post", "reviewed_at": "2026-10-09"},
+            "deepseek-ai/DeepSeek-V4-Pro": null,
+            "deepseek-ai/DeepSeek-V4.1-Flash": null
+        }},
         "name": "SiliconFlow (硅基流动)",
         "description_key": "api_desc_siliconflow"
     },
-        "strata": {
-            "api_key_env": "STRATA_API_KEY",
-            "api_key_optional": true,
-            "base_url": "http://127.0.0.1:8080/v1",
-            "default_model": null,
-            "available_models": [],
-            "name": "Strata",
-            "description_key": "api_desc_strata"
-        },
-        "basalt": {
-            "api_key_env": "BASALT_API_KEY",
-            "api_key_optional": true,
-            "base_url": "http://127.0.0.1:8080/v1",
-            "default_model": null,
-            "available_models": [],
-            "name": "Basalt",
-            "description_key": "api_desc_basalt"
-        },
+    "strata": {
+        "api_key_env": "STRATA_API_KEY",
+        "api_key_optional": true,
+        "base_url": "http://127.0.0.1:8080/v1",
+        "default_model": null,
+        "available_models": [],
+        "name": "Strata",
+        "description_key": "api_desc_strata"
+    },
+    "basalt": {
+        "api_key_env": "BASALT_API_KEY",
+        "api_key_optional": true,
+        "base_url": "http://127.0.0.1:8080/v1",
+        "default_model": null,
+        "available_models": [],
+        "name": "Basalt",
+        "description_key": "api_desc_basalt"
+    },
     "lm_studio": {
         "base_url_env": "LM_STUDIO_BASE_URL",
         "default_model": "local-model",
@@ -307,9 +340,16 @@
         "default_model": "kimi-k3",
         "available_models": [
             "kimi-k3",
-            "kimi-k2.7-code"
+            "kimi-k2.7-code",
+            "kimi-k3.1-pro",
+            "kimi-k3.1-pro-highspeed"
         ],
-        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {"kimi-k3": {"presets": {"low": {"reasoning_effort": "low"}, "high": {"reasoning_effort": "high"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-quickstart", "reviewed_at": "2026-10-09"}, "kimi-k2.7-code": null}},
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "kimi-k3": {"presets": {"low": {"reasoning_effort": "low"}, "high": {"reasoning_effort": "high"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-quickstart", "reviewed_at": "2026-10-09"},
+            "kimi-k2.7-code": null,
+            "kimi-k3.1-pro": {"presets": {"low": {"reasoning_effort": "low"}, "high": {"reasoning_effort": "high"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart", "reviewed_at": "2026-12-11"},
+            "kimi-k3.1-pro-highspeed": {"presets": {"low": {"reasoning_effort": "low"}, "high": {"reasoning_effort": "high"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://platform.kimi.ai/docs/guide/kimi-k3-1-pro-quickstart", "reviewed_at": "2026-12-11"}
+        }},
         "name": "Kimi (Moonshot AI)",
         "description_key": "api_desc_kimi"
     },
@@ -320,9 +360,17 @@
         "available_models": [
             "MiniMax-M3",
             "MiniMax-M2.7",
-            "MiniMax-M2.7-highspeed"
+            "MiniMax-M2.7-highspeed",
+            "MiniMax-M4",
+            "MiniMax-M3.1-Flash"
         ],
-        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {"MiniMax-M3": null, "MiniMax-M2.7": null, "MiniMax-M2.7-highspeed": null}},
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "MiniMax-M3": null,
+            "MiniMax-M2.7": null,
+            "MiniMax-M2.7-highspeed": null,
+            "MiniMax-M4": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://platform.minimax.io/docs/api-reference/text-openai-api", "reviewed_at": "2026-12-11"},
+            "MiniMax-M3.1-Flash": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://platform.minimax.io/docs/api-reference/text-openai-api", "reviewed_at": "2026-12-11"}
+        }},
         "name": "Minimax (海螺)",
         "description_key": "api_desc_minimax"
     },
@@ -331,27 +379,35 @@
         "base_url": "https://open.bigmodel.cn/api/paas/v4/",
         "default_model": "glm-5.3-flash",
         "available_models": [
-            "glm-5.3-flash"
+            "glm-5.3-flash",
+            "glm-5.4",
+            "glm-5.3",
+            "glm-5.3-flashx"
         ],
         "name": "ChatGLM (Zhipu AI)",
-        "reasoning": {"default_enabled": true, "default_preset": "max", "models": {"glm-5.3-flash": {"presets": {"max": {"reasoning_effort": "max"}}, "source_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash", "reviewed_at": "2026-08-31"}}},
+        "reasoning": {"default_enabled": true, "default_preset": "max", "models": {
+            "glm-5.3-flash": {"presets": {"max": {"reasoning_effort": "max"}}, "source_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash", "reviewed_at": "2026-08-31"},
+            "glm-5.4": null,
+            "glm-5.3": null,
+            "glm-5.3-flashx": null
+        }},
         "description_key": "api_desc_zhipu"
     },
     "nvidia": {
         "api_key_env": "NVIDIA_API_KEY",
         "name": "NVIDIA NIM",
         "base_url": "https://integrate.api.nvidia.com/v1",
-        "default_model": "deepseek-ai/deepseek-v4.1-flash",
+        "default_model": "minimaxai/minimax-m3.1-flash",
         "available_models": [
-            "deepseek-ai/deepseek-v4.1-flash"
+            "deepseek-ai/deepseek-v4.1-flash",
+            "minimaxai/minimax-m3.1-flash",
+            "moonshotai/kimi-k3.1-pro"
         ],
-        "reasoning": {
-            "default_enabled": false,
-            "default_preset": "medium",
-            "models": {
-                "deepseek-ai/deepseek-v4.1-flash": null
-            }
-        },
+        "reasoning": {"default_enabled": false, "default_preset": "medium", "models": {
+            "deepseek-ai/deepseek-v4.1-flash": null,
+            "minimaxai/minimax-m3.1-flash": null,
+            "moonshotai/kimi-k3.1-pro": null
+        }},
         "description_key": "api_desc_nvidia"
     },
     "your_favourite_api": {
