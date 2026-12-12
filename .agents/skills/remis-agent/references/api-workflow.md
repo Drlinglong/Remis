@@ -43,7 +43,7 @@ Agent clients should inspect `response.detail.code`, display
 
 ## Strata and Basalt from Codex or another Agent
 
-Run preflight for the chosen provider and read `local_inference` in capabilities.
+Use the preflight result for the chosen provider and read `local_inference` in capabilities.
 The App and the API use the same saved settings. Leave built-in reasoning disabled
 to let the server choose its own default. On a recognized Qwen4 model the
 choices are `none`, `low`, `high`, and `xhigh`; on Qwen3.8 Flash-Next they are
@@ -86,7 +86,10 @@ Invoke-RestMethod http://127.0.0.1:1453/api/agent/preflight
 Invoke-RestMethod http://127.0.0.1:1453/api/agent/capabilities
 ```
 
-Call `preflight` before every new workflow. It performs a live check against
+These calls illustrate the [runtime checks](../SKILL.md#establish-the-local-boundary).
+Use the existing result for the same live workflow under those conditions.
+Choose the provider-specific form below instead of making both requests when
+the provider is known. Preflight performs a live check against
 the official GitHub latest-release endpoint and reports provider setup without
 returning credentials. If `provider_setup.setup_required` is true, guide the
 user to **Remis Settings > API Settings**. Offer to explain API keys, but never
@@ -194,7 +197,7 @@ Copilot receives bounded counts and limitations rather than candidate source tex
 
 ### Prepare an FPK and deliver an internationalized Mod
 
-Discover routes from `game_support.source_pipeline`. Run preflight first. In
+Discover routes from `game_support.source_pipeline`. Use the current preflight result. In
 Create Project, select Surviving Mars, then use its separate FPK preparation
 window; it explains the choices before inspecting an archive. The default
 `delivery_mode` is `source_copy`; `text_only` creates a CSV-only project without
@@ -358,8 +361,8 @@ contains no game/Mod assets. Community publishing remains a separate action.
 
 This workflow wraps an already-generated project translation output. It is a
 local write, does not call a translation provider, does not overwrite an
-existing package, and does not install or publish anything. Run `preflight`
-before this workflow and obtain explicit approval before package generation.
+existing package, and does not install or publish anything. Use the current preflight
+result and obtain explicit approval before package generation.
 The Agent routes are `GET /api/agent/projects/{project_id}/translation-package/options`,
 `POST /api/agent/projects/{project_id}/translation-package/plan`, and
 `POST /api/agent/projects/{project_id}/translation-package`; GUI clients use
@@ -728,7 +731,7 @@ Existing project summaries include `source_path` for authorized local inspection
 
 ## Translation collections
 
-Call preflight before each collection workflow. The desktop API uses base
+Use the collection workflow's preflight result. The desktop API uses base
 `/api/translation-collections`; the Agent mirror is
 `/api/agent/translation-collections`. Both operate on the same persisted
 collection records. A collection combines selected existing output folders

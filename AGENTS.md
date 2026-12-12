@@ -9,8 +9,7 @@ operator guide over the product; it is not the product itself.
 - Never read, print, log, or return provider API keys.
 - Use `/api/agent` for Agent-driven operations instead of bypassing Remis with
   direct filesystem edits.
-- Call `/api/agent/preflight` before every workflow. Report release-check
-  failure honestly, and surface any newer official GitHub Release.
+- For live operations, follow the [operator preflight](.agents/skills/remis-agent/SKILL.md#establish-the-local-boundary) once per workflow. Reuse a valid result within that workflow. Source-only edits and local static checks use the relevant repository checks without starting Remis.
 - On first setup, prompt for provider configuration in Remis Settings. Offer to
   explain API keys, but never ask the user to paste a secret into chat.
 - Require explicit approval before paid translation, model-backed repair,
