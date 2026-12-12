@@ -7,7 +7,25 @@ from scripts.app_settings import DEST_DIR, SOURCE_DIR
 
 
 class PostProcessingValidationError(RuntimeError):
-    """Raised when final validation cannot complete reliably."""
+    """Raised when the translation produced no output to validate."""
+
+
+FORMAT_VALIDATION_UNAVAILABLE_MESSAGE = (
+    "Final file format validation could not run. "
+    "The translated files were kept; review them before release."
+)
+
+
+def build_format_validation_failure_summary(
+    unchecked_files: int, total_errors: int, total_warnings: int,
+) -> str:
+    """Report a failed format check without turning it into a failed translation."""
+    return (
+        "Final file format validation failed: "
+        f"{unchecked_files} file(s) could not be parsed or checked. "
+        f"Found {total_errors + total_warnings} format issue(s). "
+        "The translated files were kept; review the flagged files before release."
+    )
 
 
 def build_format_validation_summary(total_errors: int, total_warnings: int) -> str:
@@ -37,7 +55,13 @@ def run_post_processing(
     source_root: Optional[str] = None,
     dynamic_valid_tags: Optional[List[str]] = None,
 ):
-    """Run final validation and attach results to the proofreading tracker."""
+    """Run final validation and attach results to the proofreading tracker.
+
+    Format validation never decides whether the translation succeeded. Community
+    mods often break format rules, so a failed or partial check is reported as a
+    format-validation failure and the translated output is still delivered. Only
+    a run that produced no output files at all is treated as a failed task.
+    """
     try:
         from scripts.core.post_processing_manager import PostProcessingManager
 
@@ -52,9 +76,9 @@ def run_post_processing(
             source_lang,
             dynamic_valid_tags=dynamic_valid_tags,
         )
-        if not validation_success:
+        if not validation_success and getattr(post_processor, "found_output", None) is False:
             raise PostProcessingValidationError(
-                "Final post-processing validation did not complete."
+                "No translated files were found for final validation."
             )
 
         stats = post_processor.get_validation_stats()
@@ -62,9 +86,18 @@ def run_post_processing(
         total_warnings = stats.get('total_warnings', 0)
         total_issues = total_errors + total_warnings
 
+        if validation_success:
+            summary = build_format_validation_summary(total_errors, total_warnings)
+        else:
+            unchecked = (
+                getattr(post_processor, "parse_errors", 0)
+                + getattr(post_processor, "validation_failures", 0)
+            )
+            logging.warning("Final format validation failed for %s file(s)", unchecked)
+            summary = build_format_validation_failure_summary(unchecked, total_errors, total_warnings)
         if update_progress_callback:
             update_progress_callback(
-                log_message=build_format_validation_summary(total_errors, total_warnings),
+                log_message=summary,
                 format_issues_override=total_issues,
             )
 
@@ -73,11 +106,11 @@ def run_post_processing(
     except PostProcessingValidationError:
         logging.exception("Post-processing validation failed")
         raise
-    except Exception as exc:
-        logging.exception("Post-processing validation failed")
-        raise PostProcessingValidationError(
-            "Final post-processing validation failed unexpectedly."
-        ) from exc
+    except Exception:
+        # A validator fault must not discard a completed translation.
+        logging.exception("Final format validation could not run")
+        if update_progress_callback:
+            update_progress_callback(log_message=FORMAT_VALIDATION_UNAVAILABLE_MESSAGE)
 
 
 def finalize_language_run(

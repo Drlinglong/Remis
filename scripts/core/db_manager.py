@@ -68,25 +68,27 @@ class DatabaseConnectionManager:
         return conn
 
     # --- Async Support (SQLModel) ---
-    def get_async_engine(self):
+    def get_async_engine(self, db_path: Optional[str] = None):
         """Return an engine scoped to the caller's event loop and database."""
         from sqlalchemy.ext.asyncio import create_async_engine
         from sqlalchemy.pool import NullPool
         from sqlalchemy import event
 
+        path = str(db_path or self.db_path).replace("\\", "/")
         loop = asyncio.get_running_loop()
         with self._lock:
             if not hasattr(self, "_async_engines"):
                 self._async_engines = weakref.WeakKeyDictionary()
-            for old_loop, (_, old_engine) in list(self._async_engines.items()):
+            for old_loop, old_engines in list(self._async_engines.items()):
                 if old_loop.is_closed():
                     # NullPool retains no connections; disposal here does not
                     # require I/O on the closed loop.
-                    old_engine.sync_engine.dispose()
+                    for old_engine in old_engines.values():
+                        old_engine.sync_engine.dispose()
                     del self._async_engines[old_loop]
-            cached = self._async_engines.get(loop)
-            if cached is None or cached[0] != self.db_path:
-                path = self.db_path.replace("\\", "/")
+            engines = self._async_engines.setdefault(loop, {})
+            engine = engines.get(path)
+            if engine is None:
                 # NullPool prevents connection reuse across loops. Engines also
                 # need loop isolation: SQLAlchemy's first-connect initialization
                 # uses an asyncio lock, even when the pool is NullPool.
@@ -95,13 +97,11 @@ class DatabaseConnectionManager:
                     poolclass=NullPool,
                 )
                 event.listen(engine.sync_engine, "connect", _enable_sqlite_foreign_keys)
-                self._async_engines[loop] = (self.db_path, engine)
-            else:
-                engine = cached[1]
+                engines[path] = engine
             self._async_engine = engine
             return engine
 
-    async def get_async_session(self):
+    async def get_async_session(self, db_path: Optional[str] = None):
         """
         Generator for AsyncSession.
         Usage: 
@@ -111,7 +111,7 @@ class DatabaseConnectionManager:
         from sqlmodel.ext.asyncio.session import AsyncSession
         from sqlalchemy.orm import sessionmaker
 
-        engine = self.get_async_engine()
+        engine = self.get_async_engine(db_path)
         async_session = sessionmaker(
             engine, class_=AsyncSession, expire_on_commit=False
         )
@@ -122,7 +122,11 @@ class DatabaseConnectionManager:
     async def close_async_engine(self):
         """Dispose all loop-scoped engines when the backend shuts down."""
         with self._lock:
-            engines = {entry[1] for entry in getattr(self, "_async_engines", {}).values()}
+            engines = {
+                engine
+                for by_path in getattr(self, "_async_engines", {}).values()
+                for engine in by_path.values()
+            }
             engine = getattr(self, "_async_engine", None)
             if engine is not None:
                 engines.add(engine)

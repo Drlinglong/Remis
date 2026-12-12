@@ -11,6 +11,7 @@ from scripts.core.services.incremental_snapshot_service import IncrementalSnapsh
 from scripts.core.services.incremental_diff_service import IncrementalDiffService
 from scripts.core.services.incremental_build_service import IncrementalBuildService
 from scripts.core.services.incremental_archive_service import IncrementalArchiveService
+from scripts.core.services.incremental_result_service import report_embedded_workshop_failure
 from scripts.core.services.incremental_package_service import IncrementalPackageService
 from scripts.core.game_adapters.registry import resource_adapter
 from scripts.core.services.incremental_preparation_service import IncrementalPreparationService
@@ -416,9 +417,9 @@ async def run_incremental_update(
                     workshop_summary.get("provider"),
                     workshop_summary.get("model"),
                 )
-            except Exception as exc:
+            except Exception:
                 lang_telemetry["embedded_workshop_ms"] = round((perf_counter() - embedded_workshop_started_at) * 1000, 1)
-                logger.error("Embedded workshop failed for %s: %s", target_lang_code, exc)
+                export_result = report_embedded_workshop_failure(export_result, overall_warnings, target_lang_code)
         lang_telemetry["workshop_issue_count"] = export_result.get("issue_count", 0)
         lang_telemetry["workshop_issues_path"] = export_result.get("issues_path")
         per_language_exports.append({

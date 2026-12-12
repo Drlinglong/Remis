@@ -16,6 +16,7 @@ from .openrouter_handler import OpenRouterHandler
 from .grok_handler import GrokHandler
 # from .ollama_handler import OllamaHandler # REMOVED
 from .local_handler import LocalLLMHandler 
+from .local_providers import LOCAL_OPENAI_PROVIDERS
 from .modelscope_handler import ModelScopeHandler
 from .siliconflow_handler import SiliconFlowHandler
 from .nvidia_handler import NvidiaHandler
@@ -30,14 +31,7 @@ OPENAI_COMPATIBLE_PROVIDER_IDS = {
     "zhipu",
 }
 
-LOCAL_PROVIDER_IDS = {
-    "ollama",
-    "lm_studio",
-    "vllm",
-    "koboldcpp",
-    "oobabooga",
-    "text-generation-webui",
-}
+LOCAL_PROVIDER_IDS = LOCAL_OPENAI_PROVIDERS | {"ollama"}
 
 PROVIDER_HANDLER_CLASSES = {
     "anthropic": AnthropicHandler,

@@ -10,7 +10,7 @@ STRICT_JSON_SCHEMA_PROVIDERS = frozenset({"openrouter"})
 # Model and local-server support varies, so an explicit capability rejection
 # falls back to prompt JSON; the local envelope validation always applies.
 BATCH_SCHEMA_PROVIDERS = frozenset({
-    "openrouter", "openai", "gemini", "anthropic", "lm_studio", "vllm", "ollama",
+    "openrouter", "openai", "gemini", "anthropic", "lm_studio", "vllm", "ollama", "basalt",
 })
 # OpenRouter routes between upstreams, so it must never silently drop the schema.
 BATCH_SCHEMA_NO_DOWNGRADE_PROVIDERS = frozenset({"openrouter"})

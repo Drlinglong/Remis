@@ -141,6 +141,10 @@ def _summarize_language(source_files, archived, code, review_states):
     }
 
 
+class UnsupportedIncrementalShellError(ValueError):
+    """The project's game cannot build a shell-language incremental update."""
+
+
 async def build_incremental_preview(
     project_id: str,
     custom_source_path: str | Path | None = None,
@@ -153,6 +157,13 @@ async def build_incremental_preview(
     project = await project_manager.get_project(project_id)
     if not project:
         raise FileNotFoundError(f"Project {project_id} not found")
+
+    game_id = str(project.get("game_id", ""))
+    game_profile = GAME_PROFILES_BY_ID.get(game_id) or GAME_PROFILES.get(game_id)
+    if not game_profile:
+        raise ValueError(f"Game profile not found for project game: {game_id or '(empty)'}")
+    if "custom" in (target_lang_codes or ()) and not supports_incremental_shell(game_profile["id"]):
+        raise UnsupportedIncrementalShellError("Only Victoria 3 supports Paradox shell incremental updates")
 
     selected_source = custom_source_path or project.get("source_path")
     if not selected_source:
@@ -183,10 +194,6 @@ async def build_incremental_preview(
             if manifest_language["code"] != source_lang["code"]:
                 raise ValueError("Source manifest language does not match the project source language")
 
-    game_id = str(project.get("game_id", ""))
-    game_profile = GAME_PROFILES_BY_ID.get(game_id) or GAME_PROFILES.get(game_id)
-    if not game_profile:
-        raise ValueError(f"Game profile not found for project game: {game_id or '(empty)'}")
     if len(set(target_lang_codes)) != len(target_lang_codes):
         raise ValueError("Target languages must be unique")
     if source_lang["code"] in target_lang_codes:
@@ -207,9 +214,7 @@ async def build_incremental_preview(
     review_states: dict[str, dict[str, list[str]]] = {}
 
     for code in target_lang_codes:
-        if code not in LANGUAGE_BY_CODE and not (
-            code == "custom" and supports_incremental_shell(game_profile["id"])
-        ):
+        if code not in LANGUAGE_BY_CODE and code != "custom":
             raise ValueError(f"Unsupported target language: {code}")
         archived = archive_service.get_language_entries(
             project_id, code, **({"shell_config": shell} if shell else {}),

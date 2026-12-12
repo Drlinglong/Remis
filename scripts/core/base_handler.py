@@ -179,6 +179,7 @@ class BaseApiHandler(ABC):
 
         from scripts.app_settings import API_PROVIDERS
         from scripts.app_settings import config_manager
+        from scripts.core.local_providers import DISCOVERABLE_LOCAL_PROVIDERS
         
         base_config = API_PROVIDERS.get(self.provider_name, {}).copy()
         user_overrides = config_manager.get_value("provider_config", {}).get(self.provider_name, {})
@@ -226,6 +227,9 @@ class BaseApiHandler(ABC):
             # If no overrides but we have a request model, use it
             base_config["default_model"] = self.model_id
             
+        if (self.provider_name in DISCOVERABLE_LOCAL_PROVIDERS and self.model_id
+                and self.model_id != user_overrides.get("selected_model")):
+            base_config["reasoning_builtin_enabled"] = False
         reasoning_override = getattr(self, "reasoning_override", None)
         if reasoning_override:
             base_config.update(reasoning_override)

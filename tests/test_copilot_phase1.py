@@ -552,7 +552,7 @@ def test_every_configured_provider_enters_the_tool_agent_path():
 @pytest.mark.parametrize("provider", list(API_PROVIDERS))
 def test_provider_factory_constructs_tool_model_without_network(monkeypatch, provider):
     monkeypatch.setattr(help_agent_models, "get_api_key", lambda *_args: "test-only-placeholder")
-    expected_model = API_PROVIDERS[provider]["default_model"]
+    expected_model = API_PROVIDERS[provider]["default_model"] or "discovered-model-id"
     model, settings, selected_model = build_help_model(provider, expected_model, {})
     assert model is not None
     assert settings["parallel_tool_calls"] is True

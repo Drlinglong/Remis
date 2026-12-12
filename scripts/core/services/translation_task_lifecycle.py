@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import logging
+import sqlite3
 from datetime import datetime, timezone
 from typing import Any
 
@@ -114,8 +116,8 @@ class TranslationTaskLifecycle:
             if str(task.get("kind") or "") not in TRANSLATION_TASK_KINDS:
                 continue
             task_id = str(task["task_id"])
-            recovered.append(
-                self.transition(
+            try:
+                recovered_task = self.transition(
                     task_id,
                     "interrupted",
                     message=(
@@ -124,5 +126,8 @@ class TranslationTaskLifecycle:
                     ),
                     event_type="recovery_interrupted",
                 )
-            )
+            except (OSError, sqlite3.Error, ValueError, KeyError, AttributeError):
+                logging.getLogger(__name__).exception("Failed to recover translation task %s", task_id)
+                continue
+            recovered.append(recovered_task)
         return recovered

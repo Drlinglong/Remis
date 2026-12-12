@@ -128,6 +128,85 @@ describe('ApiSettingsTab Stability', () => {
         expect(screen.getByText('api_group_usa')).toBeInTheDocument();
     });
 
+    it.each(['Strata', 'Basalt'])('discovers and saves the model IDs reported by %s', async (name) => {
+        const providerId = name.toLowerCase();
+        const url = 'http://127.0.0.1:8080/v1';
+        const modelId = 'Qwen4-35B-A3B-test';
+        api.get.mockResolvedValue({
+            data: [{ id: providerId, name, api_url: url, api_key_optional: true }],
+        });
+        api.post.mockResolvedValue({ data: {
+            status: 'success', models: [modelId],
+            reasoning_models: { [modelId]: { default_preset: 'high', presets: {
+                low: { reasoning_effort: 'low' }, high: { reasoning_effort: 'high' },
+            } } },
+        } });
+
+        renderWithProvider(<ApiSettingsTab />);
+        await screen.findByText(name);
+        fireEvent.click(screen.getByRole('button', { name: 'settings_api_label_configure' }));
+        fireEvent.change(screen.getByLabelText('api_key_optional'), { target: { value: 'test-key' } });
+        fireEvent.click(screen.getByRole('button', { name: 'api_test_connection' }));
+
+        await waitFor(() => expect(screen.getByPlaceholderText('api_model_select_placeholder')).toHaveValue(modelId));
+        expect(api.post).toHaveBeenCalledWith('/api/providers/test-connection', {
+            provider_id: providerId, api_url: url, api_key: 'test-key',
+        });
+        const reasoningToggle = screen.getByRole('switch');
+        expect(reasoningToggle).toBeEnabled();
+        fireEvent.click(reasoningToggle);
+        expect(reasoningToggle).toBeChecked();
+        fireEvent.click(screen.getByRole('button', { name: 'save' }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/providers/config', expect.objectContaining({
+            provider_id: providerId, selected_model: modelId, models: [modelId],
+            reasoning_builtin_enabled: true, reasoning_preset: 'high',
+        })));
+    });
+
+    const startDeferredDiscovery = async () => {
+        const url = 'http://127.0.0.1:8080/v1';
+        api.get.mockResolvedValue({
+            data: [{ id: 'strata', name: 'Strata', api_url: url, api_key_optional: true }],
+        });
+        let resolveTest;
+        api.post.mockReturnValue(new Promise((resolve) => { resolveTest = resolve; }));
+        renderWithProvider(<ApiSettingsTab />);
+        await screen.findByText('Strata');
+        fireEvent.click(screen.getByRole('button', { name: 'settings_api_label_configure' }));
+        fireEvent.click(screen.getByRole('button', { name: 'api_test_connection' }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/api/providers/test-connection', {
+            provider_id: 'strata', api_url: url,
+        }));
+        return {
+            url,
+            resolve: (models) => resolveTest({ data: { status: 'success', models } }),
+        };
+    };
+
+    it('keeps discovered models when the user edits another field during the test', async () => {
+        const { resolve } = await startDeferredDiscovery();
+        fireEvent.change(screen.getByLabelText('api_key_optional'), { target: { value: 'typed-key' } });
+        resolve(['discovered-model']);
+
+        await waitFor(() => expect(screen.getByPlaceholderText('api_model_select_placeholder')).toHaveValue('discovered-model'));
+        expect(screen.getByLabelText('api_key_optional')).toHaveValue('typed-key');
+        expect(notifications.show).toHaveBeenCalledWith(expect.objectContaining({
+            message: 'api_connection_success', color: 'green',
+        }));
+    });
+
+    it('ignores discovered models when the API URL changed during the test', async () => {
+        const { url, resolve } = await startDeferredDiscovery();
+        const changedUrl = 'http://127.0.0.1:9090/v1';
+        fireEvent.change(screen.getByDisplayValue(url), { target: { value: changedUrl } });
+        resolve(['stale-model']);
+
+        await waitFor(() => expect(screen.getByRole('button', { name: 'api_test_connection' })).toBeEnabled());
+        expect(screen.getByDisplayValue(changedUrl)).toBeInTheDocument();
+        expect(screen.getByPlaceholderText('api_model_select_placeholder')).toHaveValue('');
+        expect(notifications.show).not.toHaveBeenCalled();
+    });
+
     it('falls back to an empty provider list for malformed payloads', async () => {
         api.get.mockResolvedValue({ data: { unexpected: true } });
 

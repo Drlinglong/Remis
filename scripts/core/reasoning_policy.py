@@ -5,7 +5,9 @@ from __future__ import annotations
 import copy
 import json
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Iterable
+
+from scripts.core.local_reasoning import local_reasoning_capability
 
 
 PROTECTED_CUSTOM_PARAMETER_KEYS = {
@@ -100,14 +102,33 @@ def _resolve_effective_preset(
     return next(iter(presets), None)
 
 
+def model_reasoning_capability(provider_config: dict[str, Any], model: str) -> dict | None:
+    reasoning = provider_config.get("reasoning") or {}
+    configured = reasoning.get("models") or {}
+    if model in configured:
+        return configured[model]
+    return local_reasoning_capability(reasoning.get("local_engine", ""), model)
+
+
+def reasoning_capabilities(
+    provider_config: dict[str, Any], model_ids: Iterable[str]
+) -> dict[str, Any]:
+    capabilities = dict((provider_config.get("reasoning") or {}).get("models") or {})
+    for model in model_ids:
+        capability = model_reasoning_capability(provider_config, model)
+        if capability is not None:
+            capabilities[model] = capability
+    return capabilities
+
+
 def resolve_reasoning_parameters(provider_config: dict[str, Any]) -> ReasoningResolution:
     model = str(provider_config.get("default_model") or "")
     reasoning = provider_config.get("reasoning") or {}
-    model_capability = (reasoning.get("models") or {}).get(model)
+    model_capability = model_reasoning_capability(provider_config, model)
     supported = isinstance(model_capability, dict)
     presets = (model_capability or {}).get("presets") or {}
     available_presets = tuple(presets)
-    default_preset = str(reasoning.get("default_preset") or "medium")
+    default_preset = str((model_capability or {}).get("default_preset") or reasoning.get("default_preset") or "medium")
     selected_preset = str(
         provider_config.get("reasoning_preset") or default_preset
     )

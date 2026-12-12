@@ -2203,6 +2203,11 @@
   "api_desc_nvidia": "NVIDIA NIM API の現行テキストモデル",
   "api_desc_siliconflow": "SiliconFlow経由のAIモデル",
   "api_desc_modelscope": "ModelScope経由のAIモデル",
+  "api_desc_strata": "実行中の Strata 推論サーバーに接続します。",
+  "api_desc_basalt": "実行中の Basalt 推論サーバーに接続します。",
+  "api_key_optional": "API キー（任意）",
+  "api_url_local_discovery_help": "http://127.0.0.1:8080/v1 のように /v1 で終わるサーバーアドレスを使用し、接続をテストしてモデル ID を取得してください。",
+  "api_local_no_models": "接続済みです。サーバーからまだモデルが報告されていません。",
   "api_desc_ollama": "ローカルOllamaモデル（APIキー不要）",
   "api_desc_lm_studio": "ローカルのLM Studioに接続 (デフォルトポート 1234)",
   "api_desc_vllm": "ローカルのvLLMサービスに接続 (デフォルトポート 8000)",
@@ -2639,6 +2644,8 @@
   },
   "recent_activity_type_translate": "インクリメンタル更新",
   "project_management": {
+    "delete_context_archive_required": "このプロジェクトには Mod Archive のデータが残っています。先に Mod Archive を開いて「Remove project archive」を実行してから、もう一度プロジェクトを削除してください。",
+    "delete_failed": "プロジェクトを削除できませんでした：{{detail}}",
     "tabs_validation": "フォーマットチェック",
     "list": {
       "title": "プロジェクトリスト",
@@ -2739,6 +2746,7 @@
     "drag_hint": "プロジェクトのロゴをここにドラッグ＆ドロップすると、結果をリアルタイムでプレビューできます。"
   },
   "proofreading": {
+    "draft_storage_failed": "下書きを保持できませんでした。ファイルを保存するか、編集を続けてください。",
     "target_language": "ターゲット言語",
     "scale": "表示倍率",
     "select_project_placeholder": "プロジェクトを選択",

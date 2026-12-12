@@ -1,5 +1,18 @@
 """Persist the incremental engine's entry results in the public task result."""
 
+import logging
+
+
+def report_embedded_workshop_failure(export, warnings, target_lang):
+    logging.getLogger(__name__).exception("Embedded workshop failed for %s", target_lang)
+    code = "incremental_embedded_workshop_failed"
+    warnings.append({
+        "code": code,
+        "target_lang": target_lang,
+        "message": "Translation output was saved, but format repair did not finish.",
+    })
+    return {**export, "embedded_workshop": {"status": "failed", "code": code}}
+
 
 def build_incremental_task_result(project_id, fields, output_paths, workflow_log_paths, summary):
     counts = dict(summary or {})
@@ -19,6 +32,11 @@ def build_incremental_task_result(project_id, fields, output_paths, workflow_log
             "file_summaries": fields["file_summaries"],
             "workflow_log_paths": workflow_log_paths,
             "warning_count": fields["warning_count"],
+            "warning_codes": [
+                item["code"]
+                for item in fields.get("warnings", [])
+                if isinstance(item, dict) and item.get("code")
+            ],
             "source_advancement": fields["source_advancement"],
             "context": fields["context"],
         },

@@ -5,12 +5,21 @@ import {
 
 export const PROOFREADING_SESSION_KEY = 'remis_proofreading_session_v1';
 
-export const readProofreadingSession = (storage = sessionStorage) => {
+const documentKey = ({ projectId, fileId }) => JSON.stringify([projectId, fileId]);
+
+const readSession = (storage) => {
+    const parsed = JSON.parse(storage.getItem(PROOFREADING_SESSION_KEY));
+    if (parsed?.version === 2) return parsed;
+    const recent = parsed?.version === 1 ? parsed : null;
+    return { version: 2, recent, drafts: recent?.patches?.length ? { [documentKey(recent)]: recent } : {} };
+};
+
+export const readProofreadingSession = (storage = sessionStorage, document = null) => {
     try {
-        const raw = storage.getItem(PROOFREADING_SESSION_KEY);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
-        return parsed?.version === 1 ? parsed : null;
+        const { recent, drafts } = readSession(storage);
+        if (!document) return recent;
+        const key = documentKey(document);
+        return drafts[key] ?? (recent && documentKey(recent) === key ? recent : null);
     } catch {
         return null;
     }
@@ -18,20 +27,29 @@ export const readProofreadingSession = (storage = sessionStorage) => {
 
 export const writeProofreadingSession = (snapshot, storage = sessionStorage) => {
     try {
-        storage.setItem(PROOFREADING_SESSION_KEY, JSON.stringify({
-            version: 1,
-            updatedAt: Date.now(),
-            ...snapshot,
-        }));
+        const session = readSession(storage);
+        session.recent = { ...snapshot, updatedAt: Date.now() };
+        const key = documentKey(snapshot);
+        if (snapshot.patches?.length) session.drafts[key] = session.recent;
+        else delete session.drafts[key];
+        storage.setItem(PROOFREADING_SESSION_KEY, JSON.stringify(session));
         return true;
     } catch {
         return false;
     }
 };
 
-export const clearProofreadingSession = (storage = sessionStorage) => {
+export const clearProofreadingSession = (storage = sessionStorage, document = null) => {
     try {
-        storage.removeItem(PROOFREADING_SESSION_KEY);
+        if (!document) {
+            storage.removeItem(PROOFREADING_SESSION_KEY);
+            return;
+        }
+        const session = readSession(storage);
+        const key = documentKey(document);
+        delete session.drafts[key];
+        if (session.recent && documentKey(session.recent) === key) session.recent = null;
+        storage.setItem(PROOFREADING_SESSION_KEY, JSON.stringify(session));
     } catch {
         // Storage may be unavailable in hardened browser contexts.
     }

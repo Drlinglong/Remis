@@ -24,6 +24,8 @@ export const useEditorContent = () => {
     const [externalChangeDetected, setExternalChangeDetected] = useState(null);
     const loadRequestRef = useRef(0);
     const revisionRequestRef = useRef(0);
+    const currentFileRef = useRef(null);
+    const editVersion = useRef(0);
 
     const getRowsAsSaveEntries = useCallback(() => rows
         .filter(row => row.row_type === 'translation' && row.key)
@@ -49,25 +51,35 @@ export const useEditorContent = () => {
     const isDirty = translationChangeCount > 0 || commentChangeCount > 0;
 
     const updateRowFinalValue = useCallback((entryId, value) => {
+        editVersion.current += 1;
         setRows(currentRows => currentRows.map(row => (
             row.entry_id === entryId ? { ...row, final_value: value } : row
         )));
     }, []);
 
     const settleSavedRows = useCallback((newRevision, keepStructureChanges = true) => {
+        if (!fileInfo || currentFileRef.current !== fileInfo) return false;
+        const submittedRows = new Map(rows.map(row => [row.entry_id, row]));
         setRows(currentRows => currentRows.map(row => {
-            if (!row.editable) return row;
-            const finalValue = row.row_type === 'structure' && !keepStructureChanges
-                ? row.baseline_value
-                : row.final_value;
-            return { ...row, final_value: finalValue, baseline_value: finalValue };
+            const submitted = submittedRows.get(row.entry_id);
+            if (!row.editable || !submitted) return row;
+            const baseline = row.row_type === 'structure' && !keepStructureChanges
+                ? submitted.baseline_value
+                : submitted.final_value;
+            const finalValue = row.final_value === submitted.final_value ? baseline : row.final_value;
+            return { ...row, final_value: finalValue, baseline_value: baseline };
         }));
+        revisionRequestRef.current += 1;
         setDocumentRevision(newRevision || documentRevision);
         setDraftRestoreStatus('clean');
         setDraftConflict(null);
         setExternalChangeDetected(null);
-        clearProofreadingSession();
-    }, [documentRevision]);
+        return true;
+    }, [documentRevision, fileInfo, rows]);
+
+    const clearFileDraft = useCallback(() => {
+        if (fileInfo) clearProofreadingSession(undefined, { projectId: fileInfo.project_id, fileId: fileInfo.file_id });
+    }, [fileInfo]);
 
     const discardCurrentDraft = useCallback(() => {
         setRows(currentRows => currentRows.map(row => (
@@ -75,14 +87,14 @@ export const useEditorContent = () => {
         )));
         setDraftRestoreStatus('clean');
         setDraftConflict(null);
-        clearProofreadingSession();
-    }, []);
+        clearFileDraft();
+    }, [clearFileDraft]);
 
     const dismissDraftConflict = useCallback(() => {
         setDraftConflict(null);
         setDraftRestoreStatus('clean');
-        clearProofreadingSession();
-    }, []);
+        clearFileDraft();
+    }, [clearFileDraft]);
 
     const getProofreadingLoadErrorMessage = useCallback((detail) => {
         const fallback = typeof detail === 'string' && detail ? detail : 'Failed to load file data.';
@@ -102,6 +114,7 @@ export const useEditorContent = () => {
     const loadEditorData = useCallback(async (projectId, fileId) => {
         const requestId = ++loadRequestRef.current;
         revisionRequestRef.current += 1;
+        currentFileRef.current = null;
         setLoading(true);
         setDraftConflict(null);
         setDraftRestoreStatus('clean');
@@ -116,19 +129,15 @@ export const useEditorContent = () => {
                 ...row,
                 baseline_value: row.final_value,
             }));
-            const snapshot = readProofreadingSession();
-            const matchingSnapshot = snapshot
-                && snapshot.projectId === projectId
-                && snapshot.fileId === fileId
-                ? snapshot
-                : null;
+            const matchingSnapshot = readProofreadingSession(undefined, { projectId, fileId });
             const restored = restoreProofreadingRows({
                 rows: baselineRows,
                 documentRevision: revision,
                 snapshot: matchingSnapshot,
             });
 
-            setFileInfo({ path: data.file_path, project_id: projectId, file_id: fileId });
+            currentFileRef.current = { path: data.file_path, project_id: projectId, file_id: fileId };
+            setFileInfo(currentFileRef.current);
             setDocumentRevision(revision);
             setRows(restored.rows);
             setDraftRestoreStatus(restored.status);
@@ -177,6 +186,7 @@ export const useEditorContent = () => {
     const clearEditorData = useCallback(() => {
         loadRequestRef.current += 1;
         revisionRequestRef.current += 1;
+        currentFileRef.current = null;
         setRows([]);
         setFileInfo(null);
         setDocumentRevision(null);
@@ -201,6 +211,7 @@ export const useEditorContent = () => {
         getRowsAsSaveEntries,
         getStructurePatches,
         settleSavedRows,
+        getEditVersion: () => editVersion.current,
         discardCurrentDraft,
         dismissDraftConflict,
         loadEditorData,

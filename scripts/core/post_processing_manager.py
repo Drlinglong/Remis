@@ -43,6 +43,9 @@ class PostProcessingManager:
 
         # 解析并规范化游戏键（转换成验证器需要的数字键 "1"~"5"）
         self.normalized_game_key = self._resolve_game_key(self.game_id)
+        self._reset_validation_state()
+
+    def _reset_validation_state(self) -> None:
         
         # 验证结果统计
         self.total_files = 0
@@ -50,6 +53,9 @@ class PostProcessingManager:
         self.files_with_issues = 0
         self.total_errors = 0
         self.parse_errors = 0
+        self.validation_failures = 0
+        # None until the output scan finishes; False only when it found no files.
+        self.found_output = None
         self.total_warnings = 0
         self.total_info = 0
         
@@ -77,7 +83,7 @@ class PostProcessingManager:
         try:
             if source_root:
                 self.source_root = Path(source_root).resolve()
-            self.parse_errors = 0
+            self._reset_validation_state()
             # 启动验证
             self.logger.info(i18n.t("post_processing_start"))
             self.logger.info(i18n.t("post_processing_game", game_name=self.game_name))
@@ -88,6 +94,7 @@ class PostProcessingManager:
             # 扫描翻译后的文件
             translated_files = self._scan_translated_files(target_lang)
             self.total_files = len(translated_files)
+            self.found_output = bool(translated_files)
             
             if not translated_files:
                 raise ValueError("No translated files were found for final validation.")
@@ -105,7 +112,7 @@ class PostProcessingManager:
             self._generate_validation_report(target_lang)
             
             self.logger.info(i18n.t("post_processing_validation_complete"))
-            return self.parse_errors == 0
+            return self.parse_errors == 0 and self.validation_failures == 0
             
         except Exception as e:
             self.logger.error(i18n.t("post_processing_validation_error", error=str(e)))
@@ -376,7 +383,17 @@ class PostProcessingManager:
                 self.valid_files += 1
                 
         except Exception as e:
-            self.logger.warning(f"验证文件失败 {file_path}: {e}")
+            self.logger.warning("File validation failed for %s: %s", file_path, e)
+            self.validation_failures += 1
+            self.files_with_issues += 1
+            self.total_errors += 1
+            self.validation_results[file_path] = [ValidationResult(
+                is_valid=False,
+                level=ValidationLevel.ERROR,
+                code="file_validation_failed",
+                message="File validation could not complete.",
+                details=type(e).__name__,
+            )]
 
     def attach_results_to_proofreading_tracker(self, proofreading_tracker) -> None:
         """将验证结果合并写入校对进度追踪器的每个文件记录"""

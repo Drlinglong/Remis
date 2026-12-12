@@ -35,6 +35,7 @@ const useProofreadingState = () => {
     const [scrollOffset, setScrollOffset] = useState(initialSessionRef.current?.scrollOffset || 0);
     const [focusEntryKey, setFocusEntryKey] = useState(initialSessionRef.current?.focusedEntryKey || null);
     const pendingAfterSaveRef = useRef(null);
+    const saveInFlight = useRef(false);
     const handledDeepLinkRef = useRef(null);
 
     const clearValidation = useCallback(() => {
@@ -185,8 +186,13 @@ const useProofreadingState = () => {
     }, [clearValidation, editor, navigation.selectedProject, t]);
 
     const confirmSave = useCallback(async (includeStructureChanges = true) => {
+        if (saveInFlight.current || !editor.fileInfo) return false;
+        saveInFlight.current = true;
         setSaveModalOpen(false);
         setSaving(true);
+        const editVersion = editor.getEditVersion();
+        const afterSave = pendingAfterSaveRef.current;
+        pendingAfterSaveRef.current = null;
         try {
             const savePayload = {
                 project_id: editor.fileInfo.project_id,
@@ -200,7 +206,7 @@ const useProofreadingState = () => {
                 target_language: `l_${toParadoxLang(navigation.selectedProject.source_language || 'english')}`,
             };
             const response = await api.post('/api/proofread/save', savePayload);
-            editor.settleSavedRows(response.data?.document_revision, includeStructureChanges);
+            if (!editor.settleSavedRows(response.data?.document_revision, includeStructureChanges)) return false;
             clearValidation();
             setVariableWarnings([]);
             notifications.show({
@@ -208,9 +214,7 @@ const useProofreadingState = () => {
                 message: t('proofreading.notifications.saved_message'),
                 color: 'green',
             });
-            const afterSave = pendingAfterSaveRef.current;
-            pendingAfterSaveRef.current = null;
-            if (afterSave) afterSave();
+            if (afterSave && editVersion === editor.getEditVersion()) afterSave();
             return true;
         } catch (error) {
             console.error('Save failed', error);
@@ -226,12 +230,13 @@ const useProofreadingState = () => {
             });
             return false;
         } finally {
+            saveInFlight.current = false;
             setSaving(false);
         }
     }, [clearValidation, editor, navigation.selectedProject, t]);
 
     const requestSave = useCallback((afterSave = null) => {
-        if (!editor.fileInfo) return;
+        if (saveInFlight.current || !editor.fileInfo) return;
         if (!editor.isDirty) {
             afterSave?.();
             return;

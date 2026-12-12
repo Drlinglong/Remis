@@ -25,6 +25,7 @@ import {
 } from '@tabler/icons-react';
 
 import ShellLanguageSettingsCard from './ShellLanguageSettingsCard';
+import { LOCAL_PROVIDERS } from '../../utils/localProviders';
 import EmbeddedWorkshopSettingsCard from './EmbeddedWorkshopSettingsCard';
 import ReferenceLibraryAvailabilityNotice from './ReferenceLibraryAvailabilityNotice';
 import ReferenceReuseSettingsCard from '../shared/ReferenceReuseSettingsCard';
@@ -66,6 +67,8 @@ export default function ConfigStep({
   t,
 }) {
   const selectedGameProfile = resolveGameProfile(config.game_profiles, selectedProject?.game_id);
+  const providerId = form.values.api_provider;
+  const isLocalProvider = providerId !== 'text-generation-webui' && LOCAL_PROVIDERS.includes(providerId);
   const translationBatchOptions = [
     { value: '', label: t('translation_page.translation_limit_auto', { defaultValue: 'Auto (Recommended)' }) },
     { value: '5', label: '5' },
@@ -249,7 +252,7 @@ export default function ConfigStep({
                 onChange: (event) => form.setFieldValue('api_provider', event.currentTarget.value),
               })}
 
-              {!['ollama', 'lm_studio', 'vllm', 'koboldcpp', 'oobabooga'].includes(form.values.api_provider) && (
+              {!isLocalProvider && (
                 <Tooltip label={t('tutorial.api_key_warning_tooltip')} multiline w={340} withArrow>
                   <Group gap={4} mt={-6} style={{ width: 'fit-content', cursor: 'help' }}>
                     <IconAlertCircle size={14} color="orange" />
@@ -260,7 +263,7 @@ export default function ConfigStep({
                 </Tooltip>
               )}
 
-              {['ollama', 'lm_studio', 'vllm', 'koboldcpp', 'oobabooga'].includes(form.values.api_provider) && (
+              {isLocalProvider && (
                 <Alert variant="light" color="yellow" title={t('tutorial.local_llm_warning')} icon={<IconAlertCircle size={16} />} mt="xs" />
               )}
 

@@ -1,6 +1,7 @@
 import logging
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.services.provider_runtime import handler_for_selection
 from scripts.core.parallel_processor import ParallelProcessor
 from scripts.core.parallel_types import FileTask
@@ -10,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 
 class IncrementalTranslationService:
-    LOCAL_PROVIDERS = {"ollama", "lm_studio", "vllm", "koboldcpp", "oobabooga", "text-generation-webui"}
+    LOCAL_PROVIDERS = LOCAL_OPENAI_PROVIDERS | {"ollama"}
 
     def _resolve_max_workers(self, selected_provider: str, concurrency_limit: Optional[int]) -> int:
         if concurrency_limit:

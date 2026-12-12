@@ -8,17 +8,11 @@ from typing import Any
 import httpx
 
 from scripts.app_settings import API_PROVIDERS, config_manager, get_api_key
+from scripts.core.local_providers import DISCOVERABLE_LOCAL_PROVIDERS, LOCAL_OPENAI_PROVIDERS, local_model_ids
 from scripts.core.copilot.runtime import resolve_provider_runtime_snapshot
 
 
-LOCAL_PROVIDER_IDS = {
-    "ollama",
-    "lm_studio",
-    "vllm",
-    "koboldcpp",
-    "oobabooga",
-    "hunyuan",
-}
+LOCAL_PROVIDER_IDS = LOCAL_OPENAI_PROVIDERS - {"text-generation-webui"} | {"ollama", "hunyuan"}
 
 
 class ProviderReadinessError(Exception):
@@ -83,11 +77,15 @@ def _configured_models(config: dict[str, Any]) -> list[str]:
     return list(dict.fromkeys(str(value).strip() for value in values if str(value).strip()))
 
 
-async def _probe_local_endpoint(provider_id: str, base_url: str) -> tuple[bool, list[str]]:
+async def _probe_local_endpoint(
+    provider_id: str, base_url: str, api_key: str | None = None
+) -> tuple[bool, list[str]]:
     endpoint = f"{base_url}/api/version" if provider_id == "ollama" else f"{base_url}/models"
     try:
         async with httpx.AsyncClient(timeout=3) as client:
-            response = await client.get(endpoint)
+            response = await client.get(
+                endpoint, **({"headers": {"Authorization": f"Bearer {api_key}"}} if api_key else {})
+            )
         is_success = getattr(response, "is_success", None)
         if is_success is None:
             is_success = getattr(response, "status_code", 500) < 400
@@ -95,13 +93,7 @@ async def _probe_local_endpoint(provider_id: str, base_url: str) -> tuple[bool, 
             return False, []
         if provider_id == "ollama":
             return True, []
-        payload = response.json()
-        models = payload.get("data", []) if isinstance(payload, dict) else []
-        return True, [
-            str(item.get("id")).strip()
-            for item in models
-            if isinstance(item, dict) and item.get("id")
-        ]
+        return True, local_model_ids(response.json())
     except (httpx.HTTPError, ValueError, OSError):
         return False, []
 
@@ -112,11 +104,12 @@ async def check_provider_readiness(provider_id: str, model: str) -> dict[str, An
     config = _provider_config(provider_id)
     local = provider_id in LOCAL_PROVIDER_IDS
     env_name = config.get("api_key_env")
-    credential_required = bool(env_name)
+    credential_required = bool(env_name and not config.get("api_key_optional"))
+    api_key = get_api_key(provider_id, env_name) if env_name and env_name != "profile_secret" else None
     credential_configured = (
         bool(config.get("_credential_configured"))
         if env_name == "profile_secret"
-        else (bool(get_api_key(provider_id, env_name)) if env_name else True)
+        else bool(api_key or not credential_required)
     )
     base_url = _base_url(provider_id, config)
     checks: dict[str, Any] = {
@@ -151,7 +144,9 @@ async def check_provider_readiness(provider_id: str, model: str) -> dict[str, An
     configured_models = _configured_models(config)
     live_models: list[str] = []
     if local:
-        reachable, live_models = await _probe_local_endpoint(provider_id, base_url)
+        reachable, live_models = await _probe_local_endpoint(
+            provider_id, base_url, **({"api_key": api_key} if api_key else {})
+        )
         checks["endpoint_reachable"] = reachable
         if not reachable:
             raise ProviderReadinessError(
@@ -161,9 +156,10 @@ async def check_provider_readiness(provider_id: str, model: str) -> dict[str, An
             )
     # A non-empty live inventory is authoritative. Do not let a stale static
     # catalogue make an unloaded local model appear ready.
-    known_models = live_models or configured_models
+    discoverable = provider_id in DISCOVERABLE_LOCAL_PROVIDERS
+    known_models = live_models if discoverable else live_models or configured_models
     checks["available_models"] = known_models[:100]
-    if known_models and requested_model not in known_models:
+    if (discoverable or known_models) and requested_model not in known_models:
         raise ProviderReadinessError(
             "provider_model_mismatch",
             "The selected model is not available from the configured provider.",

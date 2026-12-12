@@ -18,6 +18,7 @@ from scripts.app_settings import (
     get_api_key,
 )
 from scripts.core import deploy_manager
+from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.feature_policy import apply_agent_capability_policy
 from scripts.core.agent_service import AGENT_API_VERSION, agent_registry
 from scripts.core.copilot.workflow import create_translation_plan
@@ -73,13 +74,7 @@ translation_context_readiness = TranslationContextReadinessService(
     neologism_manager,
 )
 logger = logging.getLogger(__name__)
-LOCAL_PROVIDER_IDS = {
-    "ollama",
-    "lm_studio",
-    "vllm",
-    "koboldcpp",
-    "oobabooga",
-}
+LOCAL_PROVIDER_IDS = LOCAL_OPENAI_PROVIDERS - {"text-generation-webui"} | {"ollama"}
 TERMINAL_TASK_STATUSES = {"completed", "failed", "cancelled"}
 LATEST_RELEASE_URL = "https://api.github.com/repos/Drlinglong/Remis/releases/latest"
 
@@ -131,17 +126,15 @@ def _error(
 
 def _public_provider(provider_id: str, config: Dict[str, Any]) -> Dict[str, Any]:
     env_name = config.get("api_key_env")
-    credential_status = "not_required"
-    if env_name:
-        credential_status = (
-            "configured" if get_api_key(provider_id, env_name) else "missing"
-        )
+    required = bool(env_name and not config.get("api_key_optional"))
+    configured = bool(env_name and get_api_key(provider_id, env_name))
+    credential_status = "configured" if configured else "missing" if required else "not_required"
     return {
         "id": provider_id,
         "name": config.get("name") or provider_id,
         "default_model": config.get("default_model"),
         "local": provider_id in LOCAL_PROVIDER_IDS,
-        "requires_api_key": bool(config.get("api_key_env")),
+        "requires_api_key": required,
         "credential_status": credential_status,
     }
 

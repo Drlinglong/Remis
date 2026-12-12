@@ -26,6 +26,7 @@ class UpdateProviderConfigRequest(BaseModel):
 class TestProviderConnectionRequest(BaseModel):
     provider_id: str
     api_url: str
+    api_key: Optional[str] = Field(default=None, max_length=4096)
 
 
 class CustomProviderProfileCreateRequest(BaseModel):
