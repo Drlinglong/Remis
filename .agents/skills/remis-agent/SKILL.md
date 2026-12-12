@@ -24,8 +24,11 @@ only when the user explicitly requests developer experimentation.
 指纹校验和普通翻译器的语境匹配边界见
 [词典接入契约](../../../docs/zh/developer/terminology-glossary-integration.md)。
 
-Verify the intended release or development baseline and live capabilities before
-starting Remis; a matching VERSION string alone does not establish workflow
+For source-only edits, documentation and static checks, inspect the relevant
+code, routes or tools without starting Remis or calling live endpoints.
+
+For live operations, verify the intended release or development baseline before
+launch and check capabilities once the service is running. A matching VERSION string alone does not establish workflow
 availability. Preserve existing worktrees and their runtime data.
 
 
@@ -118,12 +121,19 @@ but the saved translations used by future updates have not yet been updated.
    matching backend and starts no frontend or visible console. Do not repeatedly
    launch the full desktop environment to recover only the backend.
 3. Verify `GET http://127.0.0.1:1453/api/health`.
-4. Before every workflow, call
-   `GET http://127.0.0.1:1453/api/agent/preflight`. Report whether the installed
+4. At the start of a live workflow call
+   `GET http://127.0.0.1:1453/api/agent/preflight` once for the intended provider.
+   Reuse the successful result through planning, import, polling and validation.
+   Refresh on a new workflow, service restart or change of endpoint,
+   build, configuration, provider, model, project or target. Refresh failed, incomplete or contradicted
+   results before relying on them. A failed release lookup alone does not warrant a loop.
+   This check cannot grant approval or prove access to the intended model.
+   Verify that access separately before paid work. Report whether the installed
    version is behind the latest GitHub Release. If GitHub cannot be reached,
    report that the check failed instead of claiming the version is current.
 5. Read `GET http://127.0.0.1:1453/api/agent/capabilities` before choosing a
-   game, language, provider, model, or action. Use each game's `game_support`
+   game, language, provider, model, or action. Reuse capabilities under the same
+   conditions. Always use current job state for allowed actions. Use each game's `game_support`
    projection, then inspect a candidate source or project with the game-support
    endpoint before planning. Support is limited to recognized resource formats
    and does not mean in-game runtime verification.
@@ -142,7 +152,8 @@ before touching a mod.
 
 ## Follow the governed workflow
 
-Use this sequence:
+Use the steps that apply to the request. For an existing job, go directly to
+its current state after the runtime checks.
 
 **Route the input before generic folder import.** If the user asks how to
 localize Surviving Mars or supplies `ModContent.fpk`, first read
@@ -154,7 +165,7 @@ import. After preparation returns a persisted `project_id`, continue translation
 on that existing project. The built-in Help Copilot can guide the preparation
 UI; its ordinary new-project translation planner does not unpack FPKs.
 
-1. Run the preflight release and provider-setup checks.
+1. Use the release and provider-setup results from the runtime checks above.
 2. Inspect the mod folder with `POST /api/agent/projects/inspect`, including
    `game_id`, `source_language`, and `game_version` when known. Read the returned
    `inspection.game_support` diagnostics and recognized-resource coverage. A scan-time
@@ -292,7 +303,7 @@ not persisted numeric localization IDs. The separate FPK preparation workflow
 provides reviewed, hash-guarded rewrites and delivery; it is documented in
 [the workflow specification](../../../docs/zh/developer/mars-lua-localization-workflow.md).
 
-For a separate package, call preflight, then
+For a separate package, use the current preflight result, then request
 `GET /api/agent/projects/{project_id}/translation-package/options`; choose an
 existing translation output and exact target language from those options.
 Create a preview with
@@ -401,7 +412,7 @@ invent percentages, translated entry counts, validation results, or exports.
 
 ## Handle failure safely
 
-- Treat `409 approval_required` as a prompt to show the plan and ask the user.
+- On `409 approval_required`, show the plan and reconcile the required scope with existing explicit authorization. Ask only for missing approval. Never bypass the API gate.
 - Treat `409 project_context_not_ready` as a hard context-preparation boundary.
   Report the returned `context_readiness` details; do not silently downgrade to
   glossaries or no context.
