@@ -65,6 +65,7 @@
             "gpt-5.6-terra",
             "gpt-5.6-luna",
             "gpt-6.2-sol",
+            "gpt-6.3-astra",
             "gpt-6.2-astra",
             "gpt-6.1-terra"
         ],
@@ -77,6 +78,7 @@
             "gpt-5.6-terra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"},
             "gpt-5.6-luna": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/latest-model", "reviewed_at": "2026-08-18"},
             "gpt-6.2-sol": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/deployment-checklist", "reviewed_at": "2026-12-11"},
+            "gpt-6.3-astra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra", "reviewed_at": "2026-12-13"},
             "gpt-6.2-astra": {"presets": {"low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/deployment-checklist", "reviewed_at": "2026-12-11"},
             "gpt-6.1-terra": {"presets": {"none": {"reasoning_effort": "none"}, "low": {"reasoning_effort": "low"}, "medium": {"reasoning_effort": "medium"}, "high": {"reasoning_effort": "high"}, "xhigh": {"reasoning_effort": "xhigh"}, "max": {"reasoning_effort": "max"}}, "source_url": "https://developers.openai.com/api/docs/guides/deployment-checklist", "reviewed_at": "2026-12-11"}
         }},
@@ -171,6 +173,7 @@
             "meta/muse-spark-1.3",
             "qwen/qwen3.8-max-0902",
             "openai/gpt-6.2-sol",
+            "openai/gpt-6.3-astra",
             "openai/gpt-6.2-astra",
             "openai/gpt-6.1-terra",
             "google/gemini-4-hydrogen",
@@ -197,6 +200,7 @@
             "openai/gpt-6-astra": {"presets": {"low": {"reasoning": {"effort": "low"}}, "medium": {"reasoning": {"effort": "medium"}}, "high": {"reasoning": {"effort": "high"}}, "xhigh": {"reasoning": {"effort": "xhigh"}}, "max": {"reasoning": {"effort": "max"}}}, "source_url": "https://openrouter.ai/api/v1/models", "reviewed_at": "2026-10-09"},
             "qwen/qwen3.8-max-0902": null,
             "openai/gpt-6.2-sol": null,
+            "openai/gpt-6.3-astra": null,
             "openai/gpt-6.2-astra": null,
             "openai/gpt-6.1-terra": null,
             "google/gemini-4-hydrogen": null,
