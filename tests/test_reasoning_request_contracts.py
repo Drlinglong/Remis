@@ -28,6 +28,7 @@ GPT6_EFFORTS = {
     "gpt-6-sol": ("none", "low", "medium", "high", "xhigh", "max"),
     "gpt-6.1-sol": ("low", "medium", "high", "xhigh", "max"),
     "gpt-6-astra": ("low", "medium", "high", "xhigh", "max"),
+    "gpt-6.3-astra": ("low", "medium", "high", "xhigh", "max"),
 }
 
 
@@ -103,6 +104,36 @@ def test_every_verified_chat_preset_reaches_serialized_request(provider_id, mode
             assert "temperature" not in body
         if provider_id == "kimi" and model == "kimi-k3":
             assert "temperature" not in body
+
+
+@pytest.mark.parametrize("provider_id,model", [
+    ("openai", "gpt-6.3-astra"),
+    ("openrouter", "openai/gpt-6.3-astra"),
+])
+def test_astra_63_messages_with_provider_default_filter_incompatible_sampling(provider_id, model):
+    config = API_PROVIDERS[provider_id]
+    assert model in config["available_models"]
+    assert config["default_model"] != model
+    captured = []
+
+    def respond(request):
+        captured.append(json.loads(request.content))
+        return httpx.Response(200, json={
+            "id": "offline", "object": "chat.completion", "created": 0, "model": model,
+            "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "done"}}],
+        })
+
+    # OpenRouter's catalog entry intentionally leaves reasoning at provider default.
+    handler = make_handler(provider_id, model, "low", enabled=provider_id == "openrouter",
+                           custom={"temperature": 0.2, "top_p": 0.9, "logprobs": True, "top_logprobs": 2})
+    with OpenAI(api_key="offline-test-value", base_url="https://offline.invalid/v1",
+                http_client=httpx.Client(transport=httpx.MockTransport(respond))) as client:
+        handler.client = client
+        assert handler.generate_with_messages([{"role": "user", "content": "Translate"}]) == "done"
+
+    body, = captured
+    assert body["model"] == model
+    assert not {"reasoning", "reasoning_effort", "temperature", "top_p", "logprobs", "top_logprobs"}.intersection(body)
 
 
 ANTHROPIC_PRESETS = [

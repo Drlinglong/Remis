@@ -16,10 +16,10 @@ from scripts.core.reasoning_policy import (
 CATALOG_ADDITIONS = {
     'gemini': ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
     'anthropic': ['claude-fable-5-2'],
-    'openai': ['gpt-6.2-sol', 'gpt-6.2-astra', 'gpt-6.1-terra'],
+    'openai': ['gpt-6.2-sol', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.1-terra'],
     'meta': ['muse-wonder-1.0', 'muse-spark-1.1', 'muse-ember-1.0', 'muse-ember-1.1'],
     'qwen': ['qwen4-35b-a3b', 'qwen4-max', 'qwen3.7-plus'],
-    'openrouter': ['qwen/qwen3.8-max-0902', 'openai/gpt-6.2-sol', 'openai/gpt-6.2-astra', 'openai/gpt-6.1-terra', 'google/gemini-4-hydrogen', 'google/gemini-4-neon', 'google/gemini-4-carbon', 'anthropic/claude-fable-5.2', 'qwen/qwen4-35b-a3b', 'minimax/minimax-m4', 'z-ai/glm-5.4', 'moonshotai/kimi-k3.1-pro', 'x-ai/grok-4.7'],
+    'openrouter': ['qwen/qwen3.8-max-0902', 'openai/gpt-6.2-sol', 'openai/gpt-6.3-astra', 'openai/gpt-6.2-astra', 'openai/gpt-6.1-terra', 'google/gemini-4-hydrogen', 'google/gemini-4-neon', 'google/gemini-4-carbon', 'anthropic/claude-fable-5.2', 'qwen/qwen4-35b-a3b', 'minimax/minimax-m4', 'z-ai/glm-5.4', 'moonshotai/kimi-k3.1-pro', 'x-ai/grok-4.7'],
     'siliconflow': ['deepseek-ai/DeepSeek-V4.1-Flash'],
     'kimi': ['kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed'],
     'minimax': ['MiniMax-M4', 'MiniMax-M3.1-Flash'],

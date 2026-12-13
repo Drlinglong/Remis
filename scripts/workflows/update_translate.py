@@ -200,7 +200,6 @@ async def run_incremental_update(
 
     # Initialize overall summary
     overall_summary = {"total": 0, "new": 0, "changed": 0, "unchanged": 0}
-    all_written_files = []
     output_dirs = output_dirs if not dry_run and is_multilang else []
     overall_file_summaries = []
     workshop_issue_exports = []
@@ -353,8 +352,9 @@ async def run_incremental_update(
         )
         lang_telemetry["build_ms"] = round((perf_counter() - build_started_at) * 1000, 1)
         written_files = build_result["written_files"]
+        incremental_archive_service.archive_before_empty_output_failure(
+            project_id, project_name, target_lang_info, build_result, overall_warnings)
         build_service.collect_output_warnings(build_result, overall_warnings)
-        all_written_files.extend(written_files)
         dynamic_valid_tags = resolve_dynamic_valid_tags(game_profile, source_path)
 
         workshop_export_started_at = perf_counter()

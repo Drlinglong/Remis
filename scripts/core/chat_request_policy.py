@@ -8,7 +8,7 @@ import copy
 OPENAI_REASONING_MODELS = {
     "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
     "gpt-6-astra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna",
-    "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra",
+    "gpt-6.2-sol", "gpt-6.2-astra", "gpt-6.1-terra", "gpt-6.3-astra",
 }
 OPENAI_REASONING_SAMPLING_FIELDS = {
     "temperature", "top_p", "top_logprobs", "logprobs",
@@ -45,6 +45,7 @@ def prepare_chat_request(provider_id: str, kwargs: dict) -> dict:
         "openai/gpt-5.6-luna", "openai/gpt-6-astra", "openai/gpt-6.1-sol",
         "openai/gpt-6-sol", "openai/gpt-6-luna",
         "openai/gpt-6.2-sol", "openai/gpt-6.2-astra", "openai/gpt-6.1-terra",
+        "openai/gpt-6.3-astra",
     }:
         # These exact gateway routes do not advertise sampling parameters.
         fields = OPENAI_REASONING_SAMPLING_FIELDS

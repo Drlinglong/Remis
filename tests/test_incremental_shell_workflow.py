@@ -247,7 +247,12 @@ async def test_incremental_output_and_task_report_stay_consistent(tmp_path, monk
                             Mock(side_effect=PermissionError("disk unavailable")))
         with pytest.raises(RuntimeError, match="No localization files were written"):
             await update_translate.run_incremental_update(**args)
-        persist.assert_not_called()
+        persist.assert_called_once()
+        assert persist.call_args.kwargs["target_lang_code"] == "zh-CN"
+        assert persist.call_args.kwargs["archive_results"] == {SOURCE: ["Target 0"]}
+        update_translate.project_manager.log_history_event.assert_not_awaited()
+        update_translate.project_manager.add_translation_path.assert_not_awaited()
+        workshop.assert_not_awaited()
         assert not list(out.rglob("*.yml"))
         return
     if case == "write_failure":

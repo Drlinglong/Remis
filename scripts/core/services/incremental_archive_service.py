@@ -49,6 +49,13 @@ class IncrementalArchiveService:
         )
         return version_id
 
+    def archive_before_empty_output_failure(self, project_id, project_name, target_lang, build_result, warnings):
+        """Keep non-shell translations when every localization write failed."""
+        if target_lang["code"] == "custom" or build_result["written_files"] or not build_result.get("warnings"):
+            return
+        if self.archive_built_output(project_id, project_name, target_lang, build_result, warnings) is None:
+            raise ArchivePersistenceError("No localization files were written; translation archive is unavailable")
+
     def archive_built_output(self, project_id, project_name, target_lang, build_result, warnings):
         language_code = target_lang["code"]
         try:
