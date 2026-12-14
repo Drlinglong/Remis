@@ -5,8 +5,8 @@ import { getInitialLocale, normalizeLocale, STORAGE_KEY, supportedLocales } from
 
 const pageMetadata = {
   home: {
-    title: 'Translate your mods with AI.',
-    description: 'Keep names consistent with glossaries, check game syntax and review every change before you export.',
+    title: 'Translate game mods',
+    description: 'Remis is a free, open-source Windows app. Import a mod, translate its text with AI, then check the translations side by side and export the language files.',
   },
   engineering: {
     title: 'AI Engineering · Remis',

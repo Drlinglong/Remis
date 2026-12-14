@@ -4,7 +4,7 @@ import { translateDeep, useI18n } from '../i18n/context'
 import { assetPath, guideQuestions, guideSteps, links, sitePath } from '../site'
 
 export function GuidePage() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   const localizedQuestions = translateDeep(guideQuestions, t)
   const localizedGuideSteps = translateDeep(guideSteps, t)
   return (
@@ -25,7 +25,7 @@ export function GuidePage() {
             </div>
           </div>
           <figure className="guide-figure">
-            <img src={assetPath('screenshot-en-2.webp')} alt={t('Remis project status screen')} />
+            <img src={assetPath(locale === 'zh' ? 'project-zh.png' : 'project-en.png')} alt={t('Remis project status screen')} />
             <figcaption>{t('Everything starts from a project, not a folder full of scripts.')}</figcaption>
           </figure>
         </div>
@@ -53,7 +53,7 @@ export function GuidePage() {
                   <h3>{step.title}</h3>
                   <p>{step.summary}</p>
                 </div>
-                <TextLink href={step.href} external={step.href.startsWith('http')}>{step.action}</TextLink>
+                <TextLink href={step.href} external={step.href.startsWith('http')}>{t(step.action)}</TextLink>
               </li>
             ))}
           </ol>
@@ -102,7 +102,7 @@ export function GuidePage() {
           </div>
           <div>
             <p>
-              {t('The shipped workflow is the product core. RAG and agent layers extend it through explicit boundaries, not by replacing it with a free-roaming bot.')}
+              {t('Ask an agent to inspect your mod and show you a plan before starting the translation.')}
             </p>
             <div className="inline-links">
               <TextLink href={links.documentation} external>Browse documentation</TextLink>

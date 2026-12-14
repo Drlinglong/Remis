@@ -102,7 +102,7 @@ These workflows use the local **Agent API** and have no desktop controls. **Remi
 </p>
 
 <p align="center">
-  <img src="docs/assets/readme/screenshot_en1.webp" width="88%" alt="Remis desktop localization workspace">
+  <img src="website/public/assets/review-en.png" width="88%" alt="Compare source text, AI drafts and final translations in the Port Meridian demo">
 </p>
 
 
@@ -269,20 +269,12 @@ The trust boundary is deliberate: models may propose, translate, classify, and r
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/readme/screenshot_en2.webp" alt="Project status and localization progress"></td>
-    <td width="50%"><img src="docs/assets/readme/screenshot_en3.webp" alt="Glossary management interface"></td>
+    <td width="50%"><img src="website/public/assets/project-en.png" alt="Project status and localization progress"></td>
+    <td width="50%"><img src="website/public/assets/glossary-en.png" alt="Glossary management interface"></td>
   </tr>
   <tr>
     <td align="center"><strong>Project state and progress</strong></td>
     <td align="center"><strong>Context and terminology control</strong></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/assets/readme/screenshot_en4.webp" alt="Side-by-side proofreading workspace"></td>
-    <td width="50%"><img src="docs/assets/readme/screenshot_en6.webp" alt="Model provider configuration"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Human-in-the-loop review</strong></td>
-    <td align="center"><strong>Cloud or local model inference</strong></td>
   </tr>
 </table>
 

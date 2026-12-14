@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ButtonLink, TextLink } from '../components/SiteShell'
+import { TextLink } from '../components/SiteShell'
 import { useI18n } from '../i18n/context'
 import { links, sitePath } from '../site'
 import './showcase.css'
@@ -19,49 +19,53 @@ const lines = {
 }
 
 // The locale catalog loads after navigation, when the browser has already sought the fragment.
-function focusBatchSection(node) {
-  if (node && window.location.hash === '#batch') node.scrollIntoView({ behavior: 'instant' })
+function scrollToFragment(node) {
+  if (node && window.location.hash === '#' + node.id) node.scrollIntoView({ behavior: 'instant' })
 }
 
-function SampleLine({ language }) {
+const ports = {
+  zh: '子午港', ja: 'メリディアン港', ko: '메리디언 항구', ru: 'Меридиан',
+}
+
+function SampleLine({ language, rendered = false }) {
   const [before, after] = lines[language]
-  return <p lang={language}>{before}<code>$CITY$</code>{after}</p>
+  return <span lang={language}>{before}{rendered
+    ? <em>{ports[language] ?? 'Port Meridian'}</em>
+    : <code>$CITY$</code>}{after}</span>
 }
 
-function TranslationExample() {
+export function TranslationExample() {
   const { locale, t, supportedLocales } = useI18n()
   const [choice, setChoice] = useState(null)
   const target = choice ?? (locale === 'en' ? 'zh' : locale)
   return (
-    <figure className="sample">
-      <figcaption><span>{t('Translation example')}</span> <code>city_gates_open</code></figcaption>
-      <div><small>EN</small><SampleLine language="en" /></div>
-      <div>
-        <select value={target} onChange={e => setChoice(e.target.value)} aria-label={t('Translation example') + ' · ' + t('Select language')}>
-          {supportedLocales.filter(l => l.code !== 'en').map(l =>
-            <option key={l.code} value={l.code}>{l.label}</option>)}
-        </select>
-        <div aria-live="polite"><SampleLine language={target} /></div>
-      </div>
-    </figure>
-  )
-}
-
-export function Landing() {
-  const { t, locale } = useI18n()
-  return (
-    <section className="landing">
-      <div className="container landing-layout">
-        <div className="landing-copy">
-          <span className="edition">REMIS / WINDOWS · AGPL-3.0</span>
-          <h1>{t('Translate your mods with AI.')}</h1>
-          <p>{t('Keep names consistent with glossaries, check game syntax and review every change before you export.')}</p>
-          <div className="landing-actions">
-            <ButtonLink href={links.releases} tone="accent" external>Download for Windows</ButtonLink>
-            <ButtonLink href="#workflows" tone="dark">Explore workflows</ButtonLink>
-          </div>
+    <section className="sample" id="example" ref={scrollToFragment}>
+      <div className="container">
+        <div className="example-copy">
+          <h2>{t('From a mod file to a line in the game')}</h2>
+          <p>{t('Remis reads the text after the key. The game uses the key to find the right line.')}</p>
+          <p>{t('Switch languages to compare the translations. The game fills in the city name when you play.')}</p>
+          <p>{t('When a mod updates, reuse your previous translations and review the lines that changed.')}</p>
+          <TextLink href={sitePath('guide/')}>Open the beginner guide</TextLink>
         </div>
-        <TranslationExample key={locale} />
+        <figure className="ledger">
+          <figcaption><span>{locale === 'zh' ? ports.zh : 'Port Meridian'}</span> / harbor_l_english.yml</figcaption>
+          <div className="entry">
+            <small>English</small>
+            <p><b>city_gates_open:0 </b>"<SampleLine language="en" />"</p>
+          </div>
+          <div className="entry">
+            <select value={target} onChange={e => setChoice(e.target.value)} aria-label={t('Translation example') + ' · ' + t('Select language')}>
+              {supportedLocales.filter(l => l.code !== 'en').map(l =>
+                <option key={l.code} value={l.code}>{l.label}</option>)}
+            </select>
+            <p><b>city_gates_open:0 </b>"<SampleLine language={target} />"</p>
+          </div>
+          <div className="rendered">
+            <small>{t('In the game')}</small>
+            <p aria-live="polite"><SampleLine language={target} rendered /></p>
+          </div>
+        </figure>
       </div>
     </section>
   )
@@ -70,7 +74,7 @@ export function Landing() {
 export function BatchExample() {
   const { t } = useI18n()
   return (
-    <section id="batch" ref={focusBatchSection} className="batch-example">
+    <section id="batch" ref={scrollToFragment} className="batch-example">
       <div className="container">
         <div>
           <span className="edition">{t('External agent · API only')}</span>
@@ -90,11 +94,10 @@ export function BatchExample() {
 export function Workflows() {
   const { t, locale } = useI18n()
   return (
-    <section className="workflows" id="workflows">
+    <section className="workflows" id="workflows" ref={scrollToFragment}>
       <div className="container">
         <div className="workflow-heading">
-          <h2>{t('Choose a workflow')}</h2>
-          <TextLink href={sitePath('guide/')}>Open the beginner guide</TextLink>
+          <h2>{t('What else can I do with Remis?')}</h2>
         </div>
         <div className="workflow-list">
           <article>

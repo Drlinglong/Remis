@@ -55,7 +55,7 @@ Remis 是面向游戏 Mod 的本地化桌面应用，支持翻译、术语管理
 现有 Paradox 游戏工作流继续支持。火星求生重制版已提供首版稳定本地化流程；环世界和僵尸毁灭工程适配器尚未经过游戏内验证。以上状态仅表示适配器成熟度，不代表完整覆盖所有 Mod。
 
 <p align="center">
-  <img src="assets/readme/screenshot_cn1.webp" width="80%" alt="主界面预览">
+  <img src="../website/public/assets/review-zh.png" width="88%" alt="子午港演示项目的校对界面，逐条对照原文、AI 初稿和最终译文">
 </p>
 
 ---
@@ -104,36 +104,27 @@ Project Remis 围绕三个核心产品工作流构建：项目管理、增量更
 告别 CLI 时代的繁琐操作！全新的桌面应用采用**项目管理**模式——创建项目、导入 Mod、一键翻译，所有进度自动追踪。
 
 <p align="center">
-  <img src="assets/readme/screenshot_cn2.webp" width="80%" alt="项目状态概览">
+  <img src="../website/public/assets/project-zh.png" width="80%" alt="项目状态概览">
 </p>
 
 ### 📚 强大的词典管理系统
 内置智能词典，让 AI 像老玩家一样精准地翻译游戏术语。支持**拼音搜索、模糊匹配、缩写识别**，并可跨游戏管理多套词典。
 
 <p align="center">
-  <img src="assets/readme/screenshot_cn3.webp" width="80%" alt="词典管理">
+  <img src="../website/public/assets/glossary-zh.png" width="80%" alt="词典管理">
 </p>
 
 ### ✏️ 专业的校对工作区
-翻译完成后，进入**并排对照**的校对模式。AI 初稿自动归档，方便你精修润色每一行文本。
+逐条对照原文、AI 初稿和最终译文。可以只看有问题的条目，修改后再运行校验，确认游戏变量和格式都保留了。
 
-<p align="center">
-  <img src="assets/readme/screenshot_cn4.webp" width="80%" alt="校对工作区">
-</p>
 
 ### 🛠️ 实用工具箱
 内置**封面图制作器**等实用工具，更多功能持续开发中！
 
-<p align="center">
-  <img src="assets/readme/screenshot_cn5.webp" width="80%" alt="工具箱">
-</p>
 
 ### ⚙️ 灵活的翻译配置
 支持多款主流 AI 服务：**Gemini、OpenAI、DeepSeek、Grok、Ollama、NVIDIA NIM、OpenRouter** 等。5 款精美主题任你选择。
 
-<p align="center">
-  <img src="assets/readme/screenshot_cn6.webp" width="80%" alt="翻译配置">
-</p>
 
 ---
 
