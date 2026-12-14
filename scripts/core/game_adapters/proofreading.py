@@ -29,9 +29,14 @@ def _binding(project, target, adapter):
     if len(matches) != 1:
         raise ValueError("Source resource cannot be matched uniquely; select the correct source Mod")
     from scripts.app_settings import LANGUAGES
-    languages = [lang["code"] for lang in LANGUAGES.values()
-                 if adapter.language_folder(lang) and (adapter.language_folder(lang).casefold() in [part.casefold() for part in Path(target).parts]
-                 or (adapter.id == "probably_stolen" and Path(target).stem.casefold() == adapter.language_folder(lang).casefold()))]
+    target_path = Path(target)
+    language_names = {part.casefold() for part in target_path.parts}
+    if getattr(adapter, "id", None) == "probably_stolen":
+        language_names.add(target_path.stem.casefold())
+    languages = [
+        lang["code"] for lang in LANGUAGES.values()
+        if (folder := adapter.language_folder(lang)) and folder.casefold() in language_names
+    ]
     if len(languages) != 1:
         raise ValueError("Target resource language cannot be resolved uniquely")
     return matches[0][0], languages[0], matches[0][1]

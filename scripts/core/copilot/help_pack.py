@@ -151,6 +151,11 @@ HELP_SKILLS: dict[str, dict[str, Any]] = {
             "zh/user-guides/error-catalog.md",
         ),
     },
+    "probably_stolen": {
+        "title": "深空当铺独立语言包",
+        "description": "如何检查 Probably Stolen Mod 的文本加载方式，导入支持的文本并制作与原 Mod 同时启用的独立语言包。",
+        "resources": ("zh/user-guides/probably-stolen.md",),
+    },
     "surviving_mars": {
         "title": "火星求生重制版本地化",
         "description": "如何汉化火星求生 Mod：导入 Workshop 的 ModContent.fpk、隔离准备、翻译、多语言文本补丁或完整副本、本机安装及使用游戏 Mod Editor 手动上传工坊。",
