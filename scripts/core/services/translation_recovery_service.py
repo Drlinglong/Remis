@@ -154,6 +154,8 @@ class TranslationRecoveryService:
         include_unlisted: bool = False,
     ) -> list[tuple[str, CheckpointManager]]:
         recovery = task.get("recovery") or {}
+        from scripts.core.services.translation_checkpoint_source import checkpoint_source_hash
+        expected_source_hash = checkpoint_source_hash(recovery)
         return [
             (
                 target_code,
@@ -165,7 +167,7 @@ class TranslationRecoveryService:
                     run_id=recovery.get("checkpoint_owner_run_id") or recovery["run_id"],
                     project_id=recovery["project_id"],
                     config_fingerprint=recovery["config_fingerprint"],
-                    source_snapshot_hash=recovery["source_snapshot_hash"],
+                    source_snapshot_hash=expected_source_hash,
                 ),
             )
             for target_code in TranslationRecoveryService._checkpoint_target_codes(

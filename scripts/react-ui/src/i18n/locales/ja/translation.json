@@ -1024,6 +1024,7 @@
   "project_management.tabs_kanban": "タスクかんばん",
   "project_management.tabs_history": "プロジェクト履歴",
   "project_management.tabs_overview": "ステータス概要",
+  "project_management.tabs_publishing_assets": "公開用素材",
   "project_management.tooltip_refresh": "ソースまたは翻訳出力ディレクトリでファイルを追加または削除した場合、ここでファイルリストを更新できます",
   "project_management.tooltip_archive": "プロジェクトをアーカイブします。アーカイブされたプロジェクトはプロジェクトアーカイブで確認したり、アクティブな状態に復元したりできます。",
   "project_management.tooltip_manage_paths": "Remisによって翻訳されたModは自動的に翻訳出力ディレクトリに追加されます。このボタンを使用して、手動で翻訳ディレクトリを追加することもできます（例：ディスクから既存の翻訳ファイルを追加するなど）。プロジェクトには複数の翻訳ディレクトリを設定できます。",

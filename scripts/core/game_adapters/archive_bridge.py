@@ -38,7 +38,8 @@ def scan_translations(source_files: list[dict], translation_dirs: list[str], gam
             if not detected or detected.game_id != game_id:
                 continue
             languages = [lang["code"] for lang in LANGUAGES.values()
-                         if adapter.language_folder(lang).casefold() in [part.casefold() for part in path.parts]]
+                         if adapter.language_folder(lang) and (adapter.language_folder(lang).casefold() in [part.casefold() for part in path.parts]
+                         or (game_id == "probably_stolen" and path.stem.casefold() == adapter.language_folder(lang).casefold()))]
             if len(languages) != 1:
                 continue
             language = languages[0]

@@ -8,7 +8,7 @@ from scripts.core.services.agent_validation_policy import classify_issues
 
 
 def merge_game_review_payload(payload, game_id, output_paths, destination_root):
-    if game_id not in {"project_zomboid", "rimworld"} or payload.get("_suppressed"):
+    if game_id not in {"project_zomboid", "rimworld", "probably_stolen"} or payload.get("_suppressed"):
         return payload
     reviews = []
     seen = set()

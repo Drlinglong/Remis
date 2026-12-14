@@ -25,6 +25,7 @@ def _normalized_status(raw_status: Any, *, recovered: bool = False) -> str:
         "starting": "queued",
         "queued": "queued",
         "running": "running",
+        "cancelling": "cancelling",
         "processing": "running",
         "in_progress": "running",
         "awaiting_approval": "awaiting_approval",

@@ -15,10 +15,10 @@ import {
   pages,
   pipeline,
   productLayers,
-  proofPoints,
   roadmapPhases,
   workflowDiagrams,
 } from '../site'
+import { pageMetadata } from './metadata'
 import { sourceMessages } from './messages'
 
 const srcDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -37,6 +37,7 @@ const nonTranslatableFields = new Set([
   'unresolved',
   'evidence',
   'value',
+  'date',
   'version',
 ])
 
@@ -85,8 +86,8 @@ describe('catalog usage', () => {
   it('contains every translatable message in shared site data', () => {
     const usedMessages = new Set()
     ;[
+      pageMetadata,
       pages,
-      proofPoints,
       pipeline,
       productLayers,
       workflowDiagrams,

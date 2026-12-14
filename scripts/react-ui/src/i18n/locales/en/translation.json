@@ -1186,6 +1186,7 @@
   "project_management.tabs_kanban": "Task Kanban",
   "project_management.tabs_history": "Project History",
   "project_management.tabs_overview": "Status Overview",
+  "project_management.tabs_publishing_assets": "Publishing assets",
   "project_management.tooltip_refresh": "If you have added or removed files in the source or translation output directories, you can refresh the file list here",
   "project_management.tooltip_archive": "Archive the project. Archived projects can be viewed in the Project Archives or restored to active status.",
   "project_management.tooltip_manage_paths": "Mods translated by Remis are automatically added to the translation output directory. You can also use this button to manually add translation directories (e.g., adding existing translation files from your disk). A project can have more than one translation directory.",

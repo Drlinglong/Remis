@@ -5,6 +5,16 @@ from scripts.core.services.game_support_service import inspect_project_game_supp
 router = APIRouter(prefix="/api/agent", tags=["Agent API"])
 
 
+@router.get("/projects/{project_id}/files")
+async def get_project_files(project_id: str):
+    """Expose registered file IDs so operators never infer IDs or use GUI-only routes."""
+    from scripts.shared.services import project_manager
+    if not await project_manager.get_project(project_id):
+        raise HTTPException(404, detail={"code": "project_not_found"})
+    return {"project_id": project_id, "files": await project_manager.get_project_files(project_id),
+            "read_only": True, "allowed_actions": ["inspect_local_output"]}
+
+
 @router.get("/projects/{project_id}/game-support")
 async def get_project_game_support(project_id: str, game_version: str | None = None):
     try:

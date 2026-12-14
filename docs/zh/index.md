@@ -41,6 +41,7 @@
 - [工厂工作原理](user-guides/how_the_factory_works.md) - 流水线概念（原理向，非操作手册）
 
 ## 用户指南
+- [深空当铺独立语言包](user-guides/probably-stolen.md) - 根据文本来源选择补丁、安装、重启与故障检查
 - [从零开始：第一次汉化](user-guides/getting-started.md) - 项目制正确入口（先建项目，再初次翻译）
 - [项目管理](user-guides/project-management.md) - 长期项目、路径、归档、删除与工作流入口
 - [翻译合集](user-guides/translation-collections.md) - 组合同一游戏多个项目的语言输出并生成本地交付
@@ -81,7 +82,10 @@
 
 ## 开发者文档
 - [v3.2.2 发布准备与验证](developer/release-v3.2.2.md) - bugfix、QoL、火星工作流与候选安装包验证
-- [深空当铺 Mod 本地化适配调查](developer/probably-stolen-adapter-research.md) - 2026-09-29 格式证据、交付限制与实施准备；尚未适配
+- [深空当铺文本加载与补丁选择](developer/probably-stolen-runtime-and-patch-selection.md) - CSV、JSON、IL、固定语言方法和自带英文补丁的不同交付路径
+- [深空当铺 Agent 实现契约](developer/probably-stolen-agent.md) - 当前实现与覆盖边界，链接可执行操作参考
+- [深空当铺 2026-10-31 验收](developer/probably-stolen-validation-20261031.md) - 日语、法语游戏内实测范围及离线回归
+- [深空当铺早期适配调查](developer/probably-stolen-adapter-research.md) - 历史格式证据，不作为当前能力声明
 - [文档状态说明](../docs_status.md) - 当前文档入口与历史记录说明
 - [AI 智能体开发规章](../agent.md) - 已降级的兼容入口；当前规则以根目录 `AGENTS.md` 为准
 - [架构概述](developer/architecture.md) - 系统架构和设计

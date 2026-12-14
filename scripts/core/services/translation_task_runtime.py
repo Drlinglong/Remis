@@ -181,6 +181,13 @@ def prepare_initial_recovery(
     mod_name = os.path.basename(os.path.normpath(source_path))
     source_snapshot_hash = source_tree_hash(source_path)
     configuration = canonical_configuration(request.model_dump(mode="json"))
+    if game_profile and game_profile.get("id") == "probably_stolen":
+        from scripts.core.services.probably_stolen_batch_policy import checkpoint_policy
+        configuration["batch_policy"] = checkpoint_policy()
+        from scripts.core.services.probably_stolen_reuse import seed_fingerprint
+        reviewed_seed = seed_fingerprint(source_path)
+        if reviewed_seed:
+            configuration["reviewed_seed_fingerprint"] = reviewed_seed
     if game_profile and game_profile.get("game_version"):
         configuration["game_version"] = game_profile["game_version"]
     if provider_runtime is not None and hasattr(provider_runtime, "safe_metadata"):
@@ -202,7 +209,10 @@ def prepare_initial_recovery(
             source_snapshot_hash=source_snapshot_hash,
         )
         parent_recovery = parent.get("recovery") or {}
-        if parent_recovery.get("configuration_snapshot") != configuration:
+        previous_config = parent_recovery.get("configuration_snapshot") or {}
+        if {k: v for k, v in previous_config.items() if k != "concurrency_limit"} != {
+            k: v for k, v in configuration.items() if k != "concurrency_limit"
+        }:
             raise ValueError("Recovery configuration changed; start over is required")
         owner_task_id = parent_recovery.get("checkpoint_owner_task_id") or parent["task_id"]
         owner_run_id = parent_recovery.get("checkpoint_owner_run_id") or parent_recovery["run_id"]
@@ -240,6 +250,9 @@ def prepare_initial_recovery(
         checkpoint_owner_task_id=owner_task_id,
         checkpoint_owner_run_id=owner_run_id,
     )
+    if parent_recovery:
+        # Scheduling changes retain the original durable checkpoint identity.
+        recovery["config_fingerprint"] = parent_recovery["config_fingerprint"]
     return mod_name, recovery
 
 

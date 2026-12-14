@@ -177,6 +177,12 @@ async def build_agent_translation_plan(
         bind_incremental_preview(plan, preview)
     game_support = _game_plan_support(request, plan)
     execution_args = {**plan["execution_args"], "workflow": request.workflow}
+    if request.selected_glossary_ids:
+        from scripts.shared.services import glossary_manager
+        available = await glossary_manager.get_available_glossaries(plan["inspection"]["game_id"])
+        if set(request.selected_glossary_ids) - {g["glossary_id"] for g in available}:
+            raise AgentTranslationPlanError(400, "invalid_glossary", "Select existing glossaries for this game")
+        execution_args["selected_glossary_ids"] = list(dict.fromkeys(request.selected_glossary_ids))
     execution_args.setdefault("translation_context_mode", request.translation_context_mode)
     context_resolution, context_readiness = await _resolve_agent_context(
         request, execution_args, plan, readiness_service,
@@ -236,7 +242,24 @@ async def build_agent_translation_plan(
         allowed_actions=["start_dry_run"] if request.dry_run else ["approve_start"],
         context_readiness=context_readiness,
         translation={**language_plan_details(execution_args), "workflow": request.workflow,
+                     "selected_glossary_ids": execution_args.get("selected_glossary_ids", []),
                      **({"incremental_preview": preview} if preview is not None else {})},
         game_support=game_support,
         expires_at=record["expires_at"],
     )
+
+
+async def create_retry_plan(factory, project_id, args, checkpoint, *, concurrency_limit=None):
+    """Retain translation context while allowing an explicit scheduling override."""
+    fields = ("target_lang_codes", "custom_lang_config", "api_provider", "model",
+              "batch_size_limit", "concurrency_limit", "rpm_limit", "use_main_glossary",
+              "translation_context_mode", "context_release_id", "stale_choice", "stale_acknowledgement")
+    parameters = {key: args[key] for key in fields if key in args}
+    if concurrency_limit is not None:
+        parameters["concurrency_limit"] = concurrency_limit
+    plan = await factory(project_id=project_id, **parameters, **checkpoint,
+        embedded_workshop_enabled=args.get("embedded_workshop", {}).get("enabled", True))
+    plan["execution_args"]["selected_glossary_ids"] = list(args.get("selected_glossary_ids", []))
+    if "embedded_workshop" in args:
+        plan["execution_args"]["embedded_workshop"] = dict(args["embedded_workshop"])
+    return plan

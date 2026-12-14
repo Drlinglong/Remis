@@ -207,7 +207,7 @@ export const pilotMeta = Object.freeze({
   scoreVersion: `${aggregate.score_version} + ${anchoredPlacement.score_version}`,
   stagePolicy: aggregate.policies.stage,
   translationFailureMultiplier: aggregate.policies.translation_failure_multiplier,
-  updated: '02 AUG 2026',
+  updated: '2026-08-02',
   recipes: pilotRecipes.length,
   hardTasksPerRecipe: HARD_TASKS_PER_RECIPE,
   pairwiseReports: aggregate.judge_telemetry.report_count
@@ -216,6 +216,10 @@ export const pilotMeta = Object.freeze({
     + anchoredPlacement.judge_telemetry.http_attempt_count,
   direction: 'EN → ZH-CN',
 })
+
+export function formatPilotDate(locale) {
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(pilotMeta.updated))
+}
 
 export function formatPilotCost(recipe, per100 = false, locale = 'en') {
   if (recipe.costKind === 'local-hardware') return locale === 'zh' ? '本地 GPU' : 'Local GPU'

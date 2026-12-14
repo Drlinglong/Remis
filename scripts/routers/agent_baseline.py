@@ -21,6 +21,29 @@ class BaselineSyncRequest(BaseModel):
     expected_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class BaselineAssociationRequest(BaseModel):
+    approved: bool = False
+
+
+@router.post("/projects/{project_id}/baseline/associate")
+async def associate_project_baseline(project_id: str, request: BaselineAssociationRequest):
+    """Use the product's archive check to attach a legacy local-source identity."""
+    if not request.approved:
+        raise _error(409, "approval_required", "Approval is required to associate an existing baseline.")
+    project = await project_manager.get_project(project_id)
+    if not project:
+        raise _error(404, "project_not_found", "Project not found.")
+    from scripts.core.services.agent_baseline_association_service import associate_baseline
+    try:
+        result = await associate_baseline(project_id, project, project_manager)
+    except ValueError as exc:
+        code = str(exc) if str(exc) in {"baseline_not_found", "baseline_identity_conflict"} else "baseline_unavailable"
+        raise _error(409, code, "An exact, non-conflicting existing baseline is required.") from exc
+    from scripts.routers.agent import agent_registry
+    agent_registry.record_event("baseline_associated", project_id=project_id, exists=result["exists"])
+    return result
+
+
 def _error(status, code, message):
     return HTTPException(status, detail={"code": code, "message": message, "retryable": False})
 

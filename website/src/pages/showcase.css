@@ -1,0 +1,31 @@
+.engineering-links .container, .batch-example .container {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8%; align-items: center;
+  padding-block: clamp(3.5rem, 6vw, 6rem);
+}
+.site--atlas[data-page="home"] main section:not(.game-index) h2, .batch-example h2 {
+  font: 600 clamp(2.1rem, 3.35vw, 3.5rem)/1.19 var(--book, var(--font-serif));
+  margin: 0; text-wrap: balance; letter-spacing: -.025em; overflow-wrap: anywhere;
+}
+.player-agent { background: #efe3cb; border-block: 1px solid #d8c7a4; }
+.player-agent p, .comparison p, .engineering-links p {
+  font-size: 1.08rem; line-height: 1.8; max-width: 55ch; margin: 1.4rem 0 1.7rem;
+}
+.engineering-links { background: #1e1c19; color: #fff9ed; }
+.engineering-links .imprint { color: var(--foil); margin-bottom: 1.2rem; }
+.engineering-links .container > div:last-child { display: grid; grid-template-columns: minmax(0,1fr); gap: .65rem; }
+.site--atlas .engineering-links .text-link { width: 100%; justify-content: space-between; padding-block: .65rem; border-color: #74674e; font-size: 1.12rem; }
+.site--atlas .engineering-links .text-link:hover { color: var(--foil); }
+.batch-example { background: #112027; }
+.batch-example .edition { color: var(--signal); font: 500 .82rem var(--font-mono); }
+.batch-example h2 { margin-top: 1rem; }
+.batch-example p { color: #c1cecd; line-height: 1.65; font-size: 1.12rem; }
+.batch-example blockquote { margin: 0; padding: 1rem 0 1rem 2rem; border-left: 2px solid var(--signal); }
+.batch-example blockquote p { margin-bottom: 0; }
+@media (max-width: 900px) {
+  .engineering-links .container, .batch-example .container { grid-template-columns: 1fr; gap: 2.4rem; }
+}
+.pilot small { font: 500 .82rem var(--font-mono); color: var(--foil); }
+.pilot dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: .9rem 0; }
+.pilot dl div { display: flex; flex-direction: column-reverse; justify-content: end; }
+.pilot dt { font-size: .85rem; overflow-wrap: anywhere; }
+.pilot dd { margin: 0; font: 500 2.8rem/1.2 var(--book); color: var(--foil); }

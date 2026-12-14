@@ -1157,3 +1157,40 @@ def test_agent_api_cors_allows_localhost_and_rejects_remote_origins():
     assert local.status_code == 200
     assert local.headers["access-control-allow-origin"] == "http://127.0.0.1:5173"
     assert "access-control-allow-origin" not in remote.headers
+
+
+@pytest.mark.parametrize("workflow", ["initial", "incremental"])
+def test_agent_translation_defaults_to_ten_workers(workflow):
+    from scripts.schemas.agent import AgentJobPlanRequest
+    assert AgentJobPlanRequest(project_id="p", workflow=workflow).concurrency_limit == 10
+    assert AgentJobPlanRequest(project_id="p", workflow=workflow, concurrency_limit=4).concurrency_limit == 4
+
+
+@pytest.mark.asyncio
+async def test_retry_keeps_glossary_and_applies_concurrency_override():
+    from scripts.core.services.agent_translation_plan_service import create_retry_plan
+    async def factory(**kwargs):
+        return {"execution_args": kwargs}
+    plan = await create_retry_plan(factory, "p", {
+        "concurrency_limit": 4, "selected_glossary_ids": [290], "model": "gpt-6-luna",
+        "embedded_workshop": {"enabled": False}},
+        {"use_resume": True, "resume_from_task_id": "old", "expected_checkpoint_revision": 9},
+        concurrency_limit=10)
+    args = plan["execution_args"]
+    assert args["concurrency_limit"] == 10
+    assert args["selected_glossary_ids"] == [290]
+    assert args["model"] == "gpt-6-luna"
+    assert args["resume_from_task_id"] == "old"
+    assert args["expected_checkpoint_revision"] == 9
+    assert args["embedded_workshop_enabled"] is False
+
+
+def test_cancelling_is_pollable_and_recovered_terminal_states_stay_terminal():
+    from scripts.schemas.agent import AgentJobResponse, AgentValidationSummary
+    from scripts.core.services.agent_validation_policy import job_allowed_actions
+    assert agent_router._normalize_status("cancelling") == "cancelling"
+    assert AgentJobResponse(job_id="cancel-test", status="cancelling").status == "cancelling"
+    assert job_allowed_actions("cancelling", AgentValidationSummary(), [], kind="translation") == ["poll"]
+    assert agent_router._normalize_status("cancelling", recovered=True) == "interrupted"
+    assert agent_router._normalize_status("partial_failed", recovered=True) == "partial_failed"
+    assert agent_router._normalize_status("awaiting_approval") == "awaiting_approval"

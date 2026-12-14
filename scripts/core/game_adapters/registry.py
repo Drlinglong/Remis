@@ -4,6 +4,7 @@ from pathlib import Path
 from .contracts import GameAdapter
 
 ADAPTER_FACTORIES = {
+    "probably_stolen": ("probably_stolen", "ProbablyStolenAdapter"),
     "project_zomboid": ("project_zomboid", "ProjectZomboidAdapter"),
     "rimworld": ("rimworld", "RimWorldAdapter"),
 }
@@ -33,6 +34,8 @@ def adapter_for_path(path: str | Path) -> GameAdapter | None:
     candidate = Path(path)
     parts = [part.casefold() for part in candidate.parts]
     suffix = candidate.suffix.casefold()
+    if candidate.parent.name.casefold() == "localization" and suffix == ".csv" and _native_csv_context(candidate):
+        return resource_adapter("probably_stolen")
     if "translate" in parts and suffix in {".txt", ".json"}:
         return resource_adapter("project_zomboid")
     if suffix in {".xml", ".txt"}:
@@ -54,3 +57,14 @@ def game_capabilities(game_id: str) -> dict:
         "runtime_verified": False if structured or csv else None,
         "coverage_kind": "recognized_resources" if structured else "localization_files",
     }
+
+
+def _native_csv_context(path: Path) -> bool:
+    root = path.parent.parent
+    if (root / "manifest.xml").is_file():
+        return True
+    import json
+    try:
+        return json.loads((root / ".remis-localization-manifest.json").read_text(encoding="utf-8")).get("game_id") == "probably_stolen"
+    except (OSError, ValueError, AttributeError):
+        return False

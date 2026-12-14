@@ -26,6 +26,9 @@ EXPECTED_TOOLS = {
     "remis_create_translation_plan",
     "remis_start_approved_plan",
     "remis_get_job",
+    "remis_inspect_mod", "remis_plan_project", "remis_create_project",
+    "remis_job_artifacts", "remis_plan_native_overlay_export", "remis_export_native_overlay",
+    "remis_inspect_managed_mod", "remis_managed_candidates", "remis_plan_managed_project", "remis_prepare_managed_project",
 }
 READY_PREFLIGHT = {
     "status": "ready",
@@ -429,3 +432,32 @@ async def test_stdio_round_trip_keeps_stdout_protocol_clean():
     assert called.is_error is False
     assert result_data(called)["data"]["service"] == "remis-agent-api"
     assert "Traceback" not in stderr_text
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("name,args,path,approved", [
+    ("remis_inspect_managed_mod", {"folder_path": "C:/fixture"}, "/probably-stolen/managed/inspect", None),
+    ("remis_managed_candidates", {"scan_id": "a" * 32}, "/probably-stolen/managed/inspections/" + "a" * 32, None),
+    ("remis_plan_managed_project", {"scan_id": "a" * 32, "name": "fixture", "source_language": "en", "selected_entry_ids": ["entry"]}, "/probably-stolen/managed/prepare/plan", None),
+    ("remis_prepare_managed_project", {"plan_id": "plan-fixture"}, "/probably-stolen/managed/prepare", False),
+    ("remis_inspect_mod", {"folder_path": "C:/fixture"}, "/projects/inspect", None),
+    ("remis_plan_project", {"name": "fixture", "folder_path": "C:/fixture"}, "/projects/plan", None),
+    ("remis_create_project", {"plan_id": "plan-fixture"}, "/projects", False),
+    ("remis_job_artifacts", {"job_id": "job-fixture"}, "/jobs/job-fixture/validation", None),
+    ("remis_plan_native_overlay_export", {"job_id": "job-fixture"}, "/probably-stolen/export/plan", None),
+    ("remis_export_native_overlay", {"plan_id": "plan-fixture"}, "/probably-stolen/export", False),
+])
+async def test_native_workflow_tools_preflight_and_approval_defaults(name, args, path, approved):
+    calls = []
+    def handler(request):
+        calls.append(request.url.path)
+        if request.url.path == "/api/agent/preflight":
+            return response(request, READY_PREFLIGHT)
+        assert request.url.path == "/api/agent" + path
+        if approved is not None:
+            assert json.loads(request.content)["approved"] is approved
+        return response(request, {"allowed_actions": []})
+    async with Client(create_server(AgentApiClient(transport=httpx.MockTransport(handler)))) as client:
+        result = await client.call_tool(name, args)
+    assert result_data(result)["ok"] is True
+    assert calls[0] == "/api/agent/preflight"

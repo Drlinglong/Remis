@@ -1,17 +1,21 @@
-import { ButtonLink, SiteShell } from '../components/SiteShell'
+import { Atlas } from './Atlas'
+import { ButtonLink, SiteShell, TextLink } from '../components/SiteShell'
 import { useI18n } from '../i18n/context'
 import { sitePath } from '../site'
 
 export function NotFoundPage() {
   const { t } = useI18n()
   return (
-    <SiteShell activePage="">
-      <section className="not-found">
+    <SiteShell activePage="notFound">
+      <section className="lost-chart frontispiece">
+        <Atlas />
         <div className="container">
-          <p className="eyebrow">{t('404 · VALIDATION FAILED')}</p>
-          <h1>{t('This route is not part of the workflow.')}</h1>
-          <p>{t('The page may have moved, or the URL may contain a localization error of its own.')}</p>
-          <ButtonLink href={sitePath()} tone="accent">Return to Remis</ButtonLink>
+          <span className="imprint">Remis / 404</span>
+          <h1>{t('Page not found')}</h1>
+          <div className="hero-actions">
+            <ButtonLink href={sitePath()}>Return to Remis</ButtonLink>
+            <TextLink href={sitePath('guide/')}>Open the beginner guide</TextLink>
+          </div>
         </div>
       </section>
     </SiteShell>

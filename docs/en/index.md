@@ -20,6 +20,9 @@ This directory contains all English documentation for the V3 Mod Localization Fa
 - [Local CI Guide](../zh/developer/ci-setup.md) - Minimal pre-commit checks
 
 ## Developer Documentation
+- [Probably Stolen Agent workflow](../../.agents/skills/remis-agent/references/probably-stolen.md) - Native/managed selection, incremental reuse, export and backed-up local updates
+- [Probably Stolen loading and patch selection](../zh/developer/probably-stolen-runtime-and-patch-selection.md) - Chinese architecture and adapter decision guide
+- [Probably Stolen acceptance evidence](../zh/developer/probably-stolen-validation-20261031.md) - User-confirmed Japanese/French names, dialogue and UI; scoped to the tested source version
 - [Documentation Status](../docs_status.md) - Current entry points vs historical records
 - [AI Agent Development Regulations](../agent.md) - Deprecated legacy entry kept for compatibility
 - [Architecture Overview](developer/architecture.md) - System architecture and design

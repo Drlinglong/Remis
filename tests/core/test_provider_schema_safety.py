@@ -145,8 +145,8 @@ def test_schema_retry_keeps_backoff_category_and_safe_warning(
     provider, status, expected_delay, monkeypatch, caplog,
 ):
     handler, task, captured, sleeps = _handler(provider), _task(), [], []
-    monkeypatch.setattr("scripts.core.base_handler.MAX_RETRIES", 2)
-    monkeypatch.setattr("scripts.core.base_handler.time.sleep", sleeps.append)
+    monkeypatch.setattr("scripts.core.services.legacy_batch_runner.MAX_RETRIES", 2)
+    monkeypatch.setattr("scripts.core.services.legacy_batch_runner.time.sleep", sleeps.append)
     monkeypatch.setattr("scripts.utils.rate_limiter.rate_limiter.wait", lambda: None)
     with _offline_client([status, 200], captured) as client:
         handler.client = client

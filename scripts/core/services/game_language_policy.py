@@ -17,18 +17,18 @@ def supported_language_codes(game_id: str) -> list[str]:
 
 
 def validate_target_language_codes(game_id: str, target_codes: list[str]) -> None:
-    """Reject out-of-catalog Mars targets while leaving other games unchanged."""
+    """Reject out-of-catalog targets for games with explicit native locale mappings."""
     normalized = GAME_ID_ALIASES.get(str(game_id).casefold(), game_id)
     profile = GAME_PROFILES_BY_ID.get(normalized) or GAME_PROFILES.get(str(normalized))
     if profile and profile.get("id") == "surviving_mars":
         normalized = "surviving_mars"
-    if normalized != "surviving_mars":
+    if normalized not in {"surviving_mars", "probably_stolen"}:
         return
     allowed = set(supported_language_codes(normalized))
     unsupported = sorted({str(code) for code in target_codes} - allowed)
     if unsupported:
         raise ValueError(
-            "Unsupported Surviving Mars target language(s): " + ", ".join(unsupported)
+            "Unsupported " + ("Surviving Mars" if normalized == "surviving_mars" else "Probably Stolen") + " target language(s): " + ", ".join(unsupported)
             + ". Supported: " + ", ".join(supported_language_codes(normalized))
         )
 

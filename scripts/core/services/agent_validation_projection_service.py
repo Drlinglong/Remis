@@ -21,13 +21,16 @@ class AgentValidationProjectionService:
 
     @staticmethod
     def normalize_status(raw_status: Optional[str], *, recovered: bool = False) -> str:
-        if recovered and raw_status not in {"completed", "failed", "cancelled"}:
+        raw_status = str(raw_status or "").lower()
+        if recovered and raw_status not in {"completed", "partial_failed", "failed", "cancelled", "interrupted"}:
             return "interrupted"
         return {
             "pending": "queued",
             "queued": "queued",
             "starting": "queued",
             "running": "running",
+            "cancelling": "cancelling",
+            "awaiting_approval": "awaiting_approval",
             "processing": "running",
             "completed": "completed",
             "failed": "failed",

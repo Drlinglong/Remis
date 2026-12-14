@@ -38,7 +38,12 @@ Surviving Mars 专属中文指南 `docs/zh/user-guides/surviving-mars.md` 是 CS
 
 | 路径 | status | audience | copilot_scope | canonical_for |
 |---|---|---|---|---|
-| `zh/developer/probably-stolen-adapter-research.md` | draft | developer, agent | excluded | Probably Stolen 格式与加载器调研、实施准备；2026-09-29 核验，未实现/未游戏测试 |
+| `zh/developer/probably-stolen-adapter-research.md` | historical | developer, agent | excluded | 2026-09-29 早期生态与格式调查；由当前实现契约和补丁选择指南替代 |
+| `zh/developer/probably-stolen-agent.md` | current | developer, agent | excluded | Probably Stolen 实现与覆盖限制；历史验证段落按日期解读 |
+| `zh/developer/probably-stolen-runtime-and-patch-selection.md` | current | developer, agent | excluded | 游戏文本加载路径及 native / managed / 专用适配器选择；2026-10-31 核验 |
+| `zh/developer/probably-stolen-validation-20261031.md` | current | developer, agent | excluded | Cyber 1.4.140 日语、法语用户实测与具体运行时身份，不外推通用支持 |
+| `zh/user-guides/probably-stolen.md` | current | user | user-help | 独立语言包的玩家操作、重启、更新与失败反馈 |
+| `../.agents/skills/remis-agent/references/probably-stolen.md` | current | agent | excluded | Probably Stolen 的 Agent API 操作流程；由 api-workflow.md 路由至此 |
 | `zh/user-guides/translation-collections.md` | current | user | user-help | 同一游戏多个项目的合集管理、输出预览、审批、本地导出与手动 Steam 发布边界 |
 | `zh/developer/mars-lua-localization-workflow.md` | current | developer, agent | excluded | 隔离 FPK 准备、稳定 ID、复核后的源码改造、两种常规交付与高级 API 运行时覆盖；运行时需游戏验收 |
 | `zh/developer/mars-pipeline-acceptance-2026-09-25.md` | current | developer | excluded | Exotic Minerals Expanded 的本地准备、翻译校验、静态源副本验收证据及未完成的游戏验证 |
@@ -53,6 +58,10 @@ Surviving Mars 专属中文指南 `docs/zh/user-guides/surviving-mars.md` 是 CS
 
 未被明确登记的专题文档默认是参考材料，`copilot_scope: excluded`。需要进入语料时，先把它
 改造成对应的用户指南、产品意图或开发契约，而不是直接扩大目录白名单。
+
+Probably Stolen 文档最近按 2026-10-31 开发分支核验；`current`不代表已发布到正式安装包。
+用户指南可作为 user-help 材料，登记本身不改变 RAG 白名单或自动触发索引。
+具体操作字段由 `api-workflow.md` 链接的游戏专用参考维护，架构指南不维护第二份请求 schema。
 
 第一轮治理完成的核心模块以 3.1.0 为 `last_verified`：翻译主流程、部署、校对、术语表、
 Model Arena、Task Center 和智能工坊。

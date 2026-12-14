@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "binary_sha256": "ff9b83e21f0757e8c86ecc0f8f5f38054425c3b69b701cf99c1b2242365da848",
+  "source_sha256": {
+    "GraphPatches.cs": "515b8cfc8d14e9eac3e0eff66503af57b7474e02fb2d7b09dc5310b9649c1298",
+    "ManagedTranslationMod.cs": "a9ecca99d80e8e1655ee2f6bd7a2058f391b639bea42bdec450338cc14f0779f",
+    "ManagedBindings.cs": "26aae0257cba94db8bdbf990abe4fac36446282549603487725e3e90449f983b"
+  },
+  "reference_assembly_sha256": "0fd3de05d961c8a415758f8f78a8e0a32692b8b45fb34350df885ed8bd5e8eb0",
+  "capabilities": [
+    "files",
+    "reflection-external",
+    "dynamic-code"
+  ],
+  "runtime_verified": false
+}

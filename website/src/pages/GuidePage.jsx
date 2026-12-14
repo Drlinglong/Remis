@@ -1,117 +1,122 @@
-import { MeasuredText } from '../components/MeasuredText'
 import { ButtonLink, SiteShell, TextLink } from '../components/SiteShell'
 import { translateDeep, useI18n } from '../i18n/context'
 import { assetPath, guideQuestions, guideSteps, links, sitePath } from '../site'
+import { Atlas } from './Atlas'
+import './guides.css'
 
-export function GuidePage() {
-  const { t } = useI18n()
-  const localizedQuestions = translateDeep(guideQuestions, t)
-  const localizedGuideSteps = translateDeep(guideSteps, t)
+function GuideIntroduction() {
+  const { t, locale } = useI18n()
   return (
-    <SiteShell activePage="guide" theme="paper">
-      <section className="page-hero page-hero--guide">
-        <div className="container guide-hero-grid">
-          <div>
-            <p className="eyebrow eyebrow--dark">{t('BEGINNER GUIDE · NO COMMAND LINE REQUIRED')}</p>
-            <MeasuredText className="display-heading display-heading--page display-heading--dark">
-              {t('From installer to a working localization mod.')}
-            </MeasuredText>
-            <p className="hero-lead hero-lead--dark">
-              {t('If you can install a Paradox mod and use the launcher, you can use Remis. The AI system stays behind a project workflow with visible progress and proofreading before deployment.')}
-            </p>
-            <div className="hero-actions">
-              <ButtonLink href={links.releases} tone="ink" external>Download the latest installer</ButtonLink>
-              <ButtonLink href={links.documentation} tone="paper" external>Open full documentation</ButtonLink>
-            </div>
+    <section className="guide-cover guide-ink">
+      <Atlas />
+      <div className="container guide-cover__grid">
+        <header>
+          <p className="guide-kicker">{t('Beginner Guide')}</p>
+          <h1>{t('From installer to a working localization mod.')}</h1>
+          <p>{t('If you can install a Paradox mod and use the launcher, you can use Remis. The AI system stays behind a project workflow with visible progress and proofreading before deployment.')}</p>
+          <div className="guide-actions">
+            <ButtonLink href={links.releases} tone="agent" external>Download the latest installer</ButtonLink>
+            <TextLink href={links.documentation} external>Open full documentation</TextLink>
           </div>
-          <figure className="guide-figure">
-            <img src={assetPath('screenshot-en-2.webp')} alt={t('Remis project status screen')} />
-            <figcaption>{t('Everything starts from a project, not a folder full of scripts.')}</figcaption>
-          </figure>
-        </div>
-      </section>
+        </header>
+        <figure className="guide-screen">
+          <img src={assetPath(locale === 'zh' ? 'project-zh.png' : 'project-en.png')} alt={t('Remis project status screen')} />
+          <figcaption>{t('Remis project workspace')}</figcaption>
+        </figure>
+      </div>
+    </section>
+  )
+}
 
-      <section className="section section--paper guide-steps-section">
-        <div className="container">
-          <div className="section-heading section-heading--split">
-            <div>
-              <p className="eyebrow eyebrow--dark">{t('FIVE STEPS')}</p>
-              <MeasuredText as="h2" className="section-title">
-                {t('The shortest path through the product.')}
-              </MeasuredText>
-            </div>
-            <p>
-              {t('Remis includes demo mods for supported Paradox games, so you can learn the workflow before pointing it at a real project.')}
-            </p>
-          </div>
+function LauncherOrder() {
+  const { t } = useI18n()
+  return (
+    <section className="guide-launcher guide-ink">
+      <h2>{t('Load the localization mod after the original mod.')}</h2>
+      <ol aria-label={t('Correct launcher load order')}>
+        <li><strong>{t('Original mod')}</strong><small>{t('gameplay and source localization')}</small></li>
+        <li><strong>{t('Remis localization')}</strong><small>{t('translated files override the originals')}</small></li>
+      </ol>
+    </section>
+  )
+}
 
-          <ol className="guide-steps">
-            {localizedGuideSteps.map((step) => (
+function GuideWorkflow() {
+  const { t } = useI18n()
+  const steps = translateDeep(guideSteps, t)
+  return (
+    <section className="guide-chapter">
+      <div className="container guide-workflow">
+        <div>
+          <h2>{t('FIVE STEPS')}</h2>
+          <p className="guide-intro">{t('Remis includes demo mods for supported Paradox games, so you can learn the workflow before pointing it at a real project.')}</p>
+          <ol className="guide-itinerary">
+            {steps.map((step) => (
               <li key={step.number}>
-                <span className="guide-step__number">{step.number}</span>
+                <span aria-hidden="true">{step.number}</span>
                 <div>
                   <h3>{step.title}</h3>
                   <p>{step.summary}</p>
+                  <TextLink href={step.href} external={step.href.startsWith('http')}>{step.action}</TextLink>
                 </div>
-                <TextLink href={step.href} external={step.href.startsWith('http')}>{step.action}</TextLink>
               </li>
             ))}
           </ol>
         </div>
-      </section>
+        <LauncherOrder />
+      </div>
+    </section>
+  )
+}
 
-      <section className="section section--ink launcher-section">
-        <div className="container launcher-grid">
-          <div>
-            <p className="eyebrow">{t('THE ONE LAUNCHER RULE TO REMEMBER')}</p>
-            <MeasuredText as="h2" className="section-title">
-              {t('Load the localization mod after the original mod.')}
-            </MeasuredText>
-          </div>
-          <div className="load-order" aria-label={t('Correct launcher load order')}>
-            <div><span>01</span><strong>{t('Original mod')}</strong><small>{t('gameplay and source localization')}</small></div>
-            <div><span>02</span><strong>{t('Remis localization')}</strong><small>{t('translated files override the originals')}</small></div>
-          </div>
+function GuideQuestions() {
+  const { t } = useI18n()
+  return (
+    <section className="guide-chapter guide-chapter--tinted">
+      <div className="container guide-split">
+        <h2>{t('COMMON QUESTIONS')}</h2>
+        <div className="guide-questions">
+          {translateDeep(guideQuestions, t).map(({ question, answer }) => (
+            <details key={question}>
+              <summary>{question}</summary>
+              <p>{answer}</p>
+            </details>
+          ))}
         </div>
-      </section>
+      </div>
+    </section>
+  )
+}
 
-      <section className="section section--paper">
-        <div className="container faq-grid">
-          <div>
-            <p className="eyebrow eyebrow--dark">{t('COMMON QUESTIONS')}</p>
-            <MeasuredText as="h2" className="section-title">
-              {t('The answers people need before they need an architecture diagram.')}
-            </MeasuredText>
-          </div>
-          <div className="faq-list">
-            {localizedQuestions.map((item) => (
-              <details key={item.question}>
-                <summary>{item.question}</summary>
-                <p>{item.answer}</p>
-              </details>
-            ))}
-          </div>
+function GuideResources() {
+  const { t } = useI18n()
+  return (
+    <section className="guide-chapter guide-ink">
+      <div className="container guide-split">
+        <div>
+          <p className="guide-kicker">{t('NEED MORE HELP?')}</p>
+          <h2>{t('Use with an AI Agent')}</h2>
+          <p className="guide-intro">{t('Ask an agent to inspect your mod and show you a plan before starting the translation.')}</p>
         </div>
-      </section>
+        <div className="guide-resources">
+          <TextLink href={sitePath('codex/')}>Use with an AI Agent</TextLink>
+          <TextLink href={links.documentation} external>Browse documentation</TextLink>
+          <TextLink href={links.discussions} external>Ask the community</TextLink>
+        </div>
+      </div>
+    </section>
+  )
+}
 
-      <section className="section section--signal">
-        <div className="container closing-grid">
-          <div>
-            <p className="eyebrow">{t('NEED MORE HELP?')}</p>
-            <h2>{t('Use with an AI Agent')}</h2>
-          </div>
-          <div>
-            <p>
-              {t('The shipped workflow is the product core. RAG and agent layers extend it through explicit boundaries, not by replacing it with a free-roaming bot.')}
-            </p>
-            <div className="inline-links">
-              <TextLink href={links.documentation} external>Browse documentation</TextLink>
-              <TextLink href={sitePath('codex/')}>Use with Codex</TextLink>
-              <TextLink href={links.discussions} external>Ask the community</TextLink>
-            </div>
-          </div>
-        </div>
-      </section>
+export function GuidePage() {
+  return (
+    <SiteShell activePage="guide" theme="atlas">
+      <div className="guide-edition">
+        <GuideIntroduction />
+        <GuideWorkflow />
+        <GuideQuestions />
+        <GuideResources />
+      </div>
     </SiteShell>
   )
 }

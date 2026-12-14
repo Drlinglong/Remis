@@ -15,6 +15,24 @@ JSON objects, filenames or resource keys. Respect independent entries and their 
 {numbered_list}
 --- END OF INPUT LIST ---"""
 
+PROBABLY_STOLEN_PROMPT_TEMPLATE = """You are a professional Probably Stolen mod localizer.
+Translate sci-fi pawnshop text from {source_lang_name} to {target_lang_name}.
+"""
+PROBABLY_STOLEN_SINGLE_PROMPT_TEMPLATE = """Translate {task_description} from
+{source_lang_name} to {target_lang_name} for Probably Stolen mod '{mod_name}'.
+"""
+from scripts.core.game_adapters.probably_stolen_syntax import SYNTAX_INSTRUCTIONS
+
+PROBABLY_STOLEN_FORMAT_PROMPT = (
+    "Return one JSON array of exactly {chunk_size} strings in input order.\n"
+    + SYNTAX_INSTRUCTIONS.replace("{", "{{").replace("}", "}}")
+    + "\nNever emit physical multiline CSV values.\n--- INPUT LIST ---\n"
+    "{numbered_list}\n--- END OF INPUT LIST ---"
+)
+PROBABLY_STOLEN_SINGLE_PROMPT_TEMPLATE += (
+    SYNTAX_INSTRUCTIONS.replace("{", "{{").replace("}", "}}") + "\n"
+)
+
 RIMWORLD_PROMPT_TEMPLATE = """You are a professional RimWorld mod localizer.
 Translate colony-simulation text from {source_lang_name} to {target_lang_name}.
 """

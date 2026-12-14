@@ -143,7 +143,7 @@ def apply_translation_fix_to_file(file_path: Path, key_to_fix: str, new_value: s
                 output_bytes = b"\xef\xbb\xbf" + output_bytes
             file_path.write_bytes(output_bytes)
             return True
-        if game_id in {"project_zomboid", "rimworld"}:
+        if game_id in {"project_zomboid", "rimworld", "probably_stolen"}:
             from scripts.core.game_adapters.repair import apply_fix
             return apply_fix(file_path, game_id, key_to_fix, new_value, target_lang)
         with open(file_path, "r", encoding="utf-8-sig", newline="") as handle:
@@ -177,7 +177,7 @@ def _read_translation_value(file_path: Path, key_to_find: str,
 
             entries = surviving_mars_csv.entries(file_path, "Translation")
             return next((entry.value for entry in entries if entry.key == key_to_find), None)
-        if game_id in {"project_zomboid", "rimworld"}:
+        if game_id in {"project_zomboid", "rimworld", "probably_stolen"}:
             from scripts.core.game_adapters.repair import read_value
             return read_value(file_path, game_id, key_to_find)
         entries = dict(parse_loc_file(file_path))

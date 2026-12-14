@@ -1,0 +1,193 @@
+{
+  "game_id": "probably_stolen",
+  "scope_id": "CyberElectronics",
+  "locale": "de",
+  "name": "CyberElectronics - Mod terminology (DE)",
+  "description": "CyberElectronics repair certificates and component quality tiers; separate from official terminology.",
+  "import_key": "cyberelectronics-reviewed-de-certificates-20261030-v1",
+  "terms": [
+    {
+      "concept_id": "CyberElectronics.basic-repair-certificate",
+      "source": "Basic Repair Certificate",
+      "translation": "Zertifikat für grundlegende Reparaturen",
+      "reference_translations": {
+        "zh-CN": "初级维修资质证书"
+      },
+      "sense": "{\"scope\": \"CyberElectronics repair certificate; Mod-specific, not official game terminology.\", \"literal_targets\": {\"de\": [\"Zertifikat für grundlegende Reparaturen\", \"Zertifikats für grundlegende Reparaturen\"]}}",
+      "evidence_refs": [
+        {
+          "source": "CyberElectronics reviewed Chinese source and internal DE trial",
+          "official_game_term": false
+        }
+      ],
+      "reviewer": "Codex terminology consistency review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ],
+      "review_state": "reviewed",
+      "confidence": "medium"
+    },
+    {
+      "concept_id": "CyberElectronics.advanced-repair-certificate",
+      "source": "Advanced Repair Certificate",
+      "translation": "Zertifikat für fortgeschrittene Reparaturen",
+      "reference_translations": {
+        "zh-CN": "高级维修资质证书"
+      },
+      "sense": "{\"scope\": \"CyberElectronics repair certificate; Mod-specific, not official game terminology.\", \"literal_targets\": {\"de\": [\"Zertifikat für fortgeschrittene Reparaturen\", \"Zertifikats für fortgeschrittene Reparaturen\"]}}",
+      "evidence_refs": [
+        {
+          "source": "CyberElectronics reviewed Chinese source and internal DE trial",
+          "official_game_term": false
+        }
+      ],
+      "reviewer": "Codex terminology consistency review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ],
+      "review_state": "reviewed",
+      "confidence": "medium"
+    },
+    {
+      "concept_id": "CyberElectronics.quality-standard",
+      "source": "CyberElectronics standard quality",
+      "translation": "Standard",
+      "reference_translations": {
+        "zh-CN": "普通级"
+      },
+      "sense": "{\"scope\": \"CyberElectronics component and printing module quality tier. Not repair certificate rank.\", \"literal_targets\": {\"de\": [\"Standard\", \"Standardqualität\", \"Standardkomponente\", \"Standardkomponenten\"]}}",
+      "review_state": "reviewed",
+      "confidence": "medium",
+      "reviewer": "Codex source and sample terminology review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ]
+    },
+    {
+      "concept_id": "CyberElectronics.quality-good",
+      "source": "CyberElectronics good quality",
+      "translation": "Gute Qualität",
+      "reference_translations": {
+        "zh-CN": "优良级"
+      },
+      "sense": "{\"scope\": \"CyberElectronics component and printing module quality tier. Not repair certificate rank.\", \"literal_targets\": {\"de\": [\"Gute Qualität\", \"guter Qualität\", \"guten Qualität\"]}}",
+      "review_state": "reviewed",
+      "confidence": "medium",
+      "reviewer": "Codex source and sample terminology review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ]
+    },
+    {
+      "concept_id": "CyberElectronics.quality-premium-components",
+      "source": "CyberElectronics premium-components quality",
+      "translation": "Premium",
+      "reference_translations": {
+        "zh-CN": "高级组件"
+      },
+      "sense": "{\"scope\": \"CyberElectronics component and printing module quality tier. Not repair certificate rank.\", \"literal_targets\": {\"de\": [\"Premium\"]}}",
+      "review_state": "reviewed",
+      "confidence": "medium",
+      "reviewer": "Codex source and sample terminology review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ]
+    },
+    {
+      "concept_id": "CyberElectronics.quality-premium-title",
+      "source": "CyberElectronics premium-title quality",
+      "translation": "Premium",
+      "reference_translations": {
+        "zh-CN": "（高级）"
+      },
+      "sense": "{\"scope\": \"CyberElectronics component and printing module quality tier. Not repair certificate rank.\", \"literal_targets\": {\"de\": [\"Premium\"]}}",
+      "review_state": "reviewed",
+      "confidence": "medium",
+      "reviewer": "Codex source and sample terminology review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ]
+    },
+    {
+      "concept_id": "CyberElectronics.quality-top",
+      "source": "CyberElectronics top quality",
+      "translation": "Spitzenklasse",
+      "reference_translations": {
+        "zh-CN": "顶级"
+      },
+      "sense": "{\"scope\": \"CyberElectronics component and printing module quality tier. Not repair certificate rank.\", \"literal_targets\": {\"de\": [\"Spitzenklasse\"]}}",
+      "review_state": "reviewed",
+      "confidence": "medium",
+      "reviewer": "Codex source and sample terminology review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ]
+    },
+    {
+      "concept_id": "CyberElectronics.quality-good-short",
+      "source": "CyberElectronics good-short quality label",
+      "translation": "Gute Qualität",
+      "reference_translations": {
+        "zh-CN": "优良"
+      },
+      "sense": "ONLY component/material/printing-module quality tier or its standalone UI label. Does NOT apply to career seniority, advanced repair ability, repair certificates, or advanced repair commissions. Use inflection where grammatically needed.",
+      "review_state": "reviewed",
+      "confidence": "medium",
+      "reviewer": "Codex complete-source quality label review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ]
+    },
+    {
+      "concept_id": "CyberElectronics.quality-premium-short",
+      "source": "CyberElectronics premium-short quality label",
+      "translation": "Premium",
+      "reference_translations": {
+        "zh-CN": "高级"
+      },
+      "sense": "ONLY component/material/printing-module quality tier or its standalone UI label. Does NOT apply to career seniority, advanced repair ability, repair certificates, or advanced repair commissions. Use inflection where grammatically needed.",
+      "review_state": "reviewed",
+      "confidence": "medium",
+      "reviewer": "Codex complete-source quality label review",
+      "review_dimensions": [
+        "source_alignment",
+        "cross_batch_consistency"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ]
+    }
+  ]
+}

@@ -19,7 +19,21 @@
 
 </div>
 
-> **告别复制粘贴，拥抱自动化。** 一款面向多款游戏 Mod 的 AI 驱动本地化桌面应用，让翻译不再成为门槛。
+Remis 是面向游戏 Mod 的本地化桌面应用，支持翻译、术语管理、格式校验和人工校对。
+
+## 按任务开始
+
+- **在桌面端汉化或更新 Mod。** 导入受支持的 Mod，选好模型和词典，再翻译、检查格式和校对。Mod 更新后可复用上一版译文。[桌面工作流](#核心工作流)
+- **查阅《深空当铺》术语。** 在桌面端打开 **质量与术语 → 词汇表管理 → `probably_stolen`**，可查阅和编辑内置参考词典。词典包含 851 条候选术语，每条覆盖八种语言，涉及物品和角色名称、派系与游戏机制。v3.6.1 安装包对《深空当铺》的支持限于这份词典。格式调研涵盖游戏原生 CSV、Custom Start 和 PSApi 等资源。[词典数据](../assets/release_glossaries/probably_stolen/glossary_candidate.json) · [词典管理指南](zh/user-guides/glossary.md#随-remis-安装的参考词典) · [Mod 格式与本地化调研](zh/developer/probably-stolen-adapter-research.md#四类资源与交付边界)
+- **让外部 Agent 规划并跟踪汉化。** 启动 Remis，把安装提示交给 Codex 或兼容的 Agent，然后让它检查项目、展示翻译计划并核验结果。Agent 调用本机接口，由 Remis 执行并记录任务。[Agent 快速开始与示例提示](zh/developer/agent-api-quickstart.md)
+
+## 通过外部 Agent 使用高级工作流
+
+- **在开发版中汉化《深空当铺》Mod。** 把原 Mod 文件夹和目标语言告诉 Agent，让它检查清单和文本加载方式，再为原生 CSV 或受支持的托管文本展示导入计划。经批准，Remis 可导出与原 Mod 同时启用的独立语言包。规划前先在当前开发实例的 `/api/agent/capabilities` 查看 `probably_stolen` 条目及其 `game_support`。[独立语言包指南](zh/user-guides/probably-stolen.md) · [Agent 操作参考](../.agents/skills/remis-agent/references/probably-stolen.md)
+- **提交云端 Batch，关机后继续跑。** 在 **Remis 设置 → API 设置** 配置 OpenAI 或 OpenRouter。让 Agent 核对 `batch_jobs.supported`，用冻结的术语版本和受支持的项目文件拟定计划，确认付费范围后提交。云端接受任务且 Remis 保存任务 ID 后，本机可以关机。重启 Remis 后取回并校验结果，写回另行批准。[原生 OpenAI Batch Skill](../.agents/skills/remis-native-batch/SKILL.md) · [高级 API 可用状态](zh/developer/advanced-agent-policy.md)
+- **转换简繁或地区用词。** 给 Agent 提供替换规则和保护词，预览转换结果，确认后再应用。Remis 调用在线转换服务，发送文本前需要授权。[转换 Skill](../.agents/skills/remis-chinese-conversion/SKILL.md)
+
+这两项工作流通过本机 **Agent API** 操作，目前没有桌面入口。桌面端内置的 **Remis Copilot** 提供产品帮助，并可处理受支持的项目操作。让外部 Agent 通过 `/api/agent/preflight` 检查本机服务，再读取 `/api/agent/capabilities` 确认可用流程。
 
 <p align="center"><strong>支持的游戏格式</strong></p>
 <table align="center">
@@ -41,7 +55,7 @@
 现有 Paradox 游戏工作流继续支持。火星求生重制版已提供首版稳定本地化流程；环世界和僵尸毁灭工程适配器尚未经过游戏内验证。以上状态仅表示适配器成熟度，不代表完整覆盖所有 Mod。
 
 <p align="center">
-  <img src="assets/readme/screenshot_cn1.webp" width="80%" alt="主界面预览">
+  <img src="../website/public/assets/review-zh.png" width="88%" alt="《维多利亚 3》演示 Mod《最后一位罗马人》的校对界面，逐条对照原文、AI 初稿和最终译文">
 </p>
 
 ---
@@ -90,36 +104,27 @@ Project Remis 围绕三个核心产品工作流构建：项目管理、增量更
 告别 CLI 时代的繁琐操作！全新的桌面应用采用**项目管理**模式——创建项目、导入 Mod、一键翻译，所有进度自动追踪。
 
 <p align="center">
-  <img src="assets/readme/screenshot_cn2.webp" width="80%" alt="项目状态概览">
+  <img src="../website/public/assets/project-zh.png" width="80%" alt="项目状态概览">
 </p>
 
 ### 📚 强大的词典管理系统
 内置智能词典，让 AI 像老玩家一样精准地翻译游戏术语。支持**拼音搜索、模糊匹配、缩写识别**，并可跨游戏管理多套词典。
 
 <p align="center">
-  <img src="assets/readme/screenshot_cn3.webp" width="80%" alt="词典管理">
+  <img src="../website/public/assets/glossary-zh.png" width="80%" alt="词典管理">
 </p>
 
 ### ✏️ 专业的校对工作区
-翻译完成后，进入**并排对照**的校对模式。AI 初稿自动归档，方便你精修润色每一行文本。
+逐条对照原文、AI 初稿和最终译文。可以只看有问题的条目，修改后再运行校验，确认游戏变量和格式都保留了。
 
-<p align="center">
-  <img src="assets/readme/screenshot_cn4.webp" width="80%" alt="校对工作区">
-</p>
 
 ### 🛠️ 实用工具箱
 内置**封面图制作器**等实用工具，更多功能持续开发中！
 
-<p align="center">
-  <img src="assets/readme/screenshot_cn5.webp" width="80%" alt="工具箱">
-</p>
 
 ### ⚙️ 灵活的翻译配置
 支持多款主流 AI 服务：**Gemini、OpenAI、DeepSeek、Grok、Ollama、NVIDIA NIM、OpenRouter** 等。5 款精美主题任你选择。
 
-<p align="center">
-  <img src="assets/readme/screenshot_cn6.webp" width="80%" alt="翻译配置">
-</p>
 
 ---
 

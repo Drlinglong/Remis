@@ -1019,6 +1019,7 @@
   "project_management.tabs_kanban": "Kanban zadań",
   "project_management.tabs_history": "Historia projektu",
   "project_management.tabs_overview": "Przegląd statusu",
+  "project_management.tabs_publishing_assets": "Materiały do publikacji",
   "project_management.tooltip_refresh": "Jeśli dodałeś lub usunąłeś pliki w katalogach źródłowych lub docelowych tłumaczenia, możesz tutaj odświeżyć listę plików.",
   "project_management.tooltip_archive": "Zarchiwizuj projekt. Zarchiwizowane projekty można przeglądać w Archiwum Projektów lub przywrócić do statusu aktywnego.",
   "project_management.tooltip_manage_paths": "Mody przetłumaczone przez Remis są automatycznie dodawane do katalogu wyjściowego tłumaczenia. Możesz także użyć tego przycisku, aby ręcznie dodać katalogi tłumaczeń (np. dodając istniejące pliki tłumaczeń z dysku). Projekt może mieć więcej niż jeden katalog tłumaczeń.",

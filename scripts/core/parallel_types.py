@@ -40,6 +40,7 @@ class BatchTask:
     start_index: int
     end_index: int
     texts: List[str]
+    should_cancel: Optional[Any] = field(default=None, repr=False)
     translated_texts: Optional[List[str]] = field(default=None, init=False)
     failed: bool = field(default=False, init=False)
     fell_back_to_source: bool = field(default=False, init=False)

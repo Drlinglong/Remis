@@ -195,6 +195,16 @@ Aliases and ordinary Lua strings are not exhaustively scanned;
 partial scans or zero candidates must not be described as whole-Mod coverage.
 Copilot receives bounded counts and limitations rather than candidate source text.
 
+### Probably Stolen independent companions
+
+Use [the Probably Stolen operator reference](probably-stolen.md) for the game-specific
+request contract: native versus managed preparation, cross-job translation selection,
+identical-source binding refresh, incremental cache recovery and approved local replacement.
+Discover registered file IDs through `GET /api/agent/projects/{project_id}/files`;
+do not guess UUIDs or use the GUI-only project-files route. Its detailed fields are maintained
+in that reference rather than duplicated here. Product/runtime design and version-scoped
+acceptance are linked there. A matching version label does not replace live capability checks.
+
 ### Prepare an FPK and deliver an internationalized Mod
 
 Discover routes from `game_support.source_pipeline`. Use the current preflight result. In
@@ -849,3 +859,17 @@ Steam. Existing product workspaces and versions are shared with the desktop UI.
 Generation is synchronous and may take time. If the connection is lost, inspect
 workspace versions before retrying to avoid duplicate model charges. Errors use
 the Agent `detail.code`, `detail.message`, `detail.retryable` envelope.
+
+
+### Agent translation concurrency and checkpoint retry
+
+Initial and incremental `/api/agent/jobs/plan` requests default to 10 workers.
+An explicit `concurrency_limit` still takes precedence; local providers can select 1.
+For a safely cancelled initial translation, `POST /api/agent/jobs/{job_id}/retry`
+accepts an optional JSON body `{"concurrency_limit": 10}`. Omit it to retain the
+previous run's setting. Review and start the returned plan through `/api/agent/jobs`.
+Retry preserves selected glossaries, model, language targets and embedded-workshop
+configuration. Only the worker count may change without invalidating translation
+configuration; the checkpoint owner, revision and source checks remain enforced.
+Prepared Probably Stolen managed CSV sources use the worker's discovered-resource
+fingerprint when validating checkpoints. Never clear checkpoints to hide a mismatch.

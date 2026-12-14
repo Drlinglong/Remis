@@ -1,5 +1,6 @@
 """Agent entry points over the existing editable glossary infrastructure."""
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, HTTPException
+from pydantic import BaseModel
 
 from scripts.core.glossary_terminology_service import GlossaryTerminologyService
 from scripts.schemas.glossary_terminology import (
@@ -8,6 +9,20 @@ from scripts.schemas.glossary_terminology import (
 from .agent_batch import get_batch_service, operation
 
 router = APIRouter(prefix="/api/agent", tags=["Agent terminology"])
+
+
+class ProjectGlossaryBinding(BaseModel):
+    glossary_id: int
+    approved: bool = False
+
+
+@router.put("/projects/{project_id}/glossary")
+async def bind_project_glossary(project_id: str, request: ProjectGlossaryBinding):
+    """Reuse the existing project binding service, with Agent authorization."""
+    if not request.approved:
+        raise HTTPException(409, "Project glossary binding requires authorization")
+    from scripts.routers.neologism import bind_project_neologism_glossary, ProjectGlossaryBindingRequest
+    return await bind_project_neologism_glossary(project_id, ProjectGlossaryBindingRequest(glossary_id=request.glossary_id))
 
 
 def get_terminology_service(batch=Depends(get_batch_service)):

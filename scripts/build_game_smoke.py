@@ -1,6 +1,8 @@
 """Inspect packaged game adapter modules before release runtime checks."""
 
 REQUIRED_FROZEN_GAME_ADAPTER_MODULES = (
+    "scripts.core.game_adapters.probably_stolen",
+    "scripts.core.game_adapters.probably_stolen_discovery",
     "scripts.core.game_adapters.project_zomboid",
     "scripts.core.game_adapters.rimworld",
     "scripts.core.game_adapters.rimworld_text",

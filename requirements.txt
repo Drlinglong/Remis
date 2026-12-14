@@ -42,3 +42,7 @@ sqlmodel
 sqlalchemy[asyncio]
 aiosqlite
 pytest-asyncio
+
+# Static managed Mod inspection; never loads community assemblies.
+dnfile==0.18.0
+dncil==1.0.2

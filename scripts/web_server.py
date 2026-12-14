@@ -176,6 +176,16 @@ def setup_app_routers():
     
     from scripts.routers import game_support, agent_game_support, translation_packages, mars_pipeline, mars_archive_recovery, translation_collections, agent_mars_base_patch
     app.include_router(game_support.router)
+    from scripts.routers import agent_probably_stolen
+    app.include_router(agent_probably_stolen.router)
+    from scripts.routers import agent_probably_stolen_managed
+    app.include_router(agent_probably_stolen_managed.router)
+    from scripts.routers import agent_provider_reasoning
+    app.include_router(agent_provider_reasoning.router)
+    from scripts.routers import agent_probably_stolen_install
+    app.include_router(agent_probably_stolen_install.router)
+    from scripts.routers import agent_probably_stolen_review
+    app.include_router(agent_probably_stolen_review.router)
     app.include_router(agent_game_support.router)
     app.include_router(translation_packages.router)
     app.include_router(translation_collections.router)

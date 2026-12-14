@@ -19,10 +19,11 @@ class AgentJobPlanRequest(BaseModel):
     api_provider: str = "lm_studio"
     model: str = "local-model"
     batch_size_limit: Optional[int] = None
-    concurrency_limit: Optional[int] = 1
+    concurrency_limit: Optional[int] = Field(default=10, ge=1, le=100)
     rpm_limit: Optional[int] = 40
     use_resume: bool = False
     use_main_glossary: bool = True
+    selected_glossary_ids: List[int] = Field(default_factory=list, max_length=100)
     translation_context_mode: Literal["none", "glossaries", "archive"] = "archive"
     context_release_id: Optional[str] = None
     stale_choice: Optional[str] = None
@@ -51,6 +52,10 @@ class AgentJobPlanRequest(BaseModel):
                 for item in value
             ]
         return value
+
+
+class AgentRetryRequest(BaseModel):
+    concurrency_limit: Optional[int] = Field(default=None, ge=1, le=100)
 
 
 class AgentJobStartRequest(BaseModel):
@@ -147,6 +152,7 @@ class AgentJobResponse(BaseModel):
         "queued",
         "running",
         "awaiting_approval",
+        "cancelling",
         "completed",
         "partial_failed",
         "failed",

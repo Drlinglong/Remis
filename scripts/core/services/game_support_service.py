@@ -6,6 +6,7 @@ from scripts.core.game_adapters.registry import game_capabilities, resource_adap
 from scripts.core.services.game_language_policy import supported_language_codes
 from scripts.core.services import mars_translation_package
 from scripts.core.services.mars_game_support import csv_contract, inspect_csv_support
+from scripts.core.services.probably_stolen_game_support import probably_stolen_delivery_support
 
 
 def get_game_support(game_id: str) -> dict:
@@ -14,6 +15,8 @@ def get_game_support(game_id: str) -> dict:
         raise ValueError(f"Unknown game: {game_id}")
     adapter = resource_adapter(game_id)
     formats = {
+        "probably_stolen": ["Native Localization/<locale>.csv; headerless first-comma key/value",
+                            "Reviewed CLR embedded JSON and IL string literals via managed preparation"],
         "project_zomboid": ["Translate JSON string maps", "restricted literal Lua-table TXT"],
         "rimworld": ["Keyed", "DefInjected", "Strings", "known translatable Defs fields", "rulesStrings"],
         "surviving_mars": [
@@ -23,6 +26,10 @@ def get_game_support(game_id: str) -> dict:
         ],
     }
     limitations = {
+        "probably_stolen": ["DLL candidates require static inspection and explicit selection; identifiers are not translation targets.",
+                            "Managed companion supports selected JSON resource readers and IL methods; cached fields require reviewed static roots. Generic methods, static constructors, native DLLs and unsupported serializers retain gaps.",
+                            "Third-party translations.json hooks require separate runtime verification.",
+                            "Official languages are en, zh-CN, de, ja, ru, fr, es, pl. Internal it/ko/ptBR slots are not official support."],
         "project_zomboid": ["Unknown/nested JSON shapes and Lua expressions are diagnosed, not executed.",
                             "Hard-coded Lua strings and special media formats are not covered."],
         "rimworld": ["Unknown fields, inheritance, PatchOperation and conditional dependencies need review.",
@@ -37,13 +44,14 @@ def get_game_support(game_id: str) -> dict:
     mars_languages = supported_language_codes(game_id) if game_id == "surviving_mars" else []
     return {
         "game_id": game_id, "capabilities": game_capabilities(game_id),
+        **({"supported_language_codes": supported_language_codes(game_id)} if game_id == "probably_stolen" else {}),
         **({"supported_language_codes": mars_languages,
             "game_language_tokens": {code: mars_translation_package.LANGUAGE_NAMES[code]
                                      for code in mars_languages}}
            if game_id == "surviving_mars" else {}),
         "formats": formats.get(game_id, ["Paradox localization YAML"]),
         "output_kind": "independent_translation_mod" if adapter else ("csv_files" if special else "paradox_mod"),
-        "export_mode": "manual_install" if adapter else ("local_files" if special else "paradox_deployment"),
+        "export_mode": "approved_translation_mod" if game_id == "probably_stolen" else "manual_install" if adapter else ("local_files" if special else "paradox_deployment"),
         "language_folders": ({item["code"]: adapter.language_folder(item) for item in LANGUAGES.values()}
                              if adapter else {}),
         "shell_languages_supported": not special,
@@ -101,6 +109,7 @@ def get_game_support(game_id: str) -> dict:
             "source_copy_includes_all_assets": True, "original_archive_read_only": True,
             "review_required": True, "overlay_requires_reviewed_runtime_profile": True,
         }} if game_id == "surviving_mars" else {}),
+        **(probably_stolen_delivery_support() if game_id == "probably_stolen" else {}),
         "source_files_read_only": True,
         "workflow_modes": ["initial", "incremental"],
         "incremental_checkpoint_resume_supported": False,

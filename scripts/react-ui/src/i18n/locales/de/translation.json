@@ -1022,6 +1022,7 @@
   "project_management.tabs_kanban": "Aufgaben-Kanban",
   "project_management.tabs_history": "Projektverlauf",
   "project_management.tabs_overview": "Statusübersicht",
+  "project_management.tabs_publishing_assets": "Veröffentlichungsmaterial",
   "project_management.tooltip_refresh": "Wenn Sie Dateien in den Quell- oder Übersetzungsverzeichnissen hinzugefügt oder entfernt haben, können Sie die Dateiliste hier aktualisieren.",
   "project_management.tooltip_archive": "Projekt archivieren. Archivierte Projekte können in den Projektarchiven eingesehen oder wieder in den aktiven Status versetzt werden.",
   "project_management.tooltip_manage_paths": "Von Remis übersetzte Mods werden automatisch dem Übersetzungsverzeichnis hinzugefügt. Sie können diese Schaltfläche auch verwenden, um Übersetzungsverzeichnisse manuell hinzuzufügen (z. B. Hinzufügen vorhandener Übersetzungsdateien von Ihrer Festplatte). Ein Projekt kann mehr als ein Übersetzungsverzeichnis haben.",

@@ -28,4 +28,23 @@ describe('Remis for Codex install prompt', () => {
     expect(writeText).toHaveBeenCalledOnce()
     expect(writeText).toHaveBeenCalledWith(installPrompt)
   })
+
+  it('cleans up the clipboard fallback and restores focus when copying fails', async () => {
+    const textarea = { setAttribute: vi.fn(), style: {}, select: vi.fn(), remove: vi.fn() }
+    const focus = vi.fn()
+    vi.stubGlobal('document', {
+      activeElement: { focus },
+      createElement: vi.fn(() => textarea),
+      body: { appendChild: vi.fn() },
+      execCommand: vi.fn(() => false),
+    })
+    try {
+      await expect(copyText(installPrompt, {})).rejects.toThrow('Clipboard copy failed')
+      expect(textarea.value).toBe(installPrompt)
+      expect(textarea.remove).toHaveBeenCalledOnce()
+      expect(focus).toHaveBeenCalledOnce()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 })

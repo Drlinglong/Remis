@@ -147,7 +147,7 @@ def job_allowed_actions(
     agent_managed: bool = True,
 ) -> list[str]:
     """Expose only actions backed by an Agent registry record."""
-    actions = ["poll"] if status in {"queued", "running"} else []
+    actions = ["poll"] if status in {"queued", "running", "cancelling", "awaiting_approval"} else []
     if agent_managed and status in {"failed", "partial_failed", "interrupted"}:
         actions.append("retry")
     if status == "completed":

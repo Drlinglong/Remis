@@ -1,6 +1,13 @@
+import { normalizeLocale } from './i18n/locales'
+
 export const SITE_BASE = '/Remis/'
 
 export const links = {
+  batchGuide: 'https://github.com/Drlinglong/Remis/blob/main/.agents/skills/remis-native-batch/SKILL.md',
+  glossaryGuideEn: 'https://github.com/Drlinglong/Remis/blob/main/docs/en/glossary/overview.md',
+  stolenGuideEn: 'https://github.com/Drlinglong/Remis/blob/main/.agents/skills/remis-agent/references/probably-stolen.md',
+  glossaryGuide: 'https://github.com/Drlinglong/Remis/blob/main/docs/zh/user-guides/glossary.md',
+  stolenGuide: 'https://github.com/Drlinglong/Remis/blob/main/docs/zh/user-guides/probably-stolen.md',
   github: 'https://github.com/Drlinglong/Remis',
   aventine: 'https://github.com/Drlinglong/remis-aventine',
   aventineSite: 'https://drlinglong.github.io/remis-aventine/',
@@ -10,6 +17,7 @@ export const links = {
   aventineTournament: 'https://github.com/Drlinglong/remis-aventine/blob/main/docs/zh/developer/first_remis_tournament_2026-07-16.md',
   aventineJudgeComparison: 'https://github.com/Drlinglong/remis-aventine/blob/main/docs/zh/developer/judge_provider_comparison_2026-07-15.md',
   releases: 'https://github.com/Drlinglong/Remis/releases/latest',
+  newIssue: 'https://github.com/Drlinglong/Remis/issues/new',
   issue132: 'https://github.com/Drlinglong/Remis/issues/132',
   discussions: 'https://github.com/Drlinglong/Remis/discussions',
   documentation: 'https://github.com/Drlinglong/Remis/tree/main/docs',
@@ -24,15 +32,20 @@ export const links = {
 
 export const pages = [
   { key: 'home', label: 'Product', path: '' },
-  { key: 'codex', label: 'Use with Codex', path: 'codex/' },
+  { key: 'features', label: 'Features', path: 'features/' },
+  { key: 'codex', label: 'Use with an AI Agent', path: 'codex/' },
   { key: 'engineering', label: 'AI Engineering', path: 'engineering/' },
   { key: 'aventine', label: 'Aventine', href: links.aventineSite },
   { key: 'guide', label: 'Beginner Guide', path: 'guide/' },
   { key: 'roadmap', label: 'Roadmap', path: 'roadmap/' },
 ]
 
-export function sitePath(path = '') {
-  return `${import.meta.env?.BASE_URL ?? SITE_BASE}${path}`
+export function sitePath(path = '', search = globalThis.location?.search) {
+  const base = import.meta.env?.BASE_URL ?? SITE_BASE
+  const locale = normalizeLocale(new URLSearchParams(search).get('lang'))
+  if (!locale || path.startsWith('assets/')) return base + path
+  const [route, hash] = path.split('#')
+  return base + route + '?lang=' + locale + (hash ? '#' + hash : '')
 }
 
 export function navigationHref(page) {
@@ -48,8 +61,11 @@ export function pageFromPath(pathname, base = SITE_BASE) {
   const relative = pathname.startsWith(normalizedBase)
     ? pathname.slice(normalizedBase.length)
     : pathname.replace(/^\//, '')
-  const segment = relative.split('/').filter(Boolean)[0] ?? ''
+  const route = relative.replace(/(?:^|\/)index\.html$/, '').replace(/\/$/, '')
+  if (route === 'engineering/aventine') return 'aventine'
+  const segment = route
 
+  if (segment === 'features') return 'features'
   if (segment === 'engineering') return 'engineering'
   if (segment === 'aventine') return 'aventine'
   if (segment === 'codex') return 'codex'
@@ -58,15 +74,6 @@ export function pageFromPath(pathname, base = SITE_BASE) {
   if (segment === '404.html') return 'notFound'
   return segment === '' || segment === 'index.html' ? 'home' : 'notFound'
 }
-
-// Verified 2026-09-09 via the GitHub Releases API: 41 public releases and
-// 628 cumulative public release-asset downloads. Downloads use a durable band.
-export const proofPoints = [
-  { value: '8,000+', label: 'Workshop reach', note: 'users and subscribers reached by released localization work' },
-  { value: '41', label: 'Public releases', note: 'a maintained Windows desktop product, not a one-off demo' },
-  { value: '600+', label: 'Installer downloads', note: 'public GitHub release downloads across shipped versions' },
-  { value: '120+', label: 'Tracked test files', note: 'backend, workflow, validation, and frontend regression coverage' },
-]
 
 export const pipeline = [
   { index: '01', name: 'Parse', detail: 'Preserve Paradox keys, variables, tags, and encoding.' },
@@ -312,7 +319,7 @@ export const guideSteps = [
     title: 'Translate and validate',
     summary: 'Remis sends text in batches, injects relevant terminology, validates the result, and reports anything that needs attention.',
     action: 'Understand the workflow',
-    href: sitePath('engineering/'),
+    get href() { return sitePath('engineering/') },
   },
   {
     number: '05',
@@ -344,39 +351,122 @@ export const guideQuestions = [
 
 export const roadmapPhases = [
   {
+    version: 'v1.0.0',
+    date: '2025-08-14',
     status: 'Shipped',
-    title: 'Release-grade localization workflow',
-    version: 'v3.0.5',
-    summary: 'Project management, glossary-aware translation, validation, incremental reuse, proofreading, deployment, and Windows packaging.',
+    title: 'Batch mod translation',
+    summary: 'Remis could translate all localization files in a Paradox mod at once, with custom glossaries and original text as a fallback.',
   },
   {
+    version: 'v1.1.0',
+    date: '2025-10-06',
     status: 'Shipped',
-    title: 'Deeper quality and context systems',
-    version: 'v3.0.6',
-    summary: 'Project glossary binding, validation sidecars, stronger proofreading boundaries, neologism workflows, and safer recovery paths.',
+    title: 'Portable command-line tool',
+    summary: 'The portable Windows package launched without Python setup. Remis added Paradox syntax checks after translation and support for more AI services.',
   },
   {
+    version: 'v1.2.0',
+    date: '2025-10-21',
     status: 'Shipped',
-    title: 'Contextual, session-based Help Copilot',
+    title: 'Structured translation output',
+    summary: 'Remis began validating AI output as JSON and checking each game’s formatting tags. Glossaries and the mod cache moved to SQLite.',
+  },
+  {
+    version: 'v2.0.0',
+    date: '2026-01-04',
+    status: 'Preview release',
+    title: 'First desktop interface preview',
+    summary: 'Remis’s first graphical desktop app shipped as a technical preview with a Windows installer, glossary management, and side-by-side translation review.',
+  },
+  {
+    version: 'v3.0.0',
+    date: '2026-04-24',
+    status: 'Preview release',
+    title: 'Project-based translation preview',
+    summary: 'The 3.0 preview rebuilt the desktop workflow around projects, with guided first translations, change tracking, and incremental translation for mod updates.',
+  },
+  {
+    version: 'v3.0.4',
+    date: '2026-06-01',
+    status: 'Shipped',
+    title: 'Interface in 11 languages',
+    summary: 'Remis expanded its desktop interface from three languages to eleven.',
+  },
+  {
+    version: 'v3.0.7',
+    date: '2026-07-20',
+    status: 'Shipped',
+    title: 'Neologism Tribunal',
+    summary: 'Find new terms in a mod’s source text, review them alongside the original wording, and add approved terms to the project glossary.',
+  },
+  {
+    version: 'v3.1.0',
+    date: '2026-07-30',
+    status: 'Shipped',
+    title: 'Task Center and Model Arena',
+    summary: 'Track long-running jobs across pages in Task Center. In Model Arena, compare models on your mod’s text and vote before seeing their names.',
+  },
+  {
+    version: 'v3.1.1',
+    date: '2026-08-01',
+    status: 'Shipped',
+    title: 'Steam Workshop release preparation',
+    summary: 'Prepare a cover and preview your BBCode description for Steam Workshop. Save revisions and choose which versions to publish manually on Steam.',
+  },
+  {
+    version: 'v3.1.7',
+    date: '2026-08-28',
+    status: 'Shipped',
+    title: 'Official translation libraries',
+    summary: 'Build reference libraries from supported Paradox games installed through Steam. Reuse official translations when the key, source text, and both languages match.',
+  },
+  {
+    version: 'v3.1.7-agent-preview.1',
+    date: '2026-08-30',
+    status: 'Preview release',
+    title: 'Plan a translation in chat',
+    summary: 'Tell the built-in Copilot which mod to translate and into which languages. Review the plan and approve it before work begins.',
+  },
+  {
     version: 'v3.2.0',
-    summary: 'Route-aware help, packaged product knowledge, persistent sessions, agent-selected read tools, and a floating assistant across the app.',
-  },
-  {
+    date: '2026-09-08',
     status: 'Shipped',
-    title: 'Approval-gated localization workflows',
-    version: 'v3.2.0',
-    summary: 'PydanticAI turns user intent into typed workflow plans. Remis validates, previews, and waits for inline approval before handing off work.',
+    title: 'Project Archive and Copilot',
+    summary: 'Copilot joined the stable release. The archive links characters and events to their sources, giving translators context across files.',
   },
   {
+    version: 'v3.2.1',
+    date: '2026-09-25',
     status: 'Shipped',
-    title: 'Translation recipe benchmark foundation',
-    version: 'Aventine V0',
-    summary: 'Frozen fixtures, hard vetoes, pairwise judging, metric alignment, and a recorded four-recipe Remis tournament.',
+    title: 'Surviving Mars mod localization',
+    summary: 'Import mod archives for Surviving Mars and Surviving Mars: Relaunched. Export one multilingual package as a translation add-on or a complete mod copy.',
   },
   {
-    status: 'Research track',
-    title: 'Translation QA Copilot',
-    version: 'QA agent',
-    summary: 'Read-only format, terminology, parent-child context, glossary, and style assessment with evidence, confidence, and no silent mutation.',
+    version: 'v3.3.0',
+    date: '2026-10-09',
+    status: 'Shipped',
+    title: 'Batch API',
+    summary: 'An Agent can submit a batch to OpenAI or OpenRouter. Once the job ID is saved, you can shut down your PC and collect the results later.',
+  },
+  {
+    version: 'v3.4.0',
+    date: '2026-10-19',
+    status: 'Shipped',
+    title: 'Word order can change without breaking the formatting',
+    summary: 'Independent variables and whole styled phrases can move with the translation. Remis still checks for missing variables, broken nesting and misplaced tags.',
+  },
+  {
+    version: 'v3.5.0',
+    date: '2026-11-25',
+    status: 'Shipped',
+    title: 'Built-in glossaries and shell language updates',
+    summary: 'Surviving Mars and Probably Stolen now come with glossaries. Victoria 3 can reuse a verified translation when updating a mod that uses another language slot.',
+  },
+  {
+    version: 'v3.6.0',
+    date: '2026-12-11',
+    status: 'Shipped',
+    title: 'Basalt · Strata',
+    summary: 'On supported hardware, run a local model with Basalt or Strata to translate mods on your own PC.',
   },
 ]

@@ -1,4 +1,5 @@
 import { EngineeringPage } from './pages/EngineeringPage'
+import { FeaturesPage } from './pages/FeaturesPage'
 import { GuidePage } from './pages/GuidePage'
 import { HomePage } from './pages/HomePage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -8,6 +9,7 @@ import { CodexPage } from './pages/CodexPage'
 
 const pageComponents = {
   home: HomePage,
+  features: FeaturesPage,
   engineering: EngineeringPage,
   aventine: AventinePage,
   codex: CodexPage,

@@ -43,6 +43,7 @@ from scripts.core.feature_policy import apply_translation_request_policy
 from scripts.routers.provider_runtime import provider_task_fields, resolve_runtime_or_400
 from scripts.core.neologism_manager import neologism_manager
 from scripts.core.services.incremental_result_service import build_incremental_task_result
+from scripts.core.services.project_import_policy import ExternalProjectReferenceError, ProjectSourceBlockedError
 from scripts.utils.system_utils import sanitize_for_json
 from scripts.utils.validation_logger import ValidationLogger
 
@@ -116,6 +117,10 @@ async def create_project(request: CreateProjectRequest):
             import_mode=request.import_mode,
         )
         return {"status": "success", "project": project}
+    except ExternalProjectReferenceError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except ProjectSourceBlockedError as exc:
+        raise HTTPException(status_code=400, detail=f"{exc} {exc.diagnostics[0]['message']}") from exc
     except HTTPException:
         raise
     except Exception as e:

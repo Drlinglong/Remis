@@ -1019,6 +1019,7 @@
   "project_management.tabs_kanban": "Görev Kanbanı",
   "project_management.tabs_history": "Proje geçmişi",
   "project_management.tabs_overview": "Durum Genel Bakışı",
+  "project_management.tabs_publishing_assets": "Yayın materyalleri",
   "project_management.tooltip_refresh": "Kaynak veya çeviri çıktı dizinlerinde dosya eklediyseniz veya kaldırdıysanız, dosya listesini buradan yenileyebilirsiniz",
   "project_management.tooltip_archive": "Projeyi arşivleyin. Arşivlenen projeler Proje Arşivleri'nde görüntülenebilir veya aktif duruma geri yüklenebilir.",
   "project_management.tooltip_manage_paths": "Remis tarafından çevrilen modlar otomatik olarak çeviri çıktı dizinine eklenir. Ayrıca bu düğmeyi çeviri dizinlerini manuel olarak eklemek için de kullanabilirsiniz (örneğin, diskinizden mevcut çeviri dosyalarını eklemek). Bir projenin birden fazla çeviri dizini olabilir.",

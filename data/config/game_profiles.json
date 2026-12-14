@@ -243,5 +243,28 @@
         "strip_pl_diacritics": false,
         "prompt_preset": "RIMWORLD",
         "format_adapter_id": "rimworld"
+    },
+    "10": {
+        "id": "probably_stolen",
+        "name": "Probably Stolen (深空当铺)",
+        "supported_language_keys": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "8",
+            "10"
+        ],
+        "official_language_codes": ["zh-CN", "en", "de", "ja", "ru", "fr", "es", "pl"],
+        "official_language_note": "Official supported languages confirmed from the Steam language list supplied by the user on 2026-10-30. Internal it/ko/ptBR locale registrations are not official language support.",
+        "source_localization_folder": ".",
+        "official_localization_globs": [],
+        "protected_items": [],
+        "encoding": "utf-8",
+        "strip_pl_diacritics": false,
+        "prompt_preset": "PROBABLY_STOLEN",
+        "format_adapter_id": "probably_stolen"
     }
 }

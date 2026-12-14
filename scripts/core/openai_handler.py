@@ -1,5 +1,6 @@
 # scripts/core/openai_handler.py
 from openai import OpenAI
+from scripts.core.services.probably_stolen_batch_diagnostics import completion_budget, apply_request_budget
 
 from scripts.app_settings import get_api_key
 from scripts.core.base_handler import BaseApiHandler
@@ -17,7 +18,7 @@ class OpenAIHandler(BaseApiHandler):
 
     def _apply_reasoning_to_openai_kwargs(self, kwargs: dict) -> dict:
         request = super()._apply_reasoning_to_openai_kwargs(kwargs)
-        return prepare_chat_request(self.provider_name, request)
+        return apply_request_budget(prepare_chat_request(self.provider_name, request))
 
     def initialize_client(self):
         """
@@ -57,7 +58,7 @@ class OpenAIHandler(BaseApiHandler):
                     {"role": "system", "content": "You are a professional translator for game mods."},
                     {"role": "user", "content": prompt}
                 ],
-                "max_completion_tokens": 4000,
+                "max_completion_tokens": completion_budget(4000),
             }
             response = client.chat.completions.create(
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
@@ -76,7 +77,7 @@ class OpenAIHandler(BaseApiHandler):
                 {"role": "system", "content": BATCH_ENVELOPE_SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},
             ],
-            "max_completion_tokens": 4000,
+            "max_completion_tokens": completion_budget(4000),
             "response_format": translation_response_format(expected_count),
         }
         response = client.chat.completions.create(

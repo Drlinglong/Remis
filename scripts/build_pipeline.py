@@ -20,7 +20,8 @@ try:
     PYINSTALLER_GAME_ADAPTER_ARGS = "--collect-submodules scripts.core.game_adapters"
     PYINSTALLER_GAME_ADAPTER_FACTORY_ARGS = (
         "--hidden-import scripts.core.game_adapters.project_zomboid "
-        "--hidden-import scripts.core.game_adapters.rimworld"
+        "--hidden-import scripts.core.game_adapters.rimworld "
+        "--hidden-import scripts.core.game_adapters.probably_stolen"
     )
     PYINSTALLER_GAME_VALIDATOR_ARGS = "--hidden-import scripts.utils.surviving_mars_validator"
 except ModuleNotFoundError:
@@ -31,7 +32,8 @@ except ModuleNotFoundError:
     PYINSTALLER_GAME_ADAPTER_ARGS = "--collect-submodules scripts.core.game_adapters"
     PYINSTALLER_GAME_ADAPTER_FACTORY_ARGS = (
         "--hidden-import scripts.core.game_adapters.project_zomboid "
-        "--hidden-import scripts.core.game_adapters.rimworld"
+        "--hidden-import scripts.core.game_adapters.rimworld "
+        "--hidden-import scripts.core.game_adapters.probably_stolen"
     )
     PYINSTALLER_GAME_VALIDATOR_ARGS = "--hidden-import scripts.utils.surviving_mars_validator"
 
@@ -196,7 +198,8 @@ def backend_seed_add_data_args(project_root, seed_main, seed_projects):
     """Build the required PyInstaller arguments for database and demo seeds."""
     return (
         f'--add-data "{seed_main};data" --add-data "{seed_projects};data" '
-        f'{steam_workshop_demo_add_data_arg(project_root)} {bundled_glossary_add_data_args(project_root)}'
+        f'{steam_workshop_demo_add_data_arg(project_root)} {bundled_glossary_add_data_args(project_root)} '
+        f'--add-data "{Path(project_root) / "data" / "probably_stolen_companion"};data/probably_stolen_companion"'
     )
 
 def print_step(step_name):
@@ -538,6 +541,7 @@ def pyinstaller_command(env_pyinstaller, add_data_args, web_server_script):
         f'{PYINSTALLER_GAME_ADAPTER_ARGS} '
         f'{PYINSTALLER_GAME_ADAPTER_FACTORY_ARGS} '
         f'{PYINSTALLER_GAME_VALIDATOR_ARGS} '
+        f'--collect-submodules dnfile --collect-submodules dncil '
         f'--hidden-import google.genai --hidden-import openai '
         f'{PYINSTALLER_AI_ARGS} '
         f'--hidden-import pypinyin --hidden-import pypinyin.seg --hidden-import pypinyin.style '

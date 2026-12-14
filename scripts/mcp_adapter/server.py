@@ -77,7 +77,10 @@ def _checked_id(value: str, kind: str) -> str:
     )
 
 
-class RemisMcpTools:
+from scripts.mcp_adapter.workflow_tools import WorkflowTools
+
+
+class RemisMcpTools(WorkflowTools):
     """Focused tool handlers over an injectable Agent API client."""
 
     def __init__(self, api: AgentApiClient) -> None:
@@ -246,6 +249,16 @@ def create_server(client: AgentApiClient | None = None) -> MCPServer:
         (tools.remis_create_translation_plan, PLAN_ONLY),
         (tools.remis_start_approved_plan, APPROVED_WRITE),
         (tools.remis_get_job, READ_ONLY),
+        (tools.remis_inspect_mod, READ_ONLY),
+        (tools.remis_inspect_managed_mod, READ_ONLY),
+        (tools.remis_managed_candidates, READ_ONLY),
+        (tools.remis_plan_managed_project, PLAN_ONLY),
+        (tools.remis_prepare_managed_project, APPROVED_WRITE),
+        (tools.remis_plan_project, PLAN_ONLY),
+        (tools.remis_create_project, APPROVED_WRITE),
+        (tools.remis_job_artifacts, READ_ONLY),
+        (tools.remis_plan_native_overlay_export, PLAN_ONLY),
+        (tools.remis_export_native_overlay, APPROVED_WRITE),
     )
     for handler, tool_annotations in registrations:
         server.tool(annotations=tool_annotations, structured_output=True)(handler)

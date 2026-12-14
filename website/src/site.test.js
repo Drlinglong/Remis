@@ -11,9 +11,9 @@ import {
   productLayers,
   roadmapPhases,
   SITE_BASE,
+  sitePath,
   workflowDiagrams,
   pages,
-  proofPoints,
 } from './site'
 
 describe('pageFromPath', () => {
@@ -21,8 +21,12 @@ describe('pageFromPath', () => {
     ['/Remis/', 'home'],
     ['/Remis/index.html', 'home'],
     ['/Remis/engineering/', 'engineering'],
+    ['/Remis/engineering/aventine/', 'aventine'],
+    ['/Remis/guide/index.html', 'guide'],
+    ['/Remis/guide/missing', 'notFound'],
     ['/Remis/aventine/', 'aventine'],
     ['/Remis/codex/', 'codex'],
+    ['/Remis/features/', 'features'],
     ['/Remis/guide/', 'guide'],
     ['/Remis/roadmap/', 'roadmap'],
     ['/Remis/not-a-page/', 'notFound'],
@@ -34,7 +38,7 @@ describe('pageFromPath', () => {
 describe('Codex product entry', () => {
   it('publishes a dedicated product route without replacing the main product identity', () => {
     expect(pages.find((page) => page.key === 'codex')).toMatchObject({
-      label: 'Use with Codex',
+      label: 'Use with an AI Agent',
       path: 'codex/',
     })
     expect(pages[0].key).toBe('home')
@@ -53,9 +57,10 @@ describe('Codex product entry', () => {
 })
 
 describe('public evidence and navigation', () => {
-  it('publishes the current release evidence snapshot', () => {
-    expect(proofPoints.find((point) => point.label === 'Public releases')?.value).toBe('41')
-    expect(proofPoints.find((point) => point.label === 'Installer downloads')?.value).toBe('600+')
+  it('links the workflows to the operator and user guides', () => {
+    expect(links.batchGuide).toContain('/.agents/skills/remis-native-batch/SKILL.md')
+    expect(links.glossaryGuide).toContain('/user-guides/glossary.md')
+    expect(links.stolenGuide).toContain('/user-guides/probably-stolen.md')
   })
 
   it('routes Aventine navigation to the standalone benchmark site', () => {
@@ -71,10 +76,17 @@ describe('roadmap content', () => {
     expect(roadmapPhases.every((phase) => phase.status && phase.version)).toBe(true)
   })
 
-  it('marks the 3.2.0 Agent layers as shipped', () => {
-    const versionPhases = roadmapPhases.filter((phase) => phase.version === 'v3.2.0')
-    expect(versionPhases).toHaveLength(2)
-    expect(versionPhases.every((phase) => phase.status === 'Shipped')).toBe(true)
+  it('links distinct milestones in publication order, including the Agent preview before stable', () => {
+    const versions = roadmapPhases.map(({ version }) => version)
+    const dates = roadmapPhases.map(({ date }) => Date.parse(date))
+    expect(dates).toEqual([...dates].sort((a, b) => a - b))
+    expect(new Set(versions).size).toBe(versions.length)
+    expect(versions).toEqual(expect.arrayContaining(['v1.0.0', 'v2.0.0', 'v3.0.0', 'v3.4.0', 'v3.5.0']))
+    for (const patch of ['v3.0.5', 'v3.0.6', 'v3.6.1']) expect(versions).not.toContain(patch)
+    const preview = versions.indexOf('v3.1.7-agent-preview.1')
+    expect(roadmapPhases[preview].status).toBe('Preview release')
+    expect(preview).toBeLessThan(versions.indexOf('v3.2.0'))
+    expect(roadmapPhases[versions.indexOf('v3.2.0')].status).toBe('Shipped')
   })
 })
 
@@ -107,5 +119,14 @@ describe('product positioning content', () => {
       result: 'Champion',
     })
     expect(aventineEvidence).toHaveLength(4)
+  })
+})
+
+describe('localized page navigation', () => {
+  it('carries an explicit language to Agent pages without changing assets or leaking other params', () => {
+    expect(sitePath('codex/#batch', '?lang=zh-CN&ref=home')).toMatch(/codex\/\?lang=zh#batch$/)
+    expect(sitePath('assets/review-zh.png', '?lang=zh')).not.toContain('?')
+    expect(sitePath('features/#incremental', '?lang=pl')).toMatch(/features\/\?lang=pl#incremental$/)
+    expect(sitePath('guide/', '?lang=unknown')).not.toContain('?')
   })
 })

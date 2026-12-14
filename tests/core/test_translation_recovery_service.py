@@ -442,6 +442,23 @@ def test_continuation_preserves_checkpoint_owner_and_rejects_config_drift(tmp_pa
         assert continuation["checkpoint_owner_task_id"] == "task-original"
         assert continuation["checkpoint_owner_run_id"] == "task-original"
 
+        request_payload["concurrency_limit"] = 10
+        _, tuned = prepare_initial_recovery(
+            request=request, project={"source_path": str(source_root)},
+            task_id="task-tuned", target_languages=[{"code": "zh-CN", "folder_prefix": "zh-CN-"}],
+        )
+        assert tuned["configuration_snapshot"]["concurrency_limit"] == 10
+        assert tuned["config_fingerprint"] == parent_recovery["config_fingerprint"]
+        assert tuned["output_dir"] == parent_recovery["output_dir"]
+        assert _checkpoint(tuned).compatibility == "compatible"
+
+        with pytest.raises(ValueError, match="configuration changed"):
+            prepare_initial_recovery(
+                request=request, project={"source_path": str(source_root)},
+                task_id="task-new-batch-policy", target_languages=[{"code": "zh-CN", "folder_prefix": "zh-CN-"}],
+                game_profile={"id": "probably_stolen"},
+            )
+
         request_payload["model"] = "model-2"
         try:
             prepare_initial_recovery(
