@@ -45,6 +45,7 @@
   transform: rotate(-5deg);
   transform-origin: 70% 80%;
   padding-bottom: 8cqi;
+  padding-right: 9cqi;
 }
 .leaf--en {
   --edge: #be995a;
@@ -75,16 +76,33 @@
   align-self: center;
 }
 .leaf-heading small { order: 2; }
-.leaf strong { font: 600 7.1cqi/1.05 var(--book); letter-spacing: -.025em; }
+.leaf strong { font: 600 4.95cqi/1.1 var(--book); letter-spacing: -.025em; }
+.leaf strong { text-wrap: balance; }
 .leaf--zh strong { font-size: 6cqi; letter-spacing: .08em; }
 .leaf p {
   margin: 0;
   font: 500 clamp(.86rem,3.2cqi,1.3rem)/1.45 var(--book);
   text-wrap: pretty;
+  overflow-wrap: anywhere;
 }
 .leaf--zh p { font: 400 clamp(.84rem,2.7cqi,1.07rem)/1.6 var(--font-sans); }
-.leaf-foot { font: 400 clamp(.6rem,2cqi,.8rem)/1.35 var(--font-mono); }
-.leaf-foot span { letter-spacing: .14em; }
+.leaf-foot { font: 400 clamp(.61rem,2cqi,.82rem)/1.35 var(--font-sans); flex-wrap: wrap; gap: .2rem 1rem; }
+.leaf-foot b { font-weight: 600; }
+.leaf-foot { max-width: 82%; letter-spacing: .03em; }
+.leaf code { font: 500 .88em/1.35 var(--font-mono); color: var(--ink); }
+.leaf .folio-variable { background: #ac8c4930; border-radius: 2px; }
+.leaf em { font-style: normal; font-weight: 650; }
+.leaf--zh em { color: #8d3426; }
+.leaf--en em { color: #ffab91; }
+.folio-name { border-bottom: 1px dotted var(--ink); }
+.folio-result { border-top: 1px solid #997c50; padding-top: 2.1cqi; }
+.folio-result small { display: block; color: var(--ink); font: 600 clamp(.68rem,2.1cqi,.88rem) var(--font-sans); margin-bottom: 1.1cqi; }
+.folio-result p { font-size: clamp(.98rem,3.6cqi,1.48rem); }
+.folio-result b { color: #f4ce87; }
+@media (prefers-reduced-motion: no-preference) {
+  .folio-result b, .folio-result em { transition: text-shadow .35s ease; }
+  .folio:is(:hover,:focus-visible) .folio-result :is(b,em) { text-shadow: 0 0 .7em #ffc47780; }
+}
 .seal {
   position: absolute;
   width: 17%;
@@ -92,7 +110,7 @@
   border: 3px double #d3ad70;
   border-radius: 50%;
   box-shadow: 0 0 0 3px #2f2517, 0 0 0 5px #cfac6c, 0 6px 10px #180d0499;
-  right: 7%; top: 31%;
+  grid-row: 1 / 2; right: 6%; bottom: 0;
   transform: rotate(9deg);
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -105,5 +123,5 @@
   .folio { width: min(100%,465px); margin: auto; padding: .8rem 0; }
   .leaf--zh { grid-column: 1 / 10; padding-right: 12cqi; }
   .leaf--en { grid-column: 2 / 11; }
-  .seal { right: 2%; width: 15%; top: 32%; }
+  .seal { right: 2%; width: 15%; }
 }

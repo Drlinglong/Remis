@@ -119,7 +119,14 @@ export function FeaturesPage() {
               <div>
                 <p className="feature-entry__access">{access}</p>
                 <p className="feature-entry__summary">{summary}</p>
-                <TextLink href={href} external>Documentation</TextLink>
+                <div className="feature-docs">
+                  <TextLink href={href} external>Documentation</TextLink>
+                  {id === 'projects' && (
+                    <TextLink href={chinese ? links.stolenGuide : links.stolenGuideEn} external>
+                      {chinese ? '深空当铺' : 'Probably Stolen'} · {t('Mod import guide')}
+                    </TextLink>
+                  )}
+                </div>
               </div>
             </article>
           ))}

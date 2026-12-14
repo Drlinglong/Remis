@@ -123,6 +123,8 @@
   margin-block: .5rem 1rem;
 }
 
+.feature-docs { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; }
+
 .feature-entry .text-link {
   color: #674519;
 }

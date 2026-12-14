@@ -423,7 +423,7 @@
   "Wybierz sposób pracy",
   "Aplikacja komputerowa",
   "Glosariusze gier",
-  "W Menedżerze glosariusza możesz przeglądać i edytować 851 terminów z Probably Stolen w ośmiu językach. Import modów wymaga wersji deweloperskiej i zewnętrznego agenta.",
+  "Victoria 3 i Stellaris mają wbudowane słowniki społeczności. Słowniki dla Surviving Mars i Probably Stolen powstały na podstawie oficjalnych tłumaczeń.",
   "Instrukcja importowania modów",
   "Otwórz przewodnik po glosariuszach",
   "Agent zewnętrzny · tylko przez API",
@@ -484,14 +484,13 @@
   "Konfiguracje modeli",
   "Testy formatu na konfigurację",
   "Raporty z porównań parami",
-  "Słownik · import w wersji dev",
   "Zachowane",
   "Zmienione",
   "Nowe",
   "Przykładowa aktualizacja · 1000 wpisów",
   "Wszystkie funkcje",
   "Remis porównuje nową wersję moda z archiwum. W tym przykładzie wystarczy sprawdzić 38 wpisów. Pozostałe 962 zachowają Twoje poprawki.",
-  "Zachowaj spójne imiona we wszystkich wydarzeniach. Terminy specyficzne dla moda wpisz do słownika projektu.",
+  "W każdej obsługiwanej grze agent może zaimportować angielskie terminy i ich tłumaczenia. Edytuj je w menedżerze słowników, a nazwy charakterystyczne dla moda zapisz w słowniku projektu.",
   "Odfiltruj wpisy z ostrzeżeniami, uzupełnij zmienne lub popraw znaczniki i ponów kontrolę przed eksportem.",
   "Sprawdź aktualizację",
   "Przygotuj tłumaczenie",
@@ -530,5 +529,6 @@
   "Sprawdzaj zapisane przebiegi i wyniki poszczególnych wpisów w Centrum zadań. Porównuj anonimowo skonfigurowane modele na tej samej próbce w Arenie modeli.",
   "Środowisko CAT do lokalizacji modów gier",
   "Zarządzaj pamięcią tłumaczeniową, terminologią, korektą i publikacją w lokalnym projekcie. Użyj aplikacji lub powierz obsługiwane zadania agentowi AI.",
-  "Szczegóły funkcji"
+  "Szczegóły funkcji",
+  "Przykład adaptowany"
 ]

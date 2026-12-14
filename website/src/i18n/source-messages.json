@@ -423,7 +423,7 @@
   "Choose a workflow",
   "Desktop app",
   "Game glossaries",
-  "Browse and edit 851 Probably Stolen terms in eight languages in Glossary Manager. Mod import requires the development build and an external agent.",
+  "Victoria 3 and Stellaris come with community glossaries. Surviving Mars and Probably Stolen include reference terms drawn from official translations.",
   "Mod import guide",
   "Open the glossary guide",
   "External agent · API only",
@@ -484,14 +484,13 @@
   "Model configurations",
   "Format checks per configuration",
   "Pairwise reports",
-  "Glossary · Dev import",
   "Reused",
   "Edited",
   "New entries",
   "Example update · 1,000 entries",
   "Explore all features",
   "Compare the new mod with your saved translation. In this example, only 38 entries need attention. Keep the other 962 exactly as you edited them.",
-  "Give a character the same name across events. Set a project term when your mod departs from the base game.",
+  "For any supported game, ask an Agent to import your English terms and translations. Edit them in Glossary Manager and set project-specific names for your mod.",
   "Filter for warnings, fix a missing variable or a broken tag, then run validation again before export.",
   "Check an update",
   "Prepare a translation",
@@ -530,5 +529,6 @@
   "Inspect persisted runs and item-level results in Task Center. Compare configured models anonymously on the same source sample in Model Arena.",
   "A CAT workbench for game mods",
   "Manage translation memory, terminology, review and release in a local project. Choose the desktop workspace or use an AI agent to operate supported workflows.",
-  "Feature details"
+  "Feature details",
+  "Adapted example"
 ]

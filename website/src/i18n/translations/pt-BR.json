@@ -423,7 +423,7 @@
   "Escolha um fluxo de trabalho",
   "Aplicativo para desktop",
   "Glossários de jogos",
-  "No Gerenciador de Glossário, você pode consultar e editar 851 termos de Probably Stolen em oito idiomas. Para importar mods, é preciso usar a versão de desenvolvimento e um agente externo.",
+  "Victoria 3 e Stellaris já incluem glossários da comunidade. Surviving Mars e Probably Stolen trazem glossários de referência extraídos das traduções oficiais.",
   "Guia de importação de mods",
   "Abrir o guia de glossários",
   "Agente externo · somente via API",
@@ -484,14 +484,13 @@
   "Configurações de modelo",
   "Testes de formato por configuração",
   "Relatórios de comparação em pares",
-  "Glossário · importar na versão dev",
   "Reutilizadas",
   "Alteradas",
   "Novas",
   "Exemplo de atualização · 1.000 entradas",
   "Todos os recursos",
   "O Remis compara a nova versão do mod com a anterior. Aqui, só 38 entradas precisam de atenção. As outras 962 mantêm suas correções.",
-  "Mantenha o nome de cada personagem em todos os eventos. Defina termos próprios do mod no glossário do projeto.",
+  "Para qualquer jogo compatível, peça a um agente que importe seus termos em inglês e as traduções. Edite-os no gerenciador de glossários e defina nomes próprios do mod no glossário do projeto.",
   "Filtre os avisos, restaure variáveis ou corrija tags e valide novamente antes de exportar.",
   "Verificar atualização",
   "Preparar tradução",
@@ -530,5 +529,6 @@
   "Consulte execuções salvas e resultados por item na Central de tarefas. Compare os modelos configurados anonimamente na mesma amostra de origem na Arena de modelos.",
   "Um ambiente CAT para mods de jogos",
   "Gerencie memória de tradução, terminologia, revisão e publicação em um projeto local. Use o aplicativo desktop ou opere os fluxos compatíveis com um agente de IA.",
-  "Ver detalhes"
+  "Ver detalhes",
+  "Exemplo adaptado"
 ]

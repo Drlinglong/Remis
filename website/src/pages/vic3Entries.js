@@ -14,10 +14,10 @@ function event(id) {
   return { id, key: key + '.f', zh: pair(source), en: pair(translation) }
 }
 
+// A compact adaptation of event 5. Follow the demo glossary for 蕾姆丝 → Remis.
 export const opening = {
-  key: 'remis_event.1',
-  zh: { title: entry(source, 'remis_event.1.t'), description: entry(source, 'remis_event.1.d') },
-  en: { title: entry(translation, 'remis_event.1.t'), description: entry(translation, 'remis_event.1.d') },
+  zh: '在蕾姆丝的建议下，[Root.GetCountry.GetName]的军队已装备#r 希腊火#!。',
+  en: 'At Remis’s suggestion, [Root.GetCountry.GetName] has armed its troops with #r Greek Fire#!.',
 }
 
 export const demoEvents = [event(2), event(5)]

@@ -3,7 +3,7 @@ import { useI18n } from '../i18n/context'
 import { links, sitePath } from '../site'
 import { Atlas } from './Atlas'
 import monogram from '../../../scripts/react-ui/public/Project Remis.png'
-import { opening } from './vic3Entries'
+import { demoEvents, opening, previewText } from './vic3Entries'
 import './folio.css'
 import { VictoriaDemo } from './VictoriaDemo'
 import { AgentIntroduction, Comparison, EngineeringLinks } from './PlayerGuide'
@@ -40,7 +40,6 @@ function GameIndex() {
                 <span>
                   {locale === 'zh' ? chinese : name}
                   {preview && <small>{t('Preview release')}</small>}
-                  {name === 'Probably Stolen' && <small><a href="#stolen">{t('Glossary · Dev import')}</a></small>}
                 </span>
               </li>
             )
@@ -49,6 +48,18 @@ function GameIndex() {
       </div>
     </section>
   )
+}
+
+function FolioLine({ text, rendered = false }) {
+  const line = rendered ? previewText(text) : text
+  return line.split(/(\[[^\]]+\]|#r |#!|蕾姆丝|Remis|希腊火|Greek Fire|Greece)/g).map((part, index) => {
+    if (index % 2 === 0) return part
+    if (part.startsWith('#')) return rendered ? null : <code key={index}>{part}</code>
+    if (part.startsWith('[')) return <code key={index} className="folio-variable">{part}</code>
+    if (part === 'Greece') return <b key={index}>{part}</b>
+    if (part === 'Remis' || part === '蕾姆丝') return <span className="folio-name" key={index}>{part}</span>
+    return <em key={index}>{part}</em>
+  })
 }
 
 function BilingualFolio() {
@@ -61,11 +72,19 @@ function BilingualFolio() {
             <span>{lang === 'zh' ? t('Chinese source') : t('English translation')}</span>
             <small>{lang === 'zh' ? 'ZH' : 'EN'}</small>
           </div>
-          <strong lang={lang}>{opening[lang].title}</strong>
-          <p lang={lang}>{opening[lang].description}</p>
-          <div className="leaf-foot">
-            <code>{opening.key}</code><span>VICTORIA 3</span>
-          </div>
+          <strong lang={lang}>{demoEvents[1][lang].title}</strong>
+          <p lang={lang}><FolioLine text={opening[lang]} /></p>
+          {lang === 'zh' ? (
+            <div className="leaf-foot">
+              <b><span lang="zh">蕾姆丝</span> → <span lang="en">Remis</span></b>
+              <span>Victoria 3 · {t('Adapted example')}</span>
+            </div>
+          ) : (
+            <div className="folio-result">
+              <small>{t('Game preview')}</small>
+              <p lang="en"><FolioLine text={opening.en} rendered /></p>
+            </div>
+          )}
         </div>
       ))}
       <img className="seal" src={monogram} alt="" />

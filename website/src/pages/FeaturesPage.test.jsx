@@ -24,6 +24,7 @@ describe('feature directory', () => {
       expect(html).toContain('href="#' + id + '"')
       expect(html).toContain('id="' + id + '"')
     }
+    expect(html).toContain(locale === 'zh' ? links.stolenGuide : links.stolenGuideEn)
     expect(html).toContain(links.batchGuide)
     expect(html).toContain(locale === 'zh' ? links.archiveGuideZh : links.archiveGuideEn)
     expect(html).toContain(locale === 'zh' ? links.glossaryGuide : links.glossaryGuideEn)

@@ -110,7 +110,6 @@
 .game-index h2::after { content: ''; flex: 1; height: 1px; background: #d9cfbb; }
 .game-index ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: .85rem; }
 .game-index li { display: flex; gap: .5rem; align-items: center; font: 600 .86rem/1.3 var(--font-sans); }
-.game-index a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
 .game-index img { flex-shrink: 0; border-radius: 5px; }
 .game-index span { overflow-wrap: anywhere; text-wrap: balance; }
 .game-index small { display: block; font-weight: 500; color: var(--seal); margin-top: .12em; }

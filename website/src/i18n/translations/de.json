@@ -423,7 +423,7 @@
   "Arbeitsablauf auswählen",
   "Desktop-App",
   "Spielglossare",
-  "Im Glossar-Manager kannst du 851 Begriffe aus Probably Stolen in acht Sprachen durchsuchen und bearbeiten. Für den Mod-Import brauchst du die Entwicklungsversion und einen externen Agenten.",
+  "Für Victoria 3 und Stellaris sind Community-Glossare enthalten. Die Referenzglossare für Surviving Mars und Probably Stolen stammen aus offiziellen Übersetzungen.",
   "Anleitung zum Mod-Import",
   "Glossar-Anleitung öffnen",
   "Externer Agent · nur per API",
@@ -484,14 +484,13 @@
   "Modellkonfigurationen",
   "Formatprüfungen pro Konfiguration",
   "Paarvergleiche",
-  "Glossar · Import im Dev-Build",
   "Übernommen",
   "Geändert",
   "Neu",
   "Beispielupdate · 1.000 Einträge",
   "Alle Funktionen",
   "Remis vergleicht die neue Mod mit dem gespeicherten Stand. Hier sind nur 38 Einträge zu bearbeiten. Die übrigen 962 bleiben samt deinen Korrekturen erhalten.",
-  "Ein Name für alle Ereignisse. Eigene Begriffe der Mod legst du im Projektglossar fest.",
+  "Für jedes unterstützte Spiel kann ein Agent englische Begriffe und ihre Übersetzungen importieren. Bearbeite sie in der Glossarverwaltung und lege eigene Namen für deine Mod im Projektglossar fest.",
   "Filtere nach Warnungen, ergänze fehlende Variablen oder korrigiere Tags und prüfe vor dem Export erneut.",
   "Update prüfen",
   "Übersetzung vorbereiten",
@@ -530,5 +529,6 @@
   "Prüfen Sie gespeicherte Läufe und Einzelergebnisse in der Aufgabenzentrale. Vergleichen Sie konfigurierte Modelle anonym anhand desselben Quelltexts in der Modellarena.",
   "Eine CAT-Arbeitsumgebung für Spielmods",
   "Verwalten Sie Translation Memory, Terminologie, Prüfung und Veröffentlichung in einem lokalen Projekt. Nutzen Sie die Desktop-App oder bedienen Sie unterstützte Abläufe über einen KI-Agenten.",
-  "Funktionsdetails"
+  "Funktionsdetails",
+  "Angepasstes Beispiel"
 ]

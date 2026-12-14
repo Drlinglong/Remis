@@ -76,13 +76,13 @@ export function Workflows() {
           <UpdateLedger />
         </article>
         <div className="workflow-pair">
-          <article id="stolen" ref={scrollToFragment}>
+          <article>
             <h3><span>02</span>{t('Game glossaries')}</h3>
-            <p>{t('Give a character the same name across events. Set a project term when your mod departs from the base game.')}</p>
-            <p>{t('Browse and edit 851 Probably Stolen terms in eight languages in Glossary Manager. Mod import requires the development build and an external agent.')}</p>
+            <p>{t('For any supported game, ask an Agent to import your English terms and translations. Edit them in Glossary Manager and set project-specific names for your mod.')}</p>
+            <p>{t('Victoria 3 and Stellaris come with community glossaries. Surviving Mars and Probably Stolen include reference terms drawn from official translations.')}</p>
             <footer>
               <TextLink href={zh ? links.glossaryGuide : links.glossaryGuideEn} external>Open the glossary guide</TextLink>
-              <TextLink href={zh ? links.stolenGuide : links.stolenGuideEn} external>Mod import guide</TextLink>
+              <TextLink href={sitePath('features/#glossary')}>Feature details</TextLink>
             </footer>
           </article>
           <article>

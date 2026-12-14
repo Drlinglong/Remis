@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { demoEvents, excerpt, opening, previewText } from './vic3Entries'
 
 describe('the bundled Victoria 3 example', () => {
-  it('pairs the opening title and description in both languages', () => {
-    expect(opening.zh.title).toBe('风暴的馈赠')
-    expect(opening.en.title).toBe('Gift of the Storm')
-    expect(opening.zh.description).toContain('古罗马信物')
-    expect(opening.en.description).toContain('ancient Roman token')
+  it('keeps the country scope and both color tags in the adapted cover line', () => {
+    for (const lang of ['zh', 'en']) {
+      expect(opening[lang].match(/\[.*?\]|#r |#!/g)).toEqual(['[Root.GetCountry.GetName]', '#r ', '#!'])
+      expect(demoEvents[1][lang].text).toContain(opening[lang].match(/#r .*?#!/)[0])
+    }
+    expect(opening.zh).toContain('蕾姆丝')
+    expect(previewText(opening.en)).toContain('At Remis’s suggestion, Greece')
   })
 
   it.each(demoEvents)('keeps both file views aligned for $key', item => {

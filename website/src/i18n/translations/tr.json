@@ -423,7 +423,7 @@
   "Bir iş akışı seç",
   "Masaüstü uygulaması",
   "Oyun sözlükleri",
-  "Sözlük Yöneticisi’nde Probably Stolen oyununa ait 851 terimi sekiz dilde inceleyebilir ve düzenleyebilirsin. Mod içe aktarmak için geliştirme sürümü ve harici bir ajan gerekir.",
+  "Victoria 3 ve Stellaris için topluluk sözlükleri hazır gelir. Surviving Mars ve Probably Stolen için resmî çevirilerden derlenmiş başvuru sözlükleri bulunur.",
   "Mod içe aktarma kılavuzu",
   "Sözlük kılavuzunu aç",
   "Harici ajan · yalnızca API üzerinden",
@@ -484,14 +484,13 @@
   "Model yapılandırması",
   "Yapılandırma başına biçim denetimi",
   "İkili karşılaştırma raporu",
-  "Sözlük · geliştirme sürümünde içe aktar",
   "Korunan",
   "Değişen",
   "Yeni",
   "Örnek güncelleme · 1.000 kayıt",
   "Tüm özellikleri gör",
   "Remis güncellenen modu kayıtlı sürümle karşılaştırır. Bu örnekte yalnızca 38 kaydı incelemeniz gerekir. Diğer 962 kayıt düzeltmelerinizle birlikte korunur.",
-  "Karakter adlarını olaylar arasında tutarlı tutun. Moda özgü terimleri proje sözlüğüne ekleyin.",
+  "Desteklenen tüm oyunlarda bir ajandan İngilizce terimleri ve çevirilerini içe aktarmasını isteyebilirsiniz. Terimleri sözlük yöneticisinde düzenleyin ve moda özgü adları proje sözlüğüne kaydedin.",
   "Uyarıları filtreleyin, eksik değişkeni veya hatalı etiketi düzeltin ve dışa aktarmadan önce yeniden doğrulayın.",
   "Güncellemeyi incele",
   "Çeviriyi hazırla",
@@ -530,5 +529,6 @@
   "Görev Merkezi’nde kayıtlı çalıştırmaları ve girdi sonuçlarını inceleyin. Model Arenası’nda yapılandırılmış modelleri aynı kaynak örneğinde anonim olarak karşılaştırın.",
   "Oyun modları için CAT çalışma ortamı",
   "Çeviri belleğini, terimleri, incelemeyi ve yayımı yerel bir projede yönetin. Masaüstü uygulamasını kullanın veya desteklenen iş akışlarını bir yapay zekâ ajanıyla yürütün.",
-  "Özellik ayrıntıları"
+  "Özellik ayrıntıları",
+  "Uyarlanmış örnek"
 ]

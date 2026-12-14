@@ -3,7 +3,8 @@
 React/Vite source for the Remis GitHub Pages site.
 
 The home page imports the app monogram and Victoria 3 demo text directly
-from the repository. Its two event examples use the actual Chinese source and
+from the repository. The cover adapts event 5 and follows the project glossary for
+蕾姆丝 → Remis. Its two detailed event examples use the actual Chinese source and
 English translation in `assets/release_demo_content`. The game preview substitutes
 illustrative names locally and makes no model requests. The Agent introduction
 follows the demo, with three copyable requests. The 1,000-entry update is an illustrative
