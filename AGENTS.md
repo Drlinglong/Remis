@@ -86,6 +86,16 @@ change, subject to the user's development scope.
 - Write Git commit messages in English using
   `<type>(<scope>): <subject>`.
 
+## Public documentation during releases
+
+When preparing any Remis release, use the previous published GitHub Release
+for the same channel as the comparison point when available. Proactively review
+and update the [English README](README.md), [Chinese README](docs/README_ZH.md),
+[Russian README](docs/README_RU.md), and the relevant GitHub Pages routes in
+the same release work. Follow the [public documentation check](docs/en/developer/build-release-script-guide.md#public-documentation-check)
+and record what was verified, what changed, and why any of those surfaces
+needed no update in the release PR or handoff.
+
 ## Frontend maintainability
 
 - Treat any production React component or hook above 500 lines as requiring a

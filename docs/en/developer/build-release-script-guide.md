@@ -114,19 +114,34 @@ in `archive/release_notes/README.md`.
 
 ## Public documentation check
 
-- Before release, compare the Highlights and the release candidate with the
-  [English README](../../../README.md), [Chinese README](../../README_ZH.md),
-  [Russian README](../../README_RU.md), and the relevant Pages routes in
-  `website/`. Keep significant capabilities, Agent-only workflows, and game
-  knowledge packs discoverable across those entry points. Check that each
-  description reflects the actual entry point, channel, and supported scope.
-- Follow the [website design contract](../../../website/DESIGN.md) when changing
-  product copy, diagrams, navigation, or localization.
-- Run `npm test`, `npm run lint`, and `npm run build` from `website/` after site
-  changes. The [Pages workflow](../../../.github/workflows/pages.yml) deploys
-  after `website/` or the workflow itself changes on `main`, and also supports
-  manual dispatch. After deployment, check the affected routes and updated
-  language versions on the [live site](https://drlinglong.github.io/Remis/).
+1. For every release, compare the candidate with the tag of the previous
+   published [GitHub Release](https://github.com/Drlinglong/Remis/releases) for
+   the same channel. Review the changes and Highlights for features, workflow
+   changes, removals, compatibility changes, and game or glossary coverage.
+   Confirm the actual entry points and supported scope in the candidate. Check
+   whether each capability ships in the installer, requires an Agent, belongs
+   to Preview, or is available only in development. For a channel's first
+   release, review the candidate directly and record that it is the first.
+2. Check and update the [English README](../../../README.md),
+   [Chinese README](../../README_ZH.md), [Russian README](../../README_RU.md),
+   and relevant GitHub Pages routes as part of release preparation. Review the
+   homepage, feature directory, guides, and roadmap where affected. Read the
+   [website design contract](../../../website/DESIGN.md) and the
+   [site verification notes](../../../website/README.md) before editing Pages.
+   Keep the supported scope consistent across the three READMEs and cover
+   affected copy across all site languages.
+3. Check affected links, download and workflow entry points, images, and version
+   claims against the candidate. For Pages changes, run `npm test`,
+   `npm run lint`, and `npm run build` from `website/` and preview the affected
+   routes as described in the site verification notes. The
+   [Pages workflow](../../../.github/workflows/pages.yml) deploys after changes
+   to `website/` or the workflow itself land on `main`, and also supports manual
+   dispatch. After deployment, check the affected routes and updated language
+   versions on the [live site](https://drlinglong.github.io/Remis/).
+4. In the release PR or handoff, record the previous published tag, candidate
+   revision, documentation updates, and verification results. For each README
+   or Pages surface that needs no change, briefly explain why. Record any live
+   checks that are still pending deployment.
 
 ## Usage
 

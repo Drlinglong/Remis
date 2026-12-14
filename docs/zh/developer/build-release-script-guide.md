@@ -70,15 +70,23 @@ python -m pytest -q tests/test_release_metadata.py
 
 ## 公开文档检查
 
-- 发版前，用主要更新和发布候选版本对照[英文 README](../../../README.md)、
-  [中文 README](../../README_ZH.md)、[俄文 README](../../README_RU.md)和 `website/`
-  中的相关页面，确认这些入口都能找到重要功能、仅可通过 Agent 使用的流程和游戏知识包，
-  并核对实际使用入口、发布通道和支持范围。
-- 官网改版或更新功能文案前，先核对[官网设计契约](../../../website/DESIGN.md)，检查玩家入口、工程证据、各语言的动效与静态呈现。
-- 官网改动后，在 `website/` 运行 `npm test`、`npm run lint` 和 `npm run build`。
-  `main` 上的 `website/` 或 [Pages 工作流](../../../.github/workflows/pages.yml)有变更时，
-  工作流会自动部署，也可手动触发。部署后在[线上官网](https://drlinglong.github.io/Remis/)
-  检查受影响的页面和更新过的语言版本。
+1. 每次发版都把候选版本与同一通道上一次已公开的
+   [GitHub Release](https://github.com/Drlinglong/Remis/releases) 标签对比。结合差异和主要更新，
+   找出新增或移除的功能、流程变化、兼容性变化，以及游戏或词典支持变化。用候选版本核实
+   实际入口和支持范围，明确哪些能力随安装包提供、需要 Agent、处于预览通道或仅在开发版可用。
+   某个通道首次发布时，直接核对候选版本并记录这是该通道首发。
+2. 在本次发版准备中主动核对并按需更新[英文 README](../../../README.md)、
+   [中文 README](../../README_ZH.md)、[俄文 README](../../README_RU.md)和 GitHub Pages 相关页面。
+   按影响范围检查首页、功能目录、指南和路线图。修改官网前先读
+   [官网设计契约](../../../website/DESIGN.md)和[网站验证说明](../../../website/README.md)。
+   三版 README 对支持范围的描述应一致，官网改动应覆盖受影响文案的所有站点语言。
+3. 对照候选版本验证受影响的下载链接、操作入口、图片、其他链接和版本声明。官网有改动时，
+   在 `website/` 运行 `npm test`、`npm run lint` 和 `npm run build`，并按网站验证说明预览相关页面。
+   `website/` 或 [Pages 工作流](../../../.github/workflows/pages.yml)的改动进入 `main` 后，
+   工作流会自动部署，也可手动触发。部署后在[线上官网](https://drlinglong.github.io/Remis/)
+   检查受影响的页面和更新过的语言版本。
+4. 在发版 PR 或交付说明里记录上次发布标签、候选版本提交、文档更新及验证结果。任何一版
+   README 或 Pages 无需更新时，简短说明理由。部署后才能核查的内容也记录下来。
 
 ## 使用方法
 
