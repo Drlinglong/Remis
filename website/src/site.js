@@ -31,6 +31,7 @@ export const links = {
 
 export const pages = [
   { key: 'home', label: 'Product', path: '' },
+  { key: 'features', label: 'Features', path: 'features/' },
   { key: 'codex', label: 'Use with an AI Agent', path: 'codex/' },
   { key: 'engineering', label: 'AI Engineering', path: 'engineering/' },
   { key: 'aventine', label: 'Aventine', href: links.aventineSite },
@@ -61,6 +62,7 @@ export function pageFromPath(pathname, base = SITE_BASE) {
     : pathname.replace(/^\//, '')
   const segment = relative.split('/').filter(Boolean)[0] ?? ''
 
+  if (segment === 'features') return 'features'
   if (segment === 'engineering') return 'engineering'
   if (segment === 'aventine') return 'aventine'
   if (segment === 'codex') return 'codex'

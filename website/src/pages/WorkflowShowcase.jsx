@@ -1,7 +1,8 @@
 import { TextLink } from '../components/SiteShell'
 import { useI18n } from '../i18n/context'
-import { links, sitePath } from '../site'
+import { assetPath, links, sitePath } from '../site'
 import './showcase.css'
+import './workflows.css'
 
 // The locale catalog loads after navigation, when the browser has already sought the fragment.
 function scrollToFragment(node) {
@@ -28,37 +29,77 @@ export function BatchExample() {
   )
 }
 
+function UpdateLedger() {
+  const { t, locale } = useI18n()
+  const counts = [
+    [962, t('Reused')],
+    [26, t('Edited')],
+    [12, t('New entries')],
+  ]
+  return (
+    <figure className="update-ledger">
+      <figcaption>{t('Example update · 1,000 entries')}</figcaption>
+      <div className="update-strip" aria-hidden="true">
+        {counts.map(([count]) => <i key={count} style={{ flex: count }} />)}
+      </div>
+      <dl>
+        {counts.map(([count, label]) => (
+          <div key={count}><dt>{label}</dt><dd>{count.toLocaleString(locale)}</dd></div>
+        ))}
+      </dl>
+    </figure>
+  )
+}
+
 export function Workflows() {
   const { t, locale } = useI18n()
+  const zh = locale === 'zh'
+  const extras = [
+    ['batch', t('Batch API')],
+    ['shell', t('Shell languages')],
+    ['archive', t('Project Archive')],
+    ['workshop', t('Steam Workshop')],
+  ]
   return (
     <section className="workflows" id="workflows" ref={scrollToFragment}>
       <div className="container">
         <div className="workflow-heading">
           <h2>{t('What else can I do with Remis?')}</h2>
+          <TextLink href={sitePath('features/')}>Explore all features</TextLink>
         </div>
-        <div className="workflow-list">
-          <article>
-            <span>01 / {t('Desktop app')}</span>
-            <h3>{t('Game glossaries')}</h3>
+        <article className="workflow-update">
+          <div>
+            <h3><span>01</span>{t('Incremental translation')}</h3>
+            <p>{t('Compare the new mod with your saved translation. In this example, only 38 entries need attention. Keep the other 962 exactly as you edited them.')}</p>
+            <TextLink href={sitePath('features/#incremental')}>Feature details</TextLink>
+          </div>
+          <UpdateLedger />
+        </article>
+        <div className="workflow-pair">
+          <article id="stolen" ref={scrollToFragment}>
+            <h3><span>02</span>{t('Game glossaries')}</h3>
+            <p>{t('Give a character the same name across events. Set a project term when your mod departs from the base game.')}</p>
             <p>{t('Browse and edit 851 Probably Stolen terms in eight languages in Glossary Manager. Mod import requires the development build and an external agent.')}</p>
             <footer>
-              <TextLink href={locale === 'zh' ? links.glossaryGuide : links.glossaryGuideEn} external>Open the glossary guide</TextLink>
-              <TextLink href={locale === 'zh' ? links.stolenGuide : links.stolenGuideEn} external>Mod import guide</TextLink>
+              <TextLink href={zh ? links.glossaryGuide : links.glossaryGuideEn} external>Open the glossary guide</TextLink>
+              <TextLink href={zh ? links.stolenGuide : links.stolenGuideEn} external>Mod import guide</TextLink>
             </footer>
           </article>
           <article>
-            <span>02 / {t('External agent · API only')}</span>
-            <h3>OpenAI Batch</h3>
-            <p>{t('After the provider accepts your job, you can turn off your PC. Retrieve and validate the results later through Remis.')}</p>
-            <footer><TextLink href={sitePath('codex/#batch')}>Ask Codex or Claude Code</TextLink></footer>
-          </article>
-          <article>
-            <span>03 / {t('Desktop app')}</span>
-            <h3>{t('Project Archive')}</h3>
-            <p>{t('Reuse names, places and story events across updates with a versioned record of your sources.')}</p>
-            <footer><TextLink href={locale === 'zh' ? links.archiveGuideZh : links.archiveGuideEn} external>Project Archive</TextLink></footer>
+            <h3><span>03</span>{t('Proofreading')}</h3>
+            <p>{t('Compare the source, AI draft and final text side by side. Keep approved translations for the next update.')}</p>
+            <p>{t('Filter for warnings, fix a missing variable or a broken tag, then run validation again before export.')}</p>
+            <footer>
+              <TextLink href={sitePath('features/#review')}>Feature details</TextLink>
+              <TextLink href={assetPath(zh ? 'review-zh.png' : 'review-en.png')} external>See the proofreading screen</TextLink>
+            </footer>
           </article>
         </div>
+        <nav className="workflow-tools" aria-label={t('Features')}>
+          {extras.map(([id, label]) => (
+            <TextLink key={id} href={sitePath('features/#' + id)}><span>{label}</span></TextLink>
+          ))}
+        </nav>
       </div>
     </section>
   )

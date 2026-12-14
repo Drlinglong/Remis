@@ -8,6 +8,10 @@ const pageMetadata = {
     title: 'AI localization for game mods',
     description: 'Remis translates files in batches, uses your glossary and checks game variables. Reuse previous translations and see what changed with each update.',
   },
+  features: {
+    title: 'Features · Remis',
+    description: 'Explore the Remis CAT workbench for game mods.',
+  },
   engineering: {
     title: 'AI Engineering · Remis',
     description: 'Explore Remis AI engineering through animated workflows, provider-flexible inference, context retrieval, validation boundaries, repair loops, and human review.',

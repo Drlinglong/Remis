@@ -73,7 +73,7 @@ export function VictoriaDemo() {
             {full ? t('Show excerpt') : t('Show full entry')} {full ? '−' : '+'}
           </button>
         </div>
-        <div className="event-files" id="entry">
+        <div className="event-files" id="entry" key={item.id}>
           <FileView label={t('Chinese source')} item={item} language="zh" full={full} />
           <FileView label={t('English translation')} item={item} language="en" full={full} />
         </div>
@@ -84,7 +84,7 @@ export function VictoriaDemo() {
               ? t('The game fills in the country and character names. The color tags move with the title as the word order changes.')
               : t('Three highlighted terms share one color. The game supplies the country name and the file keeps the paragraph break.')}</p>
           </div>
-          <blockquote lang="en" aria-live="polite">
+          <blockquote key={preview} lang="en" aria-live="polite">
             {preview.split(/#r (.*?)#!/g).map((part, i) => i % 2 ? <strong key={i}>{part}</strong> : part)}
           </blockquote>
         </aside>

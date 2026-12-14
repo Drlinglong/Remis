@@ -1,0 +1,134 @@
+.player-agent .container.player-guide-layout,
+.comparison .container.player-guide-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding-block: clamp(3rem, 5.5vw, 5rem);
+}
+
+.agent-notebook {
+  min-width: 0;
+  border: 1px solid #846b3c;
+  background: #261f17;
+  box-shadow: 5px 6px #b49c6f66;
+  color: #fff4df;
+}
+
+.player-agent .agent-notebook-title {
+  max-width: none;
+  margin: 0;
+  padding: .85rem clamp(.85rem, 2.5vw, 1.6rem);
+  border-bottom: 1px solid #5f4c33;
+  color: var(--foil);
+  font: 500 .84rem/1.35 var(--font-mono);
+}
+
+.agent-task-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  padding: .85rem clamp(.85rem, 2.5vw, 1.6rem);
+}
+
+.agent-task-picker button,
+.agent-request-actions button {
+  min-height: 2.75rem;
+  padding: .4rem .75rem;
+  border: 1px solid #a48b5b;
+  color: inherit;
+  background: transparent;
+  font: 600 .86rem/1.25 var(--font-sans);
+  cursor: pointer;
+}
+
+.agent-task-picker button[aria-pressed="true"],
+.agent-task-picker button:hover {
+  background: #efdbac;
+  color: #312219;
+}
+
+.agent-task-picker button:focus-visible,
+.agent-request-actions button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.agent-request {
+  box-sizing: border-box;
+  margin: 0 .45rem .45rem;
+  padding: .9rem clamp(.65rem, 2vw, 1.15rem);
+  background: #fff9ee;
+  color: #302519;
+}
+
+.agent-request blockquote {
+  margin: 0 0 .65rem;
+  font: 500 clamp(1.15rem, 1.7vw, 1.4rem)/1.45 var(--book);
+  overflow-wrap: anywhere;
+}
+
+.agent-request-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  color: #67440e;
+  font-size: .87rem;
+}
+
+.agent-request-actions button:hover {
+  background: #efdbac;
+}
+
+.comparison .text-link {
+  margin-top: 1.35rem;
+}
+
+.player-comparison {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  background: #fffbef;
+  color: #302519;
+  font-size: .91rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.player-comparison tbody th,
+.player-comparison td,
+.player-comparison thead th {
+  padding: .7rem clamp(.45rem, 1.3vw, 1rem);
+  text-align: start;
+  vertical-align: top;
+}
+
+.player-comparison thead td { width: 25%; }
+
+.player-comparison thead {
+  background: #261f17;
+  color: #fff4df;
+}
+
+.player-comparison thead th:last-child { color: var(--foil); }
+
+.player-comparison tbody tr > * {
+  border-bottom: 1px solid #d7c6a6;
+}
+
+.player-comparison tbody th {
+  background: #f4ebd6;
+  color: #624211;
+}
+
+.player-comparison tbody td:last-child {
+  background: #f8edcf;
+}
+
+@media (max-width: 850px) {
+  .player-agent .container.player-guide-layout,
+  .comparison .container.player-guide-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

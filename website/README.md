@@ -2,12 +2,14 @@
 
 React/Vite source for the Remis GitHub Pages site.
 
-The home page imports the app monogram and Victoria 3 demo artwork directly
+The home page imports the app monogram and Victoria 3 demo text directly
 from the repository. Its two event examples use the actual Chinese source and
 English translation in `assets/release_demo_content`. The game preview substitutes
 illustrative names locally and makes no model requests. The Agent introduction
-follows the demo, with a copyable request for a read-only update preview.
-The workflow index links to the Batch guide at `/Remis/codex/#batch`.
+follows the demo, with three copyable requests. The 1,000-entry update is an illustrative
+example, not a benchmark. The feature directory at `/Remis/features/` lists
+workflow access, limitations and documentation. Keep its fragment links stable.
+Check the motion with reduced motion enabled as well as with normal scrolling.
 
 The demo links to the same proofreading screenshots used by the READMEs.
 When the UI changes, recapture both `review-zh.png` and `review-en.png` with
@@ -17,7 +19,7 @@ illustrative draft and final columns show that same text. Never capture user
 data or credentials. The game icons are shared with the [README](../docs/assets/games/SOURCES.md).
 
 When a workflow ships, check its entry point against the release candidate.
-Update the workflow cards, the relevant guides and all three repository READMEs.
+Update the feature directory, homepage, the relevant guides and all three repository READMEs.
 Keep installer support distinct from development-only adapters. For example,
 the 3.6.1 installer includes the Probably Stolen glossary. The new import
 workflow requires a build that advertises the adapter in Agent capabilities.

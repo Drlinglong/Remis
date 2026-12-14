@@ -1,0 +1,55 @@
+@keyframes ink-settle {
+  from { opacity: .5; transform: translateY(.42rem); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes mark-passage {
+  from { background-size: 0% 100%; }
+  to { background-size: 100% 100%; }
+}
+@keyframes draw-rule {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes set-figures {
+  from { opacity: .35; transform: translateY(.22em); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event-files .file-view, .event-result blockquote, .agent-request blockquote {
+    animation: ink-settle .32s ease-out both;
+  }
+  .event-files .file-view + .file-view { animation-delay: .07s; }
+  .event-result blockquote { animation-delay: .12s; }
+  .site--atlas .text-link span[aria-hidden], .game-index img, .site--atlas .button-link,
+  .event-picker button, .agent-task-picker button, .comparison tbody tr {
+    transition: transform .22s ease, background-color .22s ease, color .22s ease;
+  }
+  .site--atlas .text-link:is(:hover,:focus-visible) span[aria-hidden] { transform: translateX(.28em); }
+  .site--atlas .text-link[target]:is(:hover,:focus-visible) span[aria-hidden] { transform: translate(.15em,-.15em); }
+  .site--atlas .button-link:active { transform: translateY(2px); }
+  .game-index li:hover img { transform: translateY(-3px) rotate(-4deg); }
+  .comparison tbody tr:hover { background-color: #ecd9b74d; }
+
+  /* Progress follows the section, without a scroll listener or a hidden initial state for text. */
+  @supports (animation-timeline: view()) {
+    .update-strip, .game-index h2::after {
+      transform-origin: left;
+      animation: draw-rule 1s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+    .update-ledger dd, .pilot dd {
+      animation: set-figures 1s ease-out both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+    .file-view mark {
+      background-image: linear-gradient(#fffdf7, #fffdf7);
+      background-repeat: no-repeat;
+      background-position: right;
+      animation: mark-passage 1s ease-in-out reverse both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 24%;
+    }
+  }
+}

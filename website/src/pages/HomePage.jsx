@@ -9,6 +9,7 @@ import { VictoriaDemo } from './VictoriaDemo'
 import { AgentIntroduction, Comparison, EngineeringLinks } from './PlayerGuide'
 import { Workflows } from './WorkflowShowcase'
 import './home.css'
+import './home-motion.css'
 
 const icons = import.meta.glob('../../../docs/assets/games/*.jpg', { eager: true, import: 'default' })
 const games = [
@@ -19,6 +20,7 @@ const games = [
   ['Europa Universalis IV', '欧陆风云 IV'],
   ['Europa Universalis V', '欧陆风云 V'],
   ['Surviving Mars: Relaunched', '火星求生：重制版'],
+  ['Probably Stolen', '深空当铺'],
   ['RimWorld', '环世界', true],
   ['Project Zomboid', '僵尸毁灭工程', true],
 ]
@@ -35,7 +37,11 @@ function GameIndex() {
             return (
               <li key={name}>
                 <img src={icons['../../../docs/assets/games/' + slug + '.jpg']} width="32" height="32" alt=""/>
-                <span>{locale === 'zh' ? chinese : name}{preview && <small>{t('Preview release')}</small>}</span>
+                <span>
+                  {locale === 'zh' ? chinese : name}
+                  {preview && <small>{t('Preview release')}</small>}
+                  {name === 'Probably Stolen' && <small><a href="#stolen">{t('Glossary · Dev import')}</a></small>}
+                </span>
               </li>
             )
           })}

@@ -23,6 +23,7 @@ describe('pageFromPath', () => {
     ['/Remis/engineering/', 'engineering'],
     ['/Remis/aventine/', 'aventine'],
     ['/Remis/codex/', 'codex'],
+    ['/Remis/features/', 'features'],
     ['/Remis/guide/', 'guide'],
     ['/Remis/roadmap/', 'roadmap'],
     ['/Remis/not-a-page/', 'notFound'],
@@ -115,6 +116,7 @@ describe('localized page navigation', () => {
   it('carries an explicit language to Agent pages without changing assets or leaking other params', () => {
     expect(sitePath('codex/#batch', '?lang=zh-CN&ref=home')).toMatch(/codex\/\?lang=zh#batch$/)
     expect(sitePath('assets/review-zh.png', '?lang=zh')).not.toContain('?')
+    expect(sitePath('features/#incremental', '?lang=pl')).toMatch(/features\/\?lang=pl#incremental$/)
     expect(sitePath('guide/', '?lang=unknown')).not.toContain('?')
   })
 })

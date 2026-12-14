@@ -32,7 +32,13 @@ describe('workflow discovery', () => {
     expect(html.indexOf('id="agent"')).toBeLessThan(html.indexOf('id="workflows"'))
     expect(html).toContain(links.aventineSite)
     expect(html).toContain(links.releases)
-    expect(html).toContain('/codex/#batch"')
+    for (const anchor of ['incremental','review','batch','shell','archive','workshop']) {
+      expect(html).toContain('/features/#' + anchor + '"')
+    }
+    expect(html).toContain('href="#stolen"')
+    expect(html).toContain('id="stolen"')
+    expect(html).toContain('962')
+    expect(html).toContain(locale === 'zh' ? '深空当铺' : 'Probably Stolen')
     expect(html).toContain('id="batch"')
     expect(html).toContain(links.batchGuide)
     expect(html).toContain(locale === 'zh' ? links.stolenGuide : links.stolenGuideEn)

@@ -97,7 +97,7 @@ function Header({ activePage }) {
           <summary aria-label={t('Open navigation')}>{t('Menu')}</summary>
           <nav aria-label={t('Mobile navigation')}>
             {pages.map((page) => (
-              <a key={page.key} href={navigationHref(page)}>{t(page.label)}</a>
+              <a key={page.key} href={navigationHref(page)} aria-current={activePage === page.key ? 'page' : undefined}>{t(page.label)}</a>
             ))}
             <a href={links.github} target="_blank" rel="noreferrer">{t('GitHub')} ↗</a>
           </nav>
@@ -118,6 +118,7 @@ function Footer() {
         </div>
         <div>
           <span className="footer-label">{t('Explore')}</span>
+          <a href={sitePath('features/')}>{t('Features')}</a>
           <a href={sitePath('engineering/')}>{t('AI Engineering')}</a>
           <a href={sitePath('codex/')}>{t('Use with Codex')}</a>
           <a href={links.aventineSite}>{t('Aventine')}</a>

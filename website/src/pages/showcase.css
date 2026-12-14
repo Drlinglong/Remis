@@ -1,4 +1,4 @@
-.player-agent .container, .comparison .container, .engineering-links .container, .batch-example .container {
+.engineering-links .container, .batch-example .container {
   display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8%; align-items: center;
   padding-block: clamp(3.5rem, 6vw, 6rem);
 }
@@ -10,30 +10,11 @@
 .player-agent p, .comparison p, .engineering-links p {
   font-size: 1.08rem; line-height: 1.8; max-width: 55ch; margin: 1.4rem 0 1.7rem;
 }
-.request-slip { border: 4px double #9e8250; background: #fffaf0; padding: clamp(1.4rem, 3vw, 3.25rem); box-shadow: 5px 7px #d9c6a2; }
-.request-slip small { color: var(--seal); font: 500 .92rem var(--font-mono); }
-.request-slip blockquote { font: 500 clamp(1.35rem,1.8vw,1.75rem)/1.55 var(--book); margin: 1rem 0; }
-.request-slip button { background: none; color: var(--pen); padding: .48rem .9rem; font-weight: 600; border: 1px solid #978061; cursor: pointer; }
-.request-slip button:hover { background: #e8dbbc; }
-.comparison dl { margin: 0; }
-.comparison dl div { margin-top: 1.15rem; padding-top: 1.15rem; border-top: 1px solid #c6b797; }
-.comparison dl div:first-child { margin-top: 0; padding-top: 0; border: none; }
-.comparison dt { font-weight: 700; font-size: 1.15rem; color: var(--seal); }
-.comparison dd { margin: .45rem 0 0; }
 .engineering-links { background: #1e1c19; color: #fff9ed; }
 .engineering-links .imprint { color: var(--foil); margin-bottom: 1.2rem; }
 .engineering-links .container > div:last-child { display: grid; grid-template-columns: minmax(0,1fr); gap: .65rem; }
 .site--atlas .engineering-links .text-link { width: 100%; justify-content: space-between; padding-block: .65rem; border-color: #74674e; font-size: 1.12rem; }
 .site--atlas .engineering-links .text-link:hover { color: var(--foil); }
-.workflows { border-top: 1px solid #c4b594; }
-.workflows { padding-block: clamp(4rem, 6vw, 6.5rem); }
-.workflow-heading { margin-bottom: 2.7rem; }
-.workflow-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3.6vw; }
-.workflow-list article { display: flex; flex-direction: column; border-top: 3px double #998665; padding-top: 1.3rem; }
-.workflow-list article > span { color: var(--seal); font: 600 .83rem var(--font-sans); }
-.workflow-list h3 { font: 500 clamp(1.9rem, 2.45vw, 2.65rem)/1.2 var(--book); margin: 1.25rem 0 0; }
-.workflow-list p { line-height: 1.76; margin: 1rem 0 1.6rem; }
-.workflow-list footer { margin-top: auto; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
 .batch-example { background: #112027; }
 .batch-example .edition { color: var(--signal); font: 500 .82rem var(--font-mono); }
 .batch-example h2 { margin-top: 1rem; }
@@ -41,10 +22,7 @@
 .batch-example blockquote { margin: 0; padding: 1rem 0 1rem 2rem; border-left: 2px solid var(--signal); }
 .batch-example blockquote p { margin-bottom: 0; }
 @media (max-width: 900px) {
-  .player-agent .container, .comparison .container, .engineering-links .container, .batch-example .container, .workflow-list { grid-template-columns: 1fr; gap: 2.4rem; }
-  .workflow-list p { margin-bottom: 1rem; }
-  .workflow-list article { padding-top: 1rem; }
-  .workflow-list h3 { margin-top: .7rem; }
+  .engineering-links .container, .batch-example .container { grid-template-columns: 1fr; gap: 2.4rem; }
 }
 .pilot small { font: 500 .82rem var(--font-mono); color: var(--foil); }
 .pilot dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: .9rem 0; }

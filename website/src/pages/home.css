@@ -1,5 +1,6 @@
 .app-monogram { border-radius: 50%; flex-shrink: 0; }
 .site--atlas .brand { flex-shrink: 0; }
+.site.site--atlas { overflow: clip; }
 .site--atlas {
   --parchment: #faf6ed;
   --pen: #191816;
@@ -107,9 +108,10 @@
   font: 600 1rem var(--font-sans); letter-spacing: .04em;
 }
 .game-index h2::after { content: ''; flex: 1; height: 1px; background: #d9cfbb; }
-.game-index ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: .85rem; }
+.game-index ul { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: .85rem; }
 .game-index li { display: flex; gap: .5rem; align-items: center; font: 600 .86rem/1.3 var(--font-sans); }
-.game-index img { border-radius: 5px; }
+.game-index a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.game-index img { flex-shrink: 0; border-radius: 5px; }
 .game-index span { overflow-wrap: anywhere; text-wrap: balance; }
 .game-index small { display: block; font-weight: 500; color: var(--seal); margin-top: .12em; }
 @media (max-width: 1260px) {
@@ -117,7 +119,6 @@
   .site--atlas .desktop-nav { gap: 1rem; }
 }
 @media (max-width: 940px) {
-  .game-index ul { grid-template-columns: repeat(3,1fr); }
   .cover-actions .button-link { min-height: 48px; font-size: .88rem; padding-inline: 1rem; }
   .cover-text p { font-size: 1rem; }
 }
@@ -132,7 +133,7 @@
   .site--atlas .brand-name { display: inline; font-size: 1rem; }
   .site--atlas .language-selector select { font-size: .75rem; padding-right: .25rem; }
 }
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .game-index ul { grid-template-columns: repeat(2,1fr); }
   .game-index li { font-size: .8rem; }
 }

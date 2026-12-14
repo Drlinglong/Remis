@@ -17,6 +17,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         home: resolve(import.meta.dirname, 'index.html'),
+        features: resolve(import.meta.dirname, 'features/index.html'),
         engineering: resolve(import.meta.dirname, 'engineering/index.html'),
         aventine: resolve(import.meta.dirname, 'aventine/index.html'),
         codex: resolve(import.meta.dirname, 'codex/index.html'),
