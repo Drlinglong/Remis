@@ -114,14 +114,15 @@ function Footer() {
       <div className="container footer-grid">
         <div>
           <div className="footer-brand"><BrandMark /><strong>REMIS</strong></div>
-          <p>{t('Open-source desktop AI orchestration for Paradox mod localization.')}</p>
+          <p>{t('AI localization for game mods')}</p>
         </div>
         <div>
           <span className="footer-label">{t('Explore')}</span>
           <a href={sitePath('features/')}>{t('Features')}</a>
           <a href={sitePath('engineering/')}>{t('AI Engineering')}</a>
-          <a href={sitePath('codex/')}>{t('Use with Codex')}</a>
-          <a href={links.aventineSite}>{t('Aventine')}</a>
+          <a href={sitePath('codex/')}>{t('Use with an AI Agent')}</a>
+          <a href={sitePath('engineering/aventine/')}>{t('See Aventine results')}</a>
+          <a href={links.aventineSite}>Aventine ↗</a>
           <a href={sitePath('guide/')}>{t('Beginner Guide')}</a>
           <a href={sitePath('roadmap/')}>{t('Roadmap')}</a>
         </div>
@@ -145,9 +146,9 @@ function Footer() {
   )
 }
 
-export function SiteShell({ activePage, children, theme = 'dark' }) {
+export function SiteShell({ activePage, children, theme = 'atlas' }) {
   return (
-    <div className={`site site--${theme}`}>
+    <div data-page={activePage} className={`site site--${theme}`}>
       <Header activePage={activePage} />
       <main id="main-content">{children}</main>
       <Footer />

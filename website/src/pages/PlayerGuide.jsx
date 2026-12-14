@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ButtonLink, TextLink } from '../components/SiteShell'
 import { useI18n } from '../i18n/context'
 import { links, sitePath } from '../site'
-import { pilotMeta } from '../aventinePilotData'
+import { formatPilotDate, pilotMeta } from '../aventinePilotData'
 import { copyText } from './codexPrompt'
 import './player-guide.css'
 
@@ -126,7 +126,7 @@ export function Comparison() {
 }
 
 export function EngineeringLinks() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   return (
     <section className="engineering-links">
       <div className="container">
@@ -137,7 +137,7 @@ export function EngineeringLinks() {
         </div>
         <div>
           <div className="pilot">
-            <small>Aventine · {pilotMeta.updated}</small>
+            <small>Aventine · <time dateTime={pilotMeta.updated}>{formatPilotDate(locale)}</time></small>
             <dl>
               <div><dt>{t('Model configurations')}</dt><dd>{pilotMeta.recipes}</dd></div>
               <div><dt>{t('Format checks per configuration')}</dt><dd>{pilotMeta.hardTasksPerRecipe}</dd></div>

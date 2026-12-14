@@ -2,7 +2,7 @@
   display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8%; align-items: center;
   padding-block: clamp(3.5rem, 6vw, 6rem);
 }
-.site--atlas main section:not(.game-index) h2, .batch-example h2 {
+.site--atlas[data-page="home"] main section:not(.game-index) h2, .batch-example h2 {
   font: 600 clamp(2.1rem, 3.35vw, 3.5rem)/1.19 var(--book, var(--font-serif));
   margin: 0; text-wrap: balance; letter-spacing: -.025em; overflow-wrap: anywhere;
 }

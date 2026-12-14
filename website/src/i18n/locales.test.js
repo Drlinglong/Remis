@@ -32,6 +32,11 @@ describe('browser language negotiation', () => {
     expect(detectPreferredLocale(['it-IT', 'fr-CA', 'en-AU'])).toBe('fr')
   })
 
+  it('uses browser preferences if storage is blocked', () => {
+    const storage = { getItem() { throw new Error('Storage blocked') } }
+    expect(getInitialLocale({ storage, languages: ['ja'] })).toBe('ja')
+  })
+
   it('falls back to English when no browser preference is supported', () => {
     expect(detectPreferredLocale(['it-IT', 'nl-NL'])).toBe('en')
   })

@@ -1,46 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { I18nContext } from './context'
 import { englishMessages, loadMessages } from './messages'
-import { getInitialLocale, normalizeLocale, STORAGE_KEY, supportedLocales } from './locales'
-
-const pageMetadata = {
-  home: {
-    title: 'AI localization for game mods',
-    description: 'Remis translates files in batches, uses your glossary and checks game variables. Reuse previous translations and see what changed with each update.',
-  },
-  features: {
-    title: 'Features · Remis',
-    description: 'Explore the Remis CAT workbench for game mods.',
-  },
-  engineering: {
-    title: 'AI Engineering · Remis',
-    description: 'Explore Remis AI engineering through animated workflows, provider-flexible inference, context retrieval, validation boundaries, repair loops, and human review.',
-  },
-  aventine: {
-    title: 'Aventine · Translation quality as evidence',
-    description: 'Aventine is a reproducible evaluation ground for complete translation recipes, born from Remis.',
-  },
-  codex: {
-    title: 'Remis for Codex · Production game localization by natural language',
-    description: 'Install once, then let Codex operate the complete local Remis localization workflow with validation, repair, review, and approval gates.',
-  },
-  guide: {
-    title: 'Beginner Guide · Remis',
-    description: 'A beginner-friendly guide to installing Remis, configuring an AI provider, translating a Paradox mod, proofreading it, and enabling it in the launcher.',
-  },
-  roadmap: {
-    title: 'Roadmap · Remis',
-    description: 'What exists. What is moving. What is still a bet.',
-  },
-  notFound: {
-    title: 'Page not found · Remis',
-    description: 'The requested Remis product-site route could not be found.',
-  },
-}
+import { getInitialLocale, normalizeLocale, rememberLocale, supportedLocales } from './locales'
+import { pageMetadata } from './metadata'
 
 function updateMetadata(page, t) {
   const metadata = pageMetadata[page] ?? pageMetadata.notFound
-  const title = page === 'home' ? 'Remis · ' + t(metadata.title) : t(metadata.title)
+  const title = page === 'home' || page === 'codex' ? 'Remis · ' + t(metadata.title) : t(metadata.title)
   const description = t(metadata.description)
 
   document.title = title
@@ -52,7 +18,6 @@ function updateMetadata(page, t) {
 export function I18nProvider({ page, children }) {
   const [locale, setLocaleState] = useState(() => getInitialLocale({
     search: window.location.search,
-    storage: window.localStorage,
     languages: navigator.languages?.length ? navigator.languages : [navigator.language],
   }))
   const [catalogState, setCatalogState] = useState(() => (
@@ -71,12 +36,10 @@ export function I18nProvider({ page, children }) {
 
   const setLocale = useCallback((language) => {
     const normalized = normalizeLocale(language) ?? 'en'
-    window.localStorage.setItem(STORAGE_KEY, normalized)
+    rememberLocale(normalized)
     const url = new URL(window.location.href)
-    if (url.searchParams.has('lang')) {
-      url.searchParams.delete('lang')
-      window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`)
-    }
+    url.searchParams.set('lang', normalized)
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
     setLocaleState(normalized)
   }, [])
 
@@ -88,7 +51,7 @@ export function I18nProvider({ page, children }) {
       })
       .catch(() => {
         if (!current) return
-        window.localStorage.setItem(STORAGE_KEY, 'en')
+        rememberLocale('en')
         setLocaleState('en')
         setCatalogState({ locale: 'en', catalog: englishMessages })
       })

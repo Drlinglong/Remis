@@ -1,11 +1,11 @@
 {
   "name": "Remis",
   "short_name": "Remis",
-  "description": "Inspectable AI workflows for Paradox mod localization.",
+  "description": "AI localization for game mods.",
   "start_url": "/Remis/",
   "display": "standalone",
-  "background_color": "#0b1013",
-  "theme_color": "#0b1013",
+  "background_color": "#141311",
+  "theme_color": "#141311",
   "icons": [
     {
       "src": "/Remis/assets/remis-logo.png",

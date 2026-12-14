@@ -7,13 +7,20 @@ export async function copyText(text, clipboard = globalThis.navigator?.clipboard
     await clipboard.writeText(text)
     return
   }
+
+  const previousFocus = document.activeElement
   const textarea = document.createElement('textarea')
   textarea.value = text
   textarea.setAttribute('readonly', '')
   textarea.style.position = 'fixed'
   textarea.style.opacity = '0'
   document.body.appendChild(textarea)
-  textarea.select()
-  document.execCommand('copy')
-  textarea.remove()
+
+  try {
+    textarea.select()
+    if (!document.execCommand('copy')) throw new Error('Clipboard copy failed')
+  } finally {
+    textarea.remove()
+    previousFocus?.focus()
+  }
 }

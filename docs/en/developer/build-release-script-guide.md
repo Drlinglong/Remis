@@ -120,6 +120,8 @@ in `archive/release_notes/README.md`.
   `website/`. Keep significant capabilities, Agent-only workflows, and game
   knowledge packs discoverable across those entry points. Check that each
   description reflects the actual entry point, channel, and supported scope.
+- Follow the [website design contract](../../../website/DESIGN.md) when changing
+  product copy, diagrams, navigation, or localization.
 - Run `npm test`, `npm run lint`, and `npm run build` from `website/` after site
   changes. The [Pages workflow](../../../.github/workflows/pages.yml) deploys
   after `website/` or the workflow itself changes on `main`, and also supports

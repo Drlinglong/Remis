@@ -1,6 +1,6 @@
 # Remis product site
 
-React/Vite source for the Remis GitHub Pages site.
+React/Vite source for the Remis GitHub Pages site. Read the [website design contract](DESIGN.md) before making changes.
 
 The home page imports the app monogram and Victoria 3 demo text directly
 from the repository. The cover adapts event 5 and follows the project glossary for
@@ -46,9 +46,10 @@ npm run preview
 The site is a true multi-page Vite build. Each public route has its own HTML entry:
 
 - `/Remis/`
-- `/Remis/codex/`
+- `/Remis/features/`
 - `/Remis/codex/`
 - `/Remis/engineering/`
+- `/Remis/engineering/aventine/` (historical pilot with interactive charts)
 - `/Remis/aventine/` (redirects to the standalone Aventine benchmark site)
 - `/Remis/guide/`
 - `/Remis/roadmap/`
@@ -90,14 +91,13 @@ LlamaIndex, and Aventine are also protected from accidental translation.
 
 ## Engineering diagrams
 
-The Engineering page republishes the repository's existing animated workflow SVGs:
+`EngineeringDiagrams.jsx` renders the system overview and three workflow diagrams
+as localized DOM nodes and inline SVG connectors. Labels reflow on narrow screens.
+A single entrance animation illustrates the flow. All nodes remain visible without
+motion. The separate SVGs in `public/assets` are still embedded by repository
+READMEs and must remain available.
 
-- `public/assets/project-management-workflow.svg`
-- `public/assets/incremental-update-workflow.svg`
-- `public/assets/agentic-repair-workflow.svg`
-
-These are copied from the README assets in the repository root so GitHub Pages can
-serve them under the `/Remis/` base path. Keep the public copies synchronized when the
-source workflows change. The page supplies adjacent text for input, retained state,
-model role, and recovery behaviour; reduced-motion visitors receive the text without
-the animated image.
+Use the design contract for changes to the shared shell and visual language.
+Check `src/styles.css` for base styles, `src/atlas.css` for shared brand rules,
+and the page-specific styles beside each component. Keep new entries synchronized
+in the Vite input list, site routes, metadata, sitemap and localization checks.

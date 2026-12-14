@@ -71,7 +71,10 @@ change, subject to the user's development scope.
 
 - Backend: Python FastAPI under `scripts/`.
 - Desktop frontend: React/Tauri under `scripts/react-ui/`.
-- Product website: React/Vite under `website/`.
+- Product website: React/Vite under `website/`. Before changing GitHub Pages,
+  its assets, or release-facing website copy, read [the website design contract](website/DESIGN.md)
+  and [verification notes](website/README.md). Preserve the player and portfolio
+  goals across languages. Record newly agreed design decisions in the contract.
 - Codex operator Skill: `.agents/skills/remis-agent/`.
 - Create every local Git worktree under
   `J:\V3_Mod_Localization_Factory-worktrees\<worktree-name>`.

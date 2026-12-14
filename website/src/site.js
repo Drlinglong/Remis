@@ -60,7 +60,9 @@ export function pageFromPath(pathname, base = SITE_BASE) {
   const relative = pathname.startsWith(normalizedBase)
     ? pathname.slice(normalizedBase.length)
     : pathname.replace(/^\//, '')
-  const segment = relative.split('/').filter(Boolean)[0] ?? ''
+  const route = relative.replace(/(?:^|\/)index\.html$/, '').replace(/\/$/, '')
+  if (route === 'engineering/aventine') return 'aventine'
+  const segment = route
 
   if (segment === 'features') return 'features'
   if (segment === 'engineering') return 'engineering'
@@ -316,7 +318,7 @@ export const guideSteps = [
     title: 'Translate and validate',
     summary: 'Remis sends text in batches, injects relevant terminology, validates the result, and reports anything that needs attention.',
     action: 'Understand the workflow',
-    href: sitePath('engineering/'),
+    get href() { return sitePath('engineering/') },
   },
   {
     number: '05',
@@ -378,9 +380,15 @@ export const roadmapPhases = [
     summary: 'Frozen fixtures, hard vetoes, pairwise judging, metric alignment, and a recorded four-recipe Remis tournament.',
   },
   {
+    status: 'Shipped',
+    title: 'Incremental translation',
+    version: 'v3.6.1',
+    summary: 'If all Paradox file writes fail during an incremental update, fix the output folder and retry. Remis keeps the generated translations across restarts.',
+  },
+  {
     status: 'Research track',
     title: 'Translation QA Copilot',
-    version: 'QA agent',
+    version: 'QA',
     summary: 'Read-only format, terminology, parent-child context, glossary, and style assessment with evidence, confidence, and no silent mutation.',
   },
 ]
