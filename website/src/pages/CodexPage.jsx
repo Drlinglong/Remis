@@ -10,6 +10,7 @@ import './guides.css'
 const agentTools = [
   ['Codex', 'openai.png'],
   ['Claude Code', 'anthropic.svg'],
+  ['DeepSeek Harness', 'deepseek.png'],
   ['OpenClaw', 'openclaw.svg'],
   ['Cursor', 'cursor.svg'],
   ['Hermes', 'hermes-agent.png'],

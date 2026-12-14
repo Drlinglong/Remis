@@ -307,6 +307,7 @@
 .guide-tool-strip ul { display: flex; flex-wrap: wrap; margin: 0; list-style: none; padding: 0; gap: .8rem 1.4rem; }
 .guide-tool-strip li { display: flex; gap: .4rem; align-items: center; font-size: .87rem; }
 .guide-tool-strip img { width: 22px; height: 22px; object-fit: contain; }
+.guide-tool-strip img[src$="/cursor.svg"] { filter: invert(1); }
 
 .guide-edition .batch-example { background: #eee2cb; color: var(--pen); scroll-margin-top: 5rem; }
 .guide-edition .batch-example .container { padding-block: clamp(1.7rem, 4.3vw, 3.75rem); }

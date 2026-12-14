@@ -25,6 +25,10 @@ describe('public guides', () => {
     expect(prompt).toContain('Agent Skill')
     if (locale !== 'en') expect(prompt).not.toBe(installPrompt)
     expect(agent).toContain(prompt.split('\n\n')[0])
+    const tools = agent.split('class="guide-tool-strip"')[1].split('</section>')[0]
+    expect(tools).toContain('DeepSeek Harness')
+    expect(tools).toContain('/vendors/deepseek.png')
+    expect(tools).toContain('/vendors/cursor.svg')
     expect(agent).toContain('id="batch"')
     expect(agent).toContain('id="developers"')
     expect(agent).toContain('role="status"')
