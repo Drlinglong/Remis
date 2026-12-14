@@ -1192,6 +1192,7 @@
   "project_management.tabs_kanban": "任务看板",
   "project_management.tabs_history": "项目历史",
   "project_management.tabs_overview": "状态概览",
+  "project_management.tabs_publishing_assets": "发布素材管理",
   "project_management.delete_project": "删除项目",
   "project_management.tooltip_refresh": "如果您在源文件或翻译输出目录中增加或删除了文件，可以在此刷新文件详情列表",
   "project_management.tooltip_archive": "使用此功能封存项目。已归档项目可以在项目管理 - 档案馆中浏览，或重新让其回到活跃状态。",
