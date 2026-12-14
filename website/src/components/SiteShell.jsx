@@ -1,12 +1,9 @@
+import logo from '../../../scripts/react-ui/public/Project Remis.png'
 import { links, navigationHref, pages, sitePath } from '../site'
 import { useI18n } from '../i18n/context'
 
 function BrandMark() {
-  return (
-    <span className="brand-mark" aria-hidden="true">
-      <span>R</span>
-    </span>
-  )
+  return <img src={logo} className="app-monogram" width="42" height="42" alt="" />
 }
 
 function Arrow({ external = false }) {

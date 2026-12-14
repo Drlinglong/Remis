@@ -2,18 +2,19 @@
 
 React/Vite source for the Remis GitHub Pages site.
 
-The homepage uses a fixed multilingual example to show how a game variable
-survives translation. It makes no model requests. The workflow directory at
-`/Remis/#workflows` links to desktop glossaries, Project Archive and the
-external-agent example at `/Remis/codex/#batch`.
+The home page imports the app monogram and Victoria 3 demo artwork directly
+from the repository. Its two event examples use the actual Chinese source and
+English translation in `assets/release_demo_content`. The game preview substitutes
+illustrative names locally and makes no model requests. The Agent introduction
+follows the demo, with a copyable request for a read-only update preview.
+The workflow index links to the Batch guide at `/Remis/codex/#batch`.
 
-The gallery and repository READMEs use the same screenshots in `public/assets/`.
-Before release, open the current proofreading, project overview and glossary pages
-with isolated demo data. Check the controls against the screenshots. When a view
-changes, recapture both `-zh.png` and `-en.png` at 1440 × 900 with the Victorian
-theme. The Port Meridian example uses English source text and the key
-`city_gates_open`. Never capture real user data or credentials.
-The game icons are shared with the [README](../docs/assets/games/SOURCES.md).
+The demo links to the same proofreading screenshots used by the READMEs.
+When the UI changes, recapture both `review-zh.png` and `review-en.png` with
+the Victorian theme and the four event 2 entries of The Last Roman. Use
+isolated data. The release demo has one English translation per entry, so the
+illustrative draft and final columns show that same text. Never capture user
+data or credentials. The game icons are shared with the [README](../docs/assets/games/SOURCES.md).
 
 When a workflow ships, check its entry point against the release candidate.
 Update the workflow cards, the relevant guides and all three repository READMEs.

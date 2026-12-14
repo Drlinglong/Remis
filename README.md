@@ -102,7 +102,7 @@ These workflows use the local **Agent API** and have no desktop controls. **Remi
 </p>
 
 <p align="center">
-  <img src="website/public/assets/review-en.png" width="88%" alt="Compare source text, AI drafts and final translations in the Port Meridian demo">
+  <img src="website/public/assets/review-en.png" width="88%" alt="Compare source text, AI drafts and final translations in the Victoria 3 demo, The Last Roman">
 </p>
 
 

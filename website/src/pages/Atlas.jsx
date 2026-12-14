@@ -77,9 +77,9 @@ export function Atlas() {
       <rect width="100%" height="100%" fill="url(#latitudes)" opacity=".5"/>
       <g opacity=".47"><Rose /></g>
       <g fill="#803f2e" fontFamily="Georgia, serif" fontStyle="italic" fontSize="18" letterSpacing="4">
-        <text x="1290" y="638" transform="rotate(-12 1290 638)">Portus Aureus</text>
-        <text x="1110" y="59">Valoria</text>
-        <text x="524" y="643" fill="#294b55" transform="rotate(-10 524 643)">Mare Australe</text>
+        <text x="1230" y="638" transform="rotate(-12 1230 638)">Constantinopolis</text>
+        <text x="1110" y="59">THRACIA</text>
+        <text x="524" y="643" fill="#294b55" transform="rotate(-10 524 643)">Mare Aegaeum</text>
       </g>
       <g fill="none" stroke="#953c28" strokeWidth="2">
         <path className="voyage" d="M299 593C466 535 444 665 647 554S622 193 790 136Q956 39 1202 98" strokeDasharray="7 6"/>

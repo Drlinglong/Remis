@@ -55,7 +55,7 @@ Remis 是面向游戏 Mod 的本地化桌面应用，支持翻译、术语管理
 现有 Paradox 游戏工作流继续支持。火星求生重制版已提供首版稳定本地化流程；环世界和僵尸毁灭工程适配器尚未经过游戏内验证。以上状态仅表示适配器成熟度，不代表完整覆盖所有 Mod。
 
 <p align="center">
-  <img src="../website/public/assets/review-zh.png" width="88%" alt="子午港演示项目的校对界面，逐条对照原文、AI 初稿和最终译文">
+  <img src="../website/public/assets/review-zh.png" width="88%" alt="《维多利亚 3》演示 Mod《最后一位罗马人》的校对界面，逐条对照原文、AI 初稿和最终译文">
 </p>
 
 ---

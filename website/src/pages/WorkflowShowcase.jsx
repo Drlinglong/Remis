@@ -1,74 +1,11 @@
-import { useState } from 'react'
 import { TextLink } from '../components/SiteShell'
 import { useI18n } from '../i18n/context'
 import { links, sitePath } from '../site'
 import './showcase.css'
 
-const lines = {
-  en: ['The gates of ', ' are open.'],
-  zh: ['', '的城门已经打开。'],
-  ja: ['', 'の城門が開いた。'],
-  de: ['Die Tore von ', ' sind offen.'],
-  fr: ['Les portes de ', ' sont ouvertes.'],
-  ru: ['Ворота города ', ' открыты.'],
-  es: ['Las puertas de ', ' están abiertas.'],
-  ko: ['', '의 성문이 열렸습니다.'],
-  pl: ['Bramy miasta ', ' są otwarte.'],
-  'pt-BR': ['Os portões de ', ' estão abertos.'],
-  tr: ['', ' kapıları açıldı.'],
-}
-
 // The locale catalog loads after navigation, when the browser has already sought the fragment.
 function scrollToFragment(node) {
   if (node && window.location.hash === '#' + node.id) node.scrollIntoView({ behavior: 'instant' })
-}
-
-const ports = {
-  zh: '子午港', ja: 'メリディアン港', ko: '메리디언 항구', ru: 'Меридиан',
-}
-
-function SampleLine({ language, rendered = false }) {
-  const [before, after] = lines[language]
-  return <span lang={language}>{before}{rendered
-    ? <em>{ports[language] ?? 'Port Meridian'}</em>
-    : <code>$CITY$</code>}{after}</span>
-}
-
-export function TranslationExample() {
-  const { locale, t, supportedLocales } = useI18n()
-  const [choice, setChoice] = useState(null)
-  const target = choice ?? (locale === 'en' ? 'zh' : locale)
-  return (
-    <section className="sample" id="example" ref={scrollToFragment}>
-      <div className="container">
-        <div className="example-copy">
-          <h2>{t('From a mod file to a line in the game')}</h2>
-          <p>{t('Remis reads the text after the key. The game uses the key to find the right line.')}</p>
-          <p>{t('Switch languages to compare the translations. The game fills in the city name when you play.')}</p>
-          <p>{t('When a mod updates, reuse your previous translations and review the lines that changed.')}</p>
-          <TextLink href={sitePath('guide/')}>Open the beginner guide</TextLink>
-        </div>
-        <figure className="ledger">
-          <figcaption><span>{locale === 'zh' ? ports.zh : 'Port Meridian'}</span> / harbor_l_english.yml</figcaption>
-          <div className="entry">
-            <small>English</small>
-            <p><b>city_gates_open:0 </b>"<SampleLine language="en" />"</p>
-          </div>
-          <div className="entry">
-            <select value={target} onChange={e => setChoice(e.target.value)} aria-label={t('Translation example') + ' · ' + t('Select language')}>
-              {supportedLocales.filter(l => l.code !== 'en').map(l =>
-                <option key={l.code} value={l.code}>{l.label}</option>)}
-            </select>
-            <p><b>city_gates_open:0 </b>"<SampleLine language={target} />"</p>
-          </div>
-          <div className="rendered">
-            <small>{t('In the game')}</small>
-            <p aria-live="polite"><SampleLine language={target} rendered /></p>
-          </div>
-        </figure>
-      </div>
-    </section>
-  )
 }
 
 export function BatchExample() {

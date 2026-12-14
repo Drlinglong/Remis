@@ -145,7 +145,7 @@ export function EngineeringPage() {
           <div>
             <p className="eyebrow">{t('AI ENGINEERING · SYSTEM RELATIONSHIPS AND TRUST BOUNDARIES')}</p>
             <MeasuredText className="display-heading display-heading--engineering">
-              {t('Localization intelligence, without surrendering control.')}
+              {t('The operating system for AI localization.')}
             </MeasuredText>
             <p className="hero-lead">
               {t('Remis coordinates game structure, project memory, provider-flexible inference, deterministic validation, and human review. The model proposes. The product decides what is safe to accept.')}

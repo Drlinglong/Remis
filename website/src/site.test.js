@@ -11,6 +11,7 @@ import {
   productLayers,
   roadmapPhases,
   SITE_BASE,
+  sitePath,
   workflowDiagrams,
   pages,
 } from './site'
@@ -107,5 +108,13 @@ describe('product positioning content', () => {
       result: 'Champion',
     })
     expect(aventineEvidence).toHaveLength(4)
+  })
+})
+
+describe('localized page navigation', () => {
+  it('carries an explicit language to Agent pages without changing assets or leaking other params', () => {
+    expect(sitePath('codex/#batch', '?lang=zh-CN&ref=home')).toMatch(/codex\/\?lang=zh#batch$/)
+    expect(sitePath('assets/review-zh.png', '?lang=zh')).not.toContain('?')
+    expect(sitePath('guide/', '?lang=unknown')).not.toContain('?')
   })
 })

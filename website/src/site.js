@@ -1,3 +1,5 @@
+import { normalizeLocale } from './i18n/locales'
+
 export const SITE_BASE = '/Remis/'
 
 export const links = {
@@ -36,8 +38,12 @@ export const pages = [
   { key: 'roadmap', label: 'Roadmap', path: 'roadmap/' },
 ]
 
-export function sitePath(path = '') {
-  return `${import.meta.env?.BASE_URL ?? SITE_BASE}${path}`
+export function sitePath(path = '', search = globalThis.location?.search) {
+  const base = import.meta.env?.BASE_URL ?? SITE_BASE
+  const locale = normalizeLocale(new URLSearchParams(search).get('lang'))
+  if (!locale || path.startsWith('assets/')) return base + path
+  const [route, hash] = path.split('#')
+  return base + route + '?lang=' + locale + (hash ? '#' + hash : '')
 }
 
 export function navigationHref(page) {

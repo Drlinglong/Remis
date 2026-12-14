@@ -5,8 +5,8 @@ import { getInitialLocale, normalizeLocale, STORAGE_KEY, supportedLocales } from
 
 const pageMetadata = {
   home: {
-    title: 'Translate game mods',
-    description: 'Remis is a free, open-source Windows app. Import a mod, translate its text with AI, then check the translations side by side and export the language files.',
+    title: 'AI localization for game mods',
+    description: 'Remis translates files in batches, uses your glossary and checks game variables. Reuse previous translations and see what changed with each update.',
   },
   engineering: {
     title: 'AI Engineering · Remis',
