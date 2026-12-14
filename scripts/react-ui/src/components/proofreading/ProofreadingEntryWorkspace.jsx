@@ -19,6 +19,9 @@ import {
 } from '@tabler/icons-react';
 import classes from './ProofreadingEntryWorkspace.module.css';
 import { isProofreadingRowChanged } from './proofreadingEntryState';
+import { normalizeGameId } from '../../utils/paradoxMapping';
+import { ReadingCells, ReadingToggle } from './Vic3ReadingMode';
+import { useReadingMode } from '../../vic3/reading/useSamples';
 
 const ColumnHeader = ({ label, description }) => (
     <Group gap={5} wrap="nowrap" className={classes.headerCell}>
@@ -35,6 +38,9 @@ const ColumnHeader = ({ label, description }) => (
 );
 
 const ProofreadingEntryWorkspace = ({
+    gameId,
+    sourceLanguage,
+    targetPath,
     rows,
     loading,
     validationResults,
@@ -48,7 +54,8 @@ const ProofreadingEntryWorkspace = ({
     onScrollOffsetChange,
     onFocusedEntryChange,
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
+    const reading = useReadingMode(normalizeGameId(gameId) === 'vic3', i18n?.language, targetPath, rows);
     const [highlightedEntryKey, setHighlightedEntryKey] = useState(null);
     const scrollRef = useRef(null);
     const scrollFrameRef = useRef(null);
@@ -104,6 +111,8 @@ const ProofreadingEntryWorkspace = ({
         const focusTimer = setTimeout(() => {
             const rowElement = [...document.querySelectorAll('[data-proofreading-entry="true"]')]
                 .find(element => element.dataset.entryKey === focusEntryKey);
+            const editor = rowElement?.querySelector('details');
+            if (editor) editor.open = true;
             rowElement?.querySelector('textarea')?.focus();
         }, 80);
         const highlightTimer = setTimeout(() => setHighlightedEntryKey(null), 2400);
@@ -203,13 +212,7 @@ const ProofreadingEntryWorkspace = ({
                         </div>
                     </Group>
                 </div>
-                <div className={classes.cell}>
-                    <Text className={classes.readonlyText}>{row.source_value}</Text>
-                </div>
-                <div className={classes.cell}>
-                    <Text className={classes.readonlyText}>{row.ai_value}</Text>
-                </div>
-                <div className={classes.cell}>
+                <ReadingCells row={row} reading={reading} sourceLanguage={sourceLanguage}>
                     <Textarea
                         aria-label={t('proofreading.edit_final', { key: row.key })}
                         value={row.final_value || ''}
@@ -220,7 +223,7 @@ const ProofreadingEntryWorkspace = ({
                         size="sm"
                         classNames={{ input: classes.finalInput }}
                     />
-                </div>
+                </ReadingCells>
             </div>
         );
     };
@@ -236,6 +239,7 @@ const ProofreadingEntryWorkspace = ({
                     size="sm"
                     className={classes.search}
                 />
+                <ReadingToggle reading={reading} />
                 <SegmentedControl
                     value={filter}
                     onChange={onFilterChange}

@@ -312,6 +312,9 @@ const ProofreadingPage = () => {
 
         <div id="proofreading-main-content" style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', zoom: zoomLevel }}>
           <ProofreadingWorkspace
+            gameId={state.selectedProject?.game_id}
+            sourceLanguage={state.selectedProject?.source_language}
+            targetPath={state.currentTargetFile?.file_path ?? state.fileInfo?.path}
             rows={state.rows}
             onFinalValueChange={state.updateRowFinalValue}
             validationResults={state.validationResults}

@@ -1,0 +1,26 @@
+.text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; }
+.text .token {
+  display: inline; white-space: inherit; overflow-wrap: inherit; font: inherit; line-height: inherit;
+  color: #82decd; padding: 0; background: none; border: 0; cursor: pointer;
+  text-align: inherit; text-decoration: underline dotted #80decd7a; text-underline-offset: 3px;
+}
+.token:hover, .token:focus-visible, .token[data-matched="true"] {
+  background: #53bba739; border-radius: 2px; text-decoration-style: solid;
+}
+.token[data-unknown="true"] { color: #f0c572; }
+.token[data-custom="true"] { color: #9ec5ff; }
+.dialog {
+  color-scheme: dark; background: #19232f; color: #f3f5f7; border: 1px solid #53616e;
+  border-radius: 14px; width: min(460px, 94vw); padding: 24px; margin: auto; text-align: left;
+  box-shadow: 0 16px 68px #0009; font: 14px/1.6 system-ui, sans-serif;
+}
+.dialog::backdrop { background: #070b11ad; }
+.dialog h3 { margin: 0; font-size: 18px; }
+.dialog code { display: block; margin: 12px 0 16px; font-size: 13px; color: #96dcca; overflow-wrap: anywhere; }
+.dialog p { color: #b4c4d1; font-size: 13px; margin: 14px 0; }
+.dialog input { background: #101922; font: inherit; width: 100%; margin-top: 7px; padding: 9px; border: 1px solid #61798b; border-radius: 6px; color: inherit; }
+.actions { display: flex; gap: 8px; }
+.actions button { font: inherit; background: #344355; color: inherit; border: none; border-radius: 7px; padding: 6px 12px; cursor: pointer; }
+.actions button:first-child { margin-right: auto; background: transparent; padding-left: 0; }
+.actions button:last-child { background: #9ee0ce; color: #122729; font-weight: 600; }
+.actions button:hover { filter: brightness(1.15); }

@@ -2038,6 +2038,16 @@
       }
     },
     "tools": {
+      "vic3": {
+        "files": {
+          "title": "Vista previa de una ventana de Victoria 3",
+          "desc": "Prueba el ejemplo o abre la carpeta del juego y carga un mod. Elige una ventana, un evento y un idioma abajo."
+        },
+        "read": {
+          "title": "Leer con valores de ejemplo",
+          "desc": "Haz clic en un nombre o lugar subrayado para cambiar el ejemplo. Haz clic en un elemento de la vista previa para ver su tamaño y origen."
+        }
+      },
       "tabs": {
         "title": "Pestañas de la caja de herramientas",
         "desc": "Cambie entre diferentes herramientas como el Generador de miniaturas, el Generador de descripciones de Workshop, etc."

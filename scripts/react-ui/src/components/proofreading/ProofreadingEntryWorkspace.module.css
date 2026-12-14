@@ -145,6 +145,15 @@
     align-items: center;
 }
 
+.readingEditor > summary {
+    color: var(--mantine-color-dimmed);
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.readingEditor[open] > summary { margin-bottom: 6px; }
+.readingEditor > summary:hover { color: var(--mantine-color-teal-3); }
+
 .changedRow {
     background: color-mix(in srgb, var(--mantine-color-blue-9) 18%, transparent);
 }

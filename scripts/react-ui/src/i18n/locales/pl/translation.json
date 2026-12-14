@@ -2035,6 +2035,16 @@
       }
     },
     "tools": {
+      "vic3": {
+        "files": {
+          "title": "Podgląd okna Victoria 3",
+          "desc": "Wypróbuj przykład lub otwórz folder gry i wczytaj mod. Poniżej wybierz okno, wydarzenie i język."
+        },
+        "read": {
+          "title": "Czytanie z przykładowymi wartościami",
+          "desc": "Kliknij podkreślone imię lub nazwę miejsca, aby zmienić wartość. Kliknij element podglądu, aby zobaczyć jego rozmiar i plik źródłowy."
+        }
+      },
       "tabs": {
         "title": "Zakładki przybornika",
         "desc": "Przełączaj się między różnymi narzędziami, takimi jak Generator miniatur, Generator opisów warsztatu itp."

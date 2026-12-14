@@ -2035,6 +2035,16 @@
       }
     },
     "tools": {
+      "vic3": {
+        "files": {
+          "title": "Victoria 3 penceresini önizleme",
+          "desc": "Örneği deneyin veya oyun klasörünü açıp bir mod yükleyin. Aşağıdan pencere, olay ve dil seçin."
+        },
+        "read": {
+          "title": "Örnek değerlerle okuma",
+          "desc": "Örnek değeri değiştirmek için altı çizili kişi veya yer adına tıklayın. Boyutunu ve kaynak dosyasını görmek için önizlemedeki bir öğeye tıklayın."
+        }
+      },
       "tabs": {
         "title": "Araç Kutusu Sekmeleri",
         "desc": "Küçük Resim Oluşturucu, Atölye Açıklaması Oluşturucu vb. gibi farklı araçlar arasında geçiş yapın."

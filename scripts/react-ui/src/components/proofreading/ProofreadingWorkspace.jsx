@@ -23,6 +23,9 @@ import {
 import ProofreadingEntryWorkspace from './ProofreadingEntryWorkspace';
 
 const ProofreadingWorkspace = ({
+    gameId,
+    sourceLanguage,
+    targetPath,
     rows,
     onFinalValueChange,
     validationResults,
@@ -149,6 +152,9 @@ const ProofreadingWorkspace = ({
                 <div style={{ position: 'relative', display: 'flex', flex: 1, minHeight: 0, overflow: 'hidden' }}>
                     <LoadingOverlay visible={loading || validating || saving} overlayProps={{ blur: 2 }} />
                     <ProofreadingEntryWorkspace
+                        gameId={gameId}
+                        sourceLanguage={sourceLanguage}
+                        targetPath={targetPath}
                         rows={rows || []}
                         loading={loading}
                         validationResults={validationResults}

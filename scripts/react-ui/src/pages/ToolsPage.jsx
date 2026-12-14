@@ -15,21 +15,20 @@ const ToolPanelFallback = () => (
     </Center>
 );
 
-const ToolsPage = () => {
+const DeveloperTools = () => {
     const { t } = useTranslation();
-    const { startTour, setPageContext } = useTutorial();
+    const { startTour } = useTutorial();
     const [showTutorialPrompt, setShowTutorialPrompt] = React.useState(false);
     const [activeTab, setActiveTab] = React.useState('event');
 
     React.useEffect(() => {
-        setPageContext('tools');
         // Check for first-time user on this page
         const tutorialKey = getTutorialKey('tools_prompt_seen');
         const hasSeenTutorialPrompt = localStorage.getItem(tutorialKey);
         if (!hasSeenTutorialPrompt) {
             setShowTutorialPrompt(true);
         }
-    }, [setPageContext]);
+    }, []);
 
     return (
         <Container size="lg" py="xl">
@@ -99,4 +98,13 @@ const ToolsPage = () => {
     );
 };
 
-export default ToolsPage;
+export default function ToolsPage() {
+    const { setPageContext } = useTutorial();
+    React.useEffect(() => { setPageContext('tools'); }, [setPageContext]);
+    if (FEATURES.ENABLE_UI_DEBUGGER) return <DeveloperTools />;
+    return (
+        <Suspense fallback={<ToolPanelFallback />}>
+            <EventRenderer />
+        </Suspense>
+    );
+}

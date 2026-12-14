@@ -1,0 +1,17 @@
+.reader {
+  background: #16212b; border: 1px solid var(--border); border-radius: 10px;
+  flex: 1; min-height: 300px; display: flex; flex-direction: column; padding: 18px;
+}
+.toolbar, .toolbar label { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.toolbar input[type="search"] { flex: 1; min-width: 180px; }
+.toolbar span, .reader p { font-size: 13px; color: var(--subtle); }
+.toolbar span { margin: 0 6px; }
+.toolbar button { padding: 6px 14px; border-radius: 7px; border: 1px solid #384957; background: #21313f; }
+.toolbar button:not(:disabled):hover { border-color: var(--mint); }
+.toolbar button:disabled { cursor: default; }
+.reader p { margin: 10px 0 14px; }
+.entries { overflow-y: auto; overflow-wrap: anywhere; padding-right: 16px; }
+.entries article { padding: 16px 0; font-size: 17px; border-top: 1px solid var(--border); }
+.entries header { margin-bottom: 5px; color: var(--subtle); font: 13px/1.6 ui-monospace, Consolas, monospace; }
+.entries summary { margin: 8px 0 4px; font-size: 12px; color: var(--subtle); }
+.entries code { white-space: pre-wrap; color: #cbdde5; }

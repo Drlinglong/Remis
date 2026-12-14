@@ -2082,6 +2082,16 @@
       }
     },
     "tools": {
+      "vic3": {
+        "files": {
+          "title": "Preview a Victoria 3 window",
+          "desc": "Try the example or open the game folder and load a mod. Choose a window, event and language below."
+        },
+        "read": {
+          "title": "Read with sample values",
+          "desc": "Click an underlined name or place to change its sample. Click a widget on the canvas to see its size and source."
+        }
+      },
       "tabs": {
         "title": "Toolbox Tabs",
         "desc": "Switch between different tools like Thumbnail Generator, Workshop Description Generator, etc."

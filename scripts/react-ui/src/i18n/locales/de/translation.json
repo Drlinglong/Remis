@@ -2038,6 +2038,16 @@
       }
     },
     "tools": {
+      "vic3": {
+        "files": {
+          "title": "Fenster von Victoria 3 ansehen",
+          "desc": "Probieren Sie das Beispiel aus oder öffnen Sie den Spielordner und laden Sie eine Mod. Wählen Sie unten Fenster, Ereignis und Sprache aus."
+        },
+        "read": {
+          "title": "Text mit Beispielwerten lesen",
+          "desc": "Klicken Sie auf einen unterstrichenen Personen- oder Ortsnamen, um den Beispielwert zu ändern. Ein Klick auf ein Element der Vorschau zeigt dessen Größe und Quelldatei."
+        }
+      },
       "tabs": {
         "title": "Toolbox-Tabs",
         "desc": "Wechseln Sie zwischen verschiedenen Tools wie dem Thumbnail-Generator, dem Workshop-Beschreibung-Generator usw."

@@ -155,20 +155,20 @@ export const getTutorialSteps = (t, pageName) => {
         ],
         'tools': [
             {
-                element: '#thumbnail-toolbox',
+                element: '[data-testid="open-game"]',
                 popover: {
-                    title: t('tutorial.tools.thumbnail.toolbox.title'),
-                    description: t('tutorial.tools.thumbnail.toolbox.desc'),
-                    side: "right",
+                    title: t('tutorial.tools.vic3.files.title'),
+                    description: t('tutorial.tools.vic3.files.desc'),
+                    side: "bottom",
                     align: 'start'
                 }
             },
             {
-                element: '#thumbnail-upload-area',
+                element: '[data-testid="gui-reading"]',
                 popover: {
-                    title: t('tutorial.tools.thumbnail.drag.title'),
-                    description: t('tutorial.tools.thumbnail.drag.desc'),
-                    side: "top",
+                    title: t('tutorial.tools.vic3.read.title'),
+                    description: t('tutorial.tools.vic3.read.desc'),
+                    side: "left",
                     align: 'center'
                 }
             }

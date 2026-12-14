@@ -11,6 +11,7 @@
     "dev": "vite",
     "audit:prod": "npm audit --omit=dev --audit-level=high",
     "build": "vite build",
+    "build:vic3-preview": "node scripts/build-vic3-preview.mjs",
     "lint": "eslint .",
     "test": "vitest run",
     "test:visual": "playwright test",
