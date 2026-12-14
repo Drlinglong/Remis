@@ -37,6 +37,7 @@ const nonTranslatableFields = new Set([
   'unresolved',
   'evidence',
   'value',
+  'date',
   'version',
 ])
 

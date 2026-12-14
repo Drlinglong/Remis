@@ -76,10 +76,17 @@ describe('roadmap content', () => {
     expect(roadmapPhases.every((phase) => phase.status && phase.version)).toBe(true)
   })
 
-  it('marks the 3.2.0 Agent layers as shipped', () => {
-    const versionPhases = roadmapPhases.filter((phase) => phase.version === 'v3.2.0')
-    expect(versionPhases).toHaveLength(2)
-    expect(versionPhases.every((phase) => phase.status === 'Shipped')).toBe(true)
+  it('links distinct milestones in publication order, including the Agent preview before stable', () => {
+    const versions = roadmapPhases.map(({ version }) => version)
+    const dates = roadmapPhases.map(({ date }) => Date.parse(date))
+    expect(dates).toEqual([...dates].sort((a, b) => a - b))
+    expect(new Set(versions).size).toBe(versions.length)
+    expect(versions).toEqual(expect.arrayContaining(['v1.0.0', 'v2.0.0', 'v3.0.0', 'v3.4.0', 'v3.5.0']))
+    for (const patch of ['v3.0.5', 'v3.0.6', 'v3.6.1']) expect(versions).not.toContain(patch)
+    const preview = versions.indexOf('v3.1.7-agent-preview.1')
+    expect(roadmapPhases[preview].status).toBe('Preview release')
+    expect(preview).toBeLessThan(versions.indexOf('v3.2.0'))
+    expect(roadmapPhases[versions.indexOf('v3.2.0')].status).toBe('Shipped')
   })
 })
 

@@ -25,7 +25,7 @@ export const pageMetadata = {
   },
   roadmap: {
     title: 'Roadmap · Remis',
-    description: 'What exists. What is moving. What is still a bet.',
+    description: 'From the first translation to maintaining a mod across updates, here are the milestones that changed how you use Remis.',
   },
   notFound: {
     title: 'Page not found · Remis',

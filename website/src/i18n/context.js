@@ -2,7 +2,7 @@ import { createContext, useContext } from 'react'
 
 export const I18nContext = createContext(null)
 
-const nonTranslatableFields = new Set(['action', 'asset', 'code', 'href', 'index', 'number', 'value', 'version'])
+const nonTranslatableFields = new Set(['action', 'asset', 'code', 'date', 'href', 'index', 'number', 'value', 'version'])
 
 export function translateDeep(value, t, field = '') {
   if (nonTranslatableFields.has(field)) return value
