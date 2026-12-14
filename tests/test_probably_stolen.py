@@ -90,8 +90,9 @@ async def test_external_reference_is_rejected_before_planning_or_creating_projec
 async def test_agent_import_rechecks_source_errors_before_executing_plan(source, tmp_path, monkeypatch):
     from scripts.core import project_manager
     from scripts.core.agent_service import AgentRegistry
-    from scripts.routers import agent
+    from scripts.routers import agent, projects
     from scripts.schemas.agent import AgentProjectCreateRequest, AgentProjectInspectRequest, AgentProjectPlanRequest
+    from scripts.schemas.project import CreateProjectRequest
 
     managed = tmp_path / "source_mod"
     repository = AsyncMock()
@@ -101,6 +102,7 @@ async def test_agent_import_rechecks_source_errors_before_executing_plan(source,
     monkeypatch.setattr(agent, "SOURCE_DIR", str(managed))
     monkeypatch.setattr(agent, "agent_registry", AgentRegistry(str(tmp_path / "agent-registry.json")))
     monkeypatch.setattr(agent, "project_manager", manager)
+    monkeypatch.setattr(projects, "project_manager", manager)
     args = {"folder_path": str(source), "game_id": "probably_stolen"}
     inspect_request = AgentProjectInspectRequest(**args)
     plan_request = AgentProjectPlanRequest(name="Fixture", **args)
@@ -121,6 +123,10 @@ async def test_agent_import_rechecks_source_errors_before_executing_plan(source,
         await agent.plan_agent_project(plan_request)
     with pytest.raises(HTTPException) as execution_error:
         await agent.create_agent_project(AgentProjectCreateRequest(plan_id=plan.plan_id, approved=True))
+    with pytest.raises(HTTPException) as desktop_error:
+        await projects.create_project(CreateProjectRequest(name="Fixture", source_language="en", **args))
+    assert desktop_error.value.status_code == 400
+    assert "Unbalanced quoted value" in desktop_error.value.detail
     for rejection in (planning_error.value, execution_error.value):
         assert rejection.status_code == 400
         assert rejection.detail["code"] == "project_source_blocked"

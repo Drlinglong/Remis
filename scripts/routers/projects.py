@@ -120,7 +120,7 @@ async def create_project(request: CreateProjectRequest):
     except ExternalProjectReferenceError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except ProjectSourceBlockedError as exc:
-        raise HTTPException(status_code=400, detail=exc.diagnostics) from exc
+        raise HTTPException(status_code=400, detail=f"{exc} {exc.diagnostics[0]['message']}") from exc
     except HTTPException:
         raise
     except Exception as e:
