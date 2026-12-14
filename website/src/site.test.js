@@ -13,7 +13,6 @@ import {
   SITE_BASE,
   workflowDiagrams,
   pages,
-  proofPoints,
 } from './site'
 
 describe('pageFromPath', () => {
@@ -34,7 +33,7 @@ describe('pageFromPath', () => {
 describe('Codex product entry', () => {
   it('publishes a dedicated product route without replacing the main product identity', () => {
     expect(pages.find((page) => page.key === 'codex')).toMatchObject({
-      label: 'Use with Codex',
+      label: 'Use with an AI Agent',
       path: 'codex/',
     })
     expect(pages[0].key).toBe('home')
@@ -53,9 +52,10 @@ describe('Codex product entry', () => {
 })
 
 describe('public evidence and navigation', () => {
-  it('publishes the current release evidence snapshot', () => {
-    expect(proofPoints.find((point) => point.label === 'Public releases')?.value).toBe('41')
-    expect(proofPoints.find((point) => point.label === 'Installer downloads')?.value).toBe('600+')
+  it('links the workflows to the operator and user guides', () => {
+    expect(links.batchGuide).toContain('/.agents/skills/remis-native-batch/SKILL.md')
+    expect(links.glossaryGuide).toContain('/user-guides/glossary.md')
+    expect(links.stolenGuide).toContain('/user-guides/probably-stolen.md')
   })
 
   it('routes Aventine navigation to the standalone benchmark site', () => {

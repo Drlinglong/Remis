@@ -68,6 +68,17 @@ python -m pytest -q tests/test_release_metadata.py
 `archive/release_notes/`。目录结构、Highlights 和归档规则维护在
 `archive/release_notes/README.md`。
 
+## 公开文档检查
+
+- 发版前，用主要更新和发布候选版本对照[英文 README](../../../README.md)、
+  [中文 README](../../README_ZH.md)、[俄文 README](../../README_RU.md)和 `website/`
+  中的相关页面，确认这些入口都能找到重要功能、仅可通过 Agent 使用的流程和游戏知识包，
+  并核对实际使用入口、发布通道和支持范围。
+- 官网改动后，在 `website/` 运行 `npm test`、`npm run lint` 和 `npm run build`。
+  `main` 上的 `website/` 或 [Pages 工作流](../../../.github/workflows/pages.yml)有变更时，
+  工作流会自动部署，也可手动触发。部署后在[线上官网](https://drlinglong.github.io/Remis/)
+  检查受影响的页面和更新过的语言版本。
+
 ## 使用方法
 
 ## Tauri 桌面安装包的数据规则

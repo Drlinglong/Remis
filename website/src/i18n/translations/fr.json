@@ -415,5 +415,22 @@
   "Aventine · La qualité de la traduction comme preuve",
   "Aventine est un terrain d'évaluation reproductible pour des recettes de traduction complètes, né de Remis.",
   "Use with Codex",
-  "Use with an AI Agent"
+  "Use with an AI Agent",
+  "Traduisez vos mods avec l’IA.",
+  "Utilisez les glossaires pour garder des noms cohérents, vérifiez la syntaxe du jeu et relisez chaque modification avant l’exportation.",
+  "Découvrir les flux de travail",
+  "Exemple de traduction",
+  "Choisir un flux de travail",
+  "Application de bureau",
+  "Glossaires de jeux",
+  "Dans le gestionnaire de glossaires, vous pouvez consulter et modifier 851 termes de Probably Stolen en huit langues. L’importation de mods nécessite la version de développement et un agent externe.",
+  "Guide d’importation des mods",
+  "Ouvrir le guide des glossaires",
+  "Agent externe · API uniquement",
+  "Une fois la tâche acceptée par le fournisseur, vous pouvez éteindre votre PC. Récupérez et validez les résultats plus tard avec Remis.",
+  "Lire le guide Batch",
+  "Archive du projet",
+  "Réutilisez les noms, les lieux et les événements du récit d’une mise à jour à l’autre en conservant un historique des versions de vos sources.",
+  "Demander à Codex ou à Claude Code",
+  "Vérifie quels fournisseurs Batch sont compatibles avec ce projet Remis. Indique les fichiers et la version de la terminologie que tu utiliserais. Ne soumets aucune tâche payante."
 ]

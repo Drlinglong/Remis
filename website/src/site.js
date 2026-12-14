@@ -1,6 +1,11 @@
 export const SITE_BASE = '/Remis/'
 
 export const links = {
+  batchGuide: 'https://github.com/Drlinglong/Remis/blob/main/.agents/skills/remis-native-batch/SKILL.md',
+  glossaryGuideEn: 'https://github.com/Drlinglong/Remis/blob/main/docs/en/glossary/overview.md',
+  stolenGuideEn: 'https://github.com/Drlinglong/Remis/blob/main/.agents/skills/remis-agent/references/probably-stolen.md',
+  glossaryGuide: 'https://github.com/Drlinglong/Remis/blob/main/docs/zh/user-guides/glossary.md',
+  stolenGuide: 'https://github.com/Drlinglong/Remis/blob/main/docs/zh/user-guides/probably-stolen.md',
   github: 'https://github.com/Drlinglong/Remis',
   aventine: 'https://github.com/Drlinglong/remis-aventine',
   aventineSite: 'https://drlinglong.github.io/remis-aventine/',
@@ -24,7 +29,7 @@ export const links = {
 
 export const pages = [
   { key: 'home', label: 'Product', path: '' },
-  { key: 'codex', label: 'Use with Codex', path: 'codex/' },
+  { key: 'codex', label: 'Use with an AI Agent', path: 'codex/' },
   { key: 'engineering', label: 'AI Engineering', path: 'engineering/' },
   { key: 'aventine', label: 'Aventine', href: links.aventineSite },
   { key: 'guide', label: 'Beginner Guide', path: 'guide/' },
@@ -58,15 +63,6 @@ export function pageFromPath(pathname, base = SITE_BASE) {
   if (segment === '404.html') return 'notFound'
   return segment === '' || segment === 'index.html' ? 'home' : 'notFound'
 }
-
-// Verified 2026-09-09 via the GitHub Releases API: 41 public releases and
-// 628 cumulative public release-asset downloads. Downloads use a durable band.
-export const proofPoints = [
-  { value: '8,000+', label: 'Workshop reach', note: 'users and subscribers reached by released localization work' },
-  { value: '41', label: 'Public releases', note: 'a maintained Windows desktop product, not a one-off demo' },
-  { value: '600+', label: 'Installer downloads', note: 'public GitHub release downloads across shipped versions' },
-  { value: '120+', label: 'Tracked test files', note: 'backend, workflow, validation, and frontend regression coverage' },
-]
 
 export const pipeline = [
   { index: '01', name: 'Parse', detail: 'Preserve Paradox keys, variables, tags, and encoding.' },

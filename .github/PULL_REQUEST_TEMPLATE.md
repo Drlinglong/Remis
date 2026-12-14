@@ -17,4 +17,5 @@
 - [ ] Frontend lint, tests, and build pass when UI code changed.
 - [ ] Rust formatting and checks pass when Tauri code changed.
 - [ ] User-facing or developer documentation is updated when behavior changed.
+- [ ] For new user workflows or release PRs, check the [three READMEs and Pages](docs/en/developer/build-release-script-guide.md#public-documentation-check) for entry points, Agent-only features, game glossary coverage and release status.
 - [ ] No credentials, private datasets, generated builds, or local model artifacts are committed.

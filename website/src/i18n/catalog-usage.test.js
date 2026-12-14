@@ -15,7 +15,6 @@ import {
   pages,
   pipeline,
   productLayers,
-  proofPoints,
   roadmapPhases,
   workflowDiagrams,
 } from '../site'
@@ -86,7 +85,6 @@ describe('catalog usage', () => {
     const usedMessages = new Set()
     ;[
       pages,
-      proofPoints,
       pipeline,
       productLayers,
       workflowDiagrams,

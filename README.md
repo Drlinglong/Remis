@@ -3,11 +3,10 @@
   <img src="website/public/assets/remis-logo.png" width="150" alt="Project Remis logo">
 
   <h1>Project Remis</h1>
-  <h3>The operating system for AI localization.</h3>
 
   <p>
-    An open-source, AI-native desktop system for glossary-aware, validated,
-    reviewable game-mod localization.
+    An open-source desktop app to translate game mods, reuse terminology and
+    review results before deployment.
   </p>
 
   <p>
@@ -26,8 +25,8 @@
   </p>
 
   <p>
-    <a href="#ai-engineering"><strong>AI Engineering</strong></a> ·
-    <a href="#approval-gated-agent-system"><strong>Agent System</strong></a> ·
+    <a href="#choose-a-workflow"><strong>Choose a Workflow</strong></a> ·
+    <a href="#advanced-workflows-with-an-external-agent"><strong>Advanced Agent Workflows</strong></a> ·
     <a href="#retrieval-augmented-generation--context-engineering"><strong>RAG & Context</strong></a> ·
     <a href="https://github.com/Drlinglong/Remis/releases/latest"><strong>Download</strong></a> ·
     <a href="docs/documentation-center.md"><strong>Documentation</strong></a>
@@ -43,7 +42,7 @@
 
 ---
 
-Remis is not a thin prompt wrapper. It is a full localization control plane for parsing game files, assembling project and terminology context, orchestrating cloud or local models, validating untrusted model output, repairing failures, preserving translation memory, and keeping a human in authority before deployment.
+Remis manages mod localization from source import to review and deployment. It uses project context and glossaries during translation, validates output, and saves translations for reuse when a mod updates.
 
 Project files, glossaries, checkpoints, translation history, and review state are managed on the user's machine. Inference is provider-flexible: Remis can use commercial APIs, Ollama, LM Studio, vLLM, or other OpenAI-compatible endpoints.
 
@@ -56,6 +55,20 @@ Project files, glossaries, checkpoints, translation history, and review state ar
   &nbsp;&nbsp;·&nbsp;&nbsp;
   <a href="https://drlinglong.github.io/Remis/codex/"><strong>Use with an AI Agent</strong></a>
 </p>
+
+## Choose a workflow
+
+- **Translate or update a mod in the desktop app.** Import a supported mod, configure a model and glossary, then translate, validate and proofread. For an updated mod, reuse translations from the previous version. [Desktop walkthrough](#see-the-workflow)
+- **Reuse game terminology.** Open **Quality & Terminology → Glossary Manager → `probably_stolen`** to browse the bundled, editable *Probably Stolen* reference glossary. Its 851 candidate terms in eight languages cover item and character names, factions and game mechanics. In the v3.6.1 installer, *Probably Stolen* support is limited to this glossary. The format research covers native CSV, Custom Start and PSApi resources. [Glossary data](assets/release_glossaries/probably_stolen/glossary_candidate.json) · [Glossary guide (Chinese)](docs/zh/user-guides/glossary.md#随-remis-安装的参考词典) · [Mod format research (Chinese)](docs/zh/developer/probably-stolen-adapter-research.md#四类资源与交付边界)
+- **Plan and monitor work with an external agent.** Start Remis, then give the setup prompt to Codex or another compatible agent. Ask it to inspect a project, show a translation plan and check the results. The agent calls the local Remis API, and Remis runs the workflow and records the result. [Agent setup and example prompt](docs/en/developer/agent-api-quickstart.md)
+
+## Advanced workflows with an external agent
+
+- **Localize a Probably Stolen mod in a development checkout.** Give the agent the original mod folder and target languages. Ask it to inspect the manifest and how the mod loads its text, then show an import plan for native CSV or supported managed text. With approval, Remis can export a standalone language pack that runs alongside the original mod. Before planning, check the `probably_stolen` entry and its `game_support` in `/api/agent/capabilities`. [Language pack guide (Chinese)](docs/zh/user-guides/probably-stolen.md) · [Agent operator reference](.agents/skills/remis-agent/references/probably-stolen.md)
+- **Submit a cloud Batch and collect it later.** Configure OpenAI or OpenRouter in **Remis Settings → API Settings**. Ask the agent to check `batch_jobs.supported`, then show a Batch plan for supported project files with a frozen glossary before paid submission. Once the provider accepts the job and Remis saves its ID, the provider can keep running while your PC is off. Restart Remis to collect and validate the results, then approve any write-back separately. [Native OpenAI Batch Skill](.agents/skills/remis-native-batch/SKILL.md) · [Advanced API availability](docs/zh/developer/advanced-agent-policy.md)
+- **Convert Simplified, Traditional or regional Chinese wording.** Ask the agent to preview the conversion with the replacement rules and protected terms you specify, then review the result before applying it. Remis uses an online conversion service and requests authorization before sending text. [Conversion Skill](.agents/skills/remis-chinese-conversion/SKILL.md)
+
+These workflows use the local **Agent API** and have no desktop controls. **Remis Copilot** is the assistant inside the desktop app for product help and supported project actions. Ask the external agent to run `/api/agent/preflight` and check `/api/agent/capabilities` for available workflows.
 
 <p align="center"><strong>Supported game formats</strong></p>
 <table align="center">

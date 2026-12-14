@@ -1,3 +1,4 @@
+import { BatchExample } from './WorkflowShowcase'
 import { useState } from 'react'
 import { MeasuredText } from '../components/MeasuredText'
 import { SiteShell } from '../components/SiteShell'
@@ -208,6 +209,8 @@ export function CodexPage() {
           </div>
         </div>
       </section>
+
+      <BatchExample />
 
       <section className="codex-section codex-section--paper">
         <div className="container">

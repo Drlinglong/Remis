@@ -1,0 +1,128 @@
+.landing {
+  position: relative;
+  isolation: isolate;
+  background: var(--ink);
+}
+.landing::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('/assets/meridian.svg') right max(0px, (100vw - 1510px) / 2) center / auto 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 25%, black 58%, black 94%, transparent);
+}
+.landing-layout, .batch-example .container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6%;
+  align-items: center;
+  padding-block: clamp(4rem, 7vw, 7rem);
+}
+.landing-layout { min-height: clamp(530px, 44vw, 680px); }
+.landing-copy { min-width: 0; }
+.edition, .workflow-list article > span, .sample figcaption, .sample small {
+  color: var(--signal);
+  font: 500 .78rem/1.45 var(--font-mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.landing h1, .workflow-heading h2, .batch-example h2, .workflow-list h3 {
+  margin: 0;
+  font: 500 clamp(3.8rem, 6.45vw, 6.55rem)/.99 var(--font-serif);
+  letter-spacing: -.048em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.landing h1 { margin: .28em 0 .2em; }
+.landing-copy > p, .batch-example p {
+  max-width: 47ch;
+  text-wrap: balance;
+  font-size: clamp(1rem, 1.3vw, 1.19rem);
+  line-height: 1.65;
+  color: #c1cecd;
+}
+.landing-actions, .workflow-heading, .sample figcaption, .workflow-list footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .85rem;
+  align-items: center;
+}
+.landing-actions { margin-top: 2rem; }
+.landing-actions .button-link { border-radius: 5px; }
+.sample {
+  background: rgba(10, 22, 27, .94);
+  box-shadow: 0 26px 60px #0006;
+  border: 1px solid #9dbaa870;
+  border-radius: 12px;
+  margin: 6rem auto 0;
+  width: min(100%, 480px);
+  backdrop-filter: blur(16px);
+}
+.sample figcaption {
+  padding: 1rem 1.45rem;
+  justify-content: space-between;
+  font-size: .72rem;
+}
+.sample figcaption code { color: #adbfbb; text-transform: none; }
+.sample > div {
+  padding: 1.12rem 1.45rem;
+  border-top: 1px solid #d9ecf12b;
+}
+.sample small { color: #b5c3c6; }
+.sample p {
+  margin: .5rem 0 0;
+  font: 500 clamp(1.16rem, 1.8vw, 1.56rem)/1.4 var(--font-serif);
+  overflow-wrap: anywhere;
+}
+.sample p code {
+  font: .78em var(--font-mono);
+  color: #ffda94;
+  background: #f4b95519;
+  padding: .06em .2em;
+  border-radius: 3px;
+}
+.sample select {
+  font: 500 .82rem var(--font-sans);
+  color: var(--signal);
+  background: #102527;
+  padding: .28rem;
+  border: 1px solid #66d7c25c;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.workflows { padding-block: clamp(3rem, 5vw, 5rem); background: var(--paper); color: var(--ink); }
+.workflow-heading { justify-content: space-between; margin-bottom: 2.3rem; }
+.workflow-heading h2, .batch-example h2 { font-size: clamp(2.4rem, 4vw, 4rem); }
+.workflow-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 3vw; }
+.workflow-list article { display: flex; flex-direction: column; border-top: 1px solid #908f84; padding-top: 1.3rem; }
+.workflow-list article > span { color: #21645b; }
+.workflow-list h3 { font-size: clamp(1.85rem, 2.5vw, 2.5rem); margin-top: 1.1rem; }
+.workflow-list p { color: #494f4e; margin: .9rem 0 1.6rem; }
+.workflow-list footer { margin-top: auto; gap: .4rem 1rem; }
+.workflows .text-link, .batch-example .text-link { margin: 0; font-size: .88rem; }
+.workflows .text-link { color: #104940; }
+.workflows + .section { border-top: 1px solid var(--line-light); padding-top: 4rem; }
+.workspace-preview img { width: 100%; border: 1px solid var(--line-light); border-radius: .65rem; }
+.batch-example { background: #112027; }
+.batch-example h2 { margin-top: 1rem; }
+.batch-example blockquote { margin: 0; padding: 1rem 0 1rem 2rem; border-left: 2px solid var(--signal); }
+.batch-example blockquote p { margin-bottom: 0; }
+:lang(zh) .landing h1, :lang(ja) .landing h1, :lang(ko) .landing h1 { line-height: 1.18; }
+@media (max-width: 880px) {
+  .landing-layout, .batch-example .container, .workflow-list { grid-template-columns: 1fr; gap: 2.4rem; }
+  .landing::before {
+    background-size: auto 510px;
+    background-position: 85% bottom;
+    mask-image: linear-gradient(transparent calc(100% - 515px), black calc(100% - 360px));
+  }
+  .landing h1 { font-size: clamp(3.25rem, 10vw, 5rem); }
+  .landing-layout { padding-block: 3rem; }
+  .sample { margin-top: 5rem; }
+  .landing-actions { gap: .65rem; }
+  .workflow-list p { margin-bottom: 1rem; }
+}
+@media (max-width: 500px) {
+  .landing-actions .button-link { width: 100%; }
+  .sample figcaption, .sample > div { padding: .92rem 1rem; }
+  .sample figcaption { gap: .3rem; }
+}

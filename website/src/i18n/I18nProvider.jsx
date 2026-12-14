@@ -5,8 +5,8 @@ import { getInitialLocale, normalizeLocale, STORAGE_KEY, supportedLocales } from
 
 const pageMetadata = {
   home: {
-    title: 'Remis · The operating system for AI localization',
-    description: 'Remis is an open-source desktop operating system for AI localization, with a governed LLM workflow and cloud-or-local model choice.',
+    title: 'Translate your mods with AI.',
+    description: 'Keep names consistent with glossaries, check game syntax and review every change before you export.',
   },
   engineering: {
     title: 'AI Engineering · Remis',
@@ -36,7 +36,7 @@ const pageMetadata = {
 
 function updateMetadata(page, t) {
   const metadata = pageMetadata[page] ?? pageMetadata.notFound
-  const title = t(metadata.title)
+  const title = page === 'home' ? 'Remis · ' + t(metadata.title) : t(metadata.title)
   const description = t(metadata.description)
 
   document.title = title

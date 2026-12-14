@@ -112,6 +112,20 @@ published or historical copies belong under `archive/release_notes/`. The
 archive directory's structure, Highlights, and promotion rules are maintained
 in `archive/release_notes/README.md`.
 
+## Public documentation check
+
+- Before release, compare the Highlights and the release candidate with the
+  [English README](../../../README.md), [Chinese README](../../README_ZH.md),
+  [Russian README](../../README_RU.md), and the relevant Pages routes in
+  `website/`. Keep significant capabilities, Agent-only workflows, and game
+  knowledge packs discoverable across those entry points. Check that each
+  description reflects the actual entry point, channel, and supported scope.
+- Run `npm test`, `npm run lint`, and `npm run build` from `website/` after site
+  changes. The [Pages workflow](../../../.github/workflows/pages.yml) deploys
+  after `website/` or the workflow itself changes on `main`, and also supports
+  manual dispatch. After deployment, check the affected routes and updated
+  language versions on the [live site](https://drlinglong.github.io/Remis/).
+
 ## Usage
 
 ## Tauri installer data policy for the 3.3.0 desktop release

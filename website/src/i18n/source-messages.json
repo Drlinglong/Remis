@@ -415,5 +415,22 @@
   "Aventine · Translation quality as evidence",
   "Aventine is a reproducible evaluation ground for complete translation recipes, born from Remis.",
   "Use with Codex",
-  "Use with an AI Agent"
+  "Use with an AI Agent",
+  "Translate your mods with AI.",
+  "Keep names consistent with glossaries, check game syntax and review every change before you export.",
+  "Explore workflows",
+  "Translation example",
+  "Choose a workflow",
+  "Desktop app",
+  "Game glossaries",
+  "Browse and edit 851 Probably Stolen terms in eight languages in Glossary Manager. Mod import requires the development build and an external agent.",
+  "Mod import guide",
+  "Open the glossary guide",
+  "External agent · API only",
+  "After the provider accepts your job, you can turn off your PC. Retrieve and validate the results later through Remis.",
+  "Read the Batch guide",
+  "Project Archive",
+  "Reuse names, places and story events across updates with a versioned record of your sources.",
+  "Ask Codex or Claude Code",
+  "Check which Batch providers this Remis project supports. Show the files and terminology version you would use. Do not submit a paid job."
 ]

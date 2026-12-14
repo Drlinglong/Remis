@@ -2,16 +2,16 @@
 
 React/Vite source for the Remis GitHub Pages site.
 
-The public positioning is a mature open-source desktop AI product, not a commercial
-SaaS. The homepage uses `The operating system for AI localization.` as the category
-statement, then distinguishes local project control from cloud-or-local model
-inference. Agent and context claims retain visible delivery status and explicit
-trust boundaries. Remis 3.2.0 ships the in-app Copilot, the localhost Agent API,
-and the Project Archive. The archive is presented as a context-engineering system:
-structured source knowledge, traceable evidence, immutable Context Releases,
-draft inheritance, stale detection, and controlled reuse. The standalone Aventine
-page presents the first reproducible translation-recipe tournament and
-judge-calibration results.
+The homepage uses a fixed multilingual example to show how a game variable
+survives translation. It makes no model requests. The workflow directory at
+`/Remis/#workflows` links to desktop glossaries, Project Archive and the
+external-agent example at `/Remis/codex/#batch`.
+
+When a workflow ships, check its entry point against the release candidate.
+Update the workflow cards, the relevant guides and all three repository READMEs.
+Keep installer support distinct from development-only adapters. For example,
+the 3.6.1 installer includes the Probably Stolen glossary. The new import
+workflow requires a build that advertises the adapter in Agent capabilities.
 
 ## Local development
 
@@ -34,6 +34,7 @@ npm run preview
 The site is a true multi-page Vite build. Each public route has its own HTML entry:
 
 - `/Remis/`
+- `/Remis/codex/`
 - `/Remis/codex/`
 - `/Remis/engineering/`
 - `/Remis/aventine/` (redirects to the standalone Aventine benchmark site)
