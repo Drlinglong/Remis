@@ -27,7 +27,7 @@ export const formatTaskTimestamp = (value, locale) => {
 export const getTaskStageLabel = (task, t) => {
   if (!task) return '';
   const statusLabel = t(`task_center.status.${task.status}`, { defaultValue: task.status });
-  if (TERMINAL_TASK_STATUSES.has(task.status)) return statusLabel;
+  if (TERMINAL_TASK_STATUSES.has(task.status) || task.status === 'cancelling') return statusLabel;
 
   const raw = String(task.stage || task.message || '').trim();
   const stageCode = task.stage_code || task.progress?.stage_code;

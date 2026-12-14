@@ -100,6 +100,7 @@ class GameType(str, Enum):
     SURVIVING_MARS = "surviving_mars"
     PROJECT_ZOMBOID = "project_zomboid"
     RIMWORLD = "rimworld"
+    PROBABLY_STOLEN = "probably_stolen"
     
     @classmethod
     def from_str(cls, value: str):
@@ -109,6 +110,7 @@ class GameType(str, Enum):
             "stellaris": cls.STELLARIS,
             "project_zomboid": cls.PROJECT_ZOMBOID, "project zomboid": cls.PROJECT_ZOMBOID,
             "rimworld": cls.RIMWORLD,
+            "probably_stolen": cls.PROBABLY_STOLEN, "probably stolen": cls.PROBABLY_STOLEN,
             "hearts of iron iv": cls.HOI4, "hoi4": cls.HOI4,
             "victoria 3": cls.VIC3, "victoria3": cls.VIC3, "vic3": cls.VIC3,
             "crusader kings iii": cls.CK3, "ck3": cls.CK3,

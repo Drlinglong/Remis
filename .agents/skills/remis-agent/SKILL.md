@@ -1,6 +1,6 @@
 ---
 name: remis-agent
-description: Operate Remis through its localhost Agent API to inspect or import supported game mods, plan and monitor localization, validate or repair results, and prepare outputs safely. Use when a user asks Codex to install, check, or control Remis; localize a mod; preserve game syntax; inspect failed entries; or prepare an installable localization package.
+description: Operate Remis through its localhost Agent API to inspect or import supported game mods, plan and monitor localization, validate or repair results, and prepare outputs safely, including Probably Stolen native CSV and managed-text companions. Use when a user asks Codex to control Remis, localize a mod, inspect failed entries, or prepare an installable localization package.
 ---
 
 # Remis Agent Operator
@@ -149,6 +149,21 @@ but the saved translations used by future updates have not yet been updated.
 
 If the service or capability endpoint is unavailable, diagnose that boundary
 before touching a mod.
+
+## Probably Stolen / 深空当铺
+
+Read [the game operator reference](references/probably-stolen.md) before this game's
+workflow. It routes native CSV, managed JSON/IL, fixed-language lookup methods,
+author-specific English catalogs, incremental recovery, multilingual export and local updates.
+Use `game_id: "probably_stolen"` with the actual source language and prefer an independent
+companion enabled alongside the original. Discover project file IDs through the Agent API.
+An import copy is preparation storage; preserve the original DLLs and Workshop cache.
+Extra CSVs cannot fix a method hardcoding Chinese, and replacing an English catalog does
+not enable a language gate that accepts only English. Review those execution paths before
+choosing a bridge or retranslating existing output. Unsupported serializers, cached objects
+and unreviewed IL stay visible as coverage gaps. Preserve approval for paid work/export/install,
+and record runtime acceptance per source version and tested language; generic support flags
+remain conservative. See the reference for the governed plans, guards and evidence links.
 
 ## Follow the governed workflow
 

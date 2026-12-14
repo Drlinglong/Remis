@@ -189,6 +189,10 @@ class PostProcessingManager:
     
     def _log_validation_levels_explanation(self):
         """输出验证级别说明，帮助用户理解不同级别的含义"""
+        if self.game_id == "probably_stolen":
+            from scripts.core.game_adapters.probably_stolen_syntax import SYNTAX_INSTRUCTIONS
+            self.logger.info(SYNTAX_INSTRUCTIONS)
+            return
         self.logger.info("\n" + "="*60)
         self.logger.info(i18n.t("validation_levels_explanation_title"))
         self.logger.info("="*60)
@@ -215,6 +219,8 @@ class PostProcessingManager:
         """
         [Sanitizer] Propose common AI-format corrections without writing files.
         """
+        if self.game_id == "probably_stolen":
+            return content
         import re
         original_content = content
         

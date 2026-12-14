@@ -1,0 +1,43 @@
+{
+  "import_key": "probably-stolen-official-currency-26284217-v1",
+  "name": "Probably Stolen official currency supplement",
+  "game_id": "probably_stolen",
+  "terms": [
+    {
+      "concept_id": "probably_stolen_Mechanic_mech_credits_273500083109907",
+      "source": "Credits",
+      "translation": "Crédits",
+      "reference_translations": {
+        "zh-CN": "信用点",
+        "de": "Credits",
+        "ja": "クレジット",
+        "pl": "Kredyty",
+        "ru": "Кредиты",
+        "es": "Créditos"
+      },
+      "sense": "{\"scope\": \"In-game currency; not end credits.\", \"table\": \"Mechanic\", \"key\": \"mech_credits\", \"literal_targets\": {\"de\": [\"Credits\", \"Credit\"]}}",
+      "evidence_refs": [
+        {
+          "source": "official-game-localization",
+          "build": "26284217",
+          "table": "Mechanic",
+          "key": "mech_credits",
+          "id": "273500083109907"
+        }
+      ],
+      "context_keys": [
+        "mech_credits"
+      ],
+      "reviewer": "Codex source alignment check",
+      "review_dimensions": [
+        "source_alignment"
+      ],
+      "unverified_dimensions": [
+        "native_speaker_review"
+      ],
+      "review_state": "reviewed",
+      "confidence": "high"
+    }
+  ],
+  "locale": "fr"
+}

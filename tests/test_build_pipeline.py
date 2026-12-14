@@ -116,6 +116,7 @@ def test_pyinstaller_explicitly_collects_fpk_and_zstandard_modules():
     assert build_pipeline.PYINSTALLER_GAME_ADAPTER_FACTORY_ARGS.split() == [
         "--hidden-import", "scripts.core.game_adapters.project_zomboid",
         "--hidden-import", "scripts.core.game_adapters.rimworld",
+        "--hidden-import", "scripts.core.game_adapters.probably_stolen",
     ]
     assert build_pipeline.PYINSTALLER_GAME_VALIDATOR_ARGS == (
         "--hidden-import scripts.utils.surviving_mars_validator"
@@ -129,6 +130,8 @@ def test_pyinstaller_explicitly_collects_fpk_and_zstandard_modules():
     assert "--hidden-import scripts.utils.surviving_mars_validator" in command
     assert "--collect-submodules scripts.utils" not in command
     assert "--collect-submodules zstandard" in command
+    assert "--collect-submodules dnfile" in command
+    assert "--collect-submodules dncil" in command
     assert "--hidden-import tools.remis_fpk" in command
 
 

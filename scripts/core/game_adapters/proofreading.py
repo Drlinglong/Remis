@@ -30,7 +30,8 @@ def _binding(project, target, adapter):
         raise ValueError("Source resource cannot be matched uniquely; select the correct source Mod")
     from scripts.app_settings import LANGUAGES
     languages = [lang["code"] for lang in LANGUAGES.values()
-                 if adapter.language_folder(lang).casefold() in [part.casefold() for part in Path(target).parts]]
+                 if adapter.language_folder(lang) and (adapter.language_folder(lang).casefold() in [part.casefold() for part in Path(target).parts]
+                 or (adapter.id == "probably_stolen" and Path(target).stem.casefold() == adapter.language_folder(lang).casefold()))]
     if len(languages) != 1:
         raise ValueError("Target resource language cannot be resolved uniquely")
     return matches[0][0], languages[0], matches[0][1]

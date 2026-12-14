@@ -631,6 +631,7 @@ class PostProcessValidator:
         self.validators_by_id_str = {
             "project_zomboid": build_validator("project_zomboid"),
             "rimworld": build_validator("rimworld"),
+            "probably_stolen": build_validator("probably_stolen"),
             "victoria3": Victoria3Validator(),
             "stellaris": StellarisValidator(),
             "eu4": EU4Validator(),

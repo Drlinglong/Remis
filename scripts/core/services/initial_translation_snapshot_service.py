@@ -155,7 +155,10 @@ def read_files_for_backup(
     return result
 
 
-def get_chunk_size_for_provider(selected_provider: str, batch_size_limit: Optional[int] = None) -> int:
+def get_chunk_size_for_provider(selected_provider: str, batch_size_limit: Optional[int] = None, game_profile=None) -> int:
+    if (game_profile or {}).get("id") == "probably_stolen":
+        from scripts.core.services.probably_stolen_batch_policy import MAX_ENTRIES
+        return min(MAX_ENTRIES, max(1, int(batch_size_limit))) if batch_size_limit else MAX_ENTRIES
     if batch_size_limit:
         return max(1, int(batch_size_limit))
     if selected_provider == "ollama":
@@ -163,13 +166,14 @@ def get_chunk_size_for_provider(selected_provider: str, batch_size_limit: Option
     return CHUNK_SIZE
 
 
-def calculate_total_batches(all_files_content: List[dict], chunk_size: int) -> int:
+def calculate_total_batches(all_files_content: List[dict], chunk_size: int, game_profile=None) -> int:
     total_batches = 0
     for file_data in all_files_content:
         texts_to_translate = file_data.get("texts_to_translate", [])
         if not texts_to_translate:
             continue
-        total_batches += (len(texts_to_translate) + chunk_size - 1) // chunk_size
+        from scripts.core.services.probably_stolen_batch_policy import spans
+        total_batches += len(spans(texts_to_translate, chunk_size, game_profile or {}))
     return total_batches
 
 

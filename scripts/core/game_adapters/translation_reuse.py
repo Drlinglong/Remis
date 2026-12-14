@@ -15,7 +15,10 @@ def existing_translations(file_data: dict, target_lang: dict) -> dict[int, str]:
     source_root = Path(document.metadata.get("source_root", document.path.parent))
     roots = [source_root]
     config_path = Path(document.metadata.get("project_root", source_root)) / ".remis_project.json"
-    if config_path.is_file():
+    # Probably Stolen jobs can leave source fallbacks in registered output folders.
+    # A folder registration is not evidence of an accepted translation. Reuse only
+    # original native locale files here; managed results use validated checkpoints.
+    if adapter.id != "probably_stolen" and config_path.is_file():
         from scripts.app_settings import resolve_path
         config = json.loads(config_path.read_text(encoding="utf-8")).get("config", {})
         roots.extend(Path(resolve_path(path)) for path in config.get("translation_dirs", []))
@@ -26,7 +29,7 @@ def existing_translations(file_data: dict, target_lang: dict) -> dict[int, str]:
         for relative in expected:
             name = Path(relative).name
             for path in root.rglob(name) if root.is_dir() else ():
-                if folder not in [part.casefold() for part in path.parts]:
+                if folder not in [part.casefold() for part in path.parts] and not (adapter.id == "probably_stolen" and path.stem.casefold() == folder):
                     continue
                 if path.resolve() == document.path.resolve() or not path.resolve().is_relative_to(root.resolve()):
                     continue
@@ -40,5 +43,12 @@ def existing_translations(file_data: dict, target_lang: dict) -> dict[int, str]:
     ambiguous = [entry.key for entry in document.entries if len(candidates.get(entry.key, set())) > 1]
     if ambiguous:
         raise ValueError("Conflicting existing translations require review: " + ", ".join(ambiguous))
-    return {index: next(iter(candidates[entry.key])) for index, entry in enumerate(document.entries)
-            if len(candidates.get(entry.key, set())) == 1}
+    result = {index: next(iter(candidates[entry.key])) for index, entry in enumerate(document.entries)
+              if len(candidates.get(entry.key, set())) == 1}
+    if adapter.id == "probably_stolen":
+        from scripts.core.services.probably_stolen_reuse import load_matches
+        for index, value in load_matches(source_root, document, target_lang["code"]).items():
+            if index in result and result[index] != value:
+                raise ValueError("Reviewed and native translations conflict")
+            result[index] = value
+    return result

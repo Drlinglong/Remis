@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 from scripts.core.project_json_manager import ProjectJsonManager
 from scripts.core.services.kanban_service import KanbanService
+from scripts.core.services.project_import_policy import check_project_import_source, resolve_project_import_paths
 from scripts.core.services.translation_archive_service import TranslationArchiveService
 from scripts.core.services.project_version_context import (
     project_sidecar_context,
@@ -185,24 +186,21 @@ class ProjectManager:
         import_mode: str = "copy",
         game_version: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """
-        Creates a new project.
-        """
-        # Normalize game_id
         game_id = GAME_ID_ALIASES.get(game_id.lower(), game_id)
         game_profile = GAME_PROFILES_BY_ID.get(game_id)
         import_mode = (import_mode or "copy").lower()
         if import_mode not in {"copy", "reference"}:
             raise ValueError("import_mode must be 'copy' or 'reference'")
-        
         logger.info(
             f"Creating project '{name}' from '{folder_path}' for game '{game_id}' "
             f"(Source: {source_language}, import_mode={import_mode})"
         )
 
         # 1. Handle Folder Movement/Validation
-        source_root = os.path.abspath(SOURCE_DIR)
-        abs_folder_path = self._normalize_source_root_path(folder_path, game_id)
+        abs_folder_path, source_root = resolve_project_import_paths(
+            game_id, import_mode, self._normalize_source_root_path(folder_path, game_id), os.path.abspath(SOURCE_DIR)
+        )
+        check_project_import_source(game_id, abs_folder_path, source_language, game_version)
         final_source_path = abs_folder_path
         import_metadata = {
             "import_mode": import_mode,
@@ -938,10 +936,8 @@ class ProjectManager:
                     project.get("game_id"),
                 )
             )
-            import_items = self._get_import_scope_items(
-                str(candidate_source),
-                game_profile,
-            )
+            from scripts.core.services.incremental_import_scope import incremental_import_scope
+            import_items = incremental_import_scope(candidate_source, game_profile, self._get_import_scope_items)
             if not import_items:
                 raise ValueError(
                     f"No supported project source files found in {candidate_source}"

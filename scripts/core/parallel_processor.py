@@ -12,6 +12,7 @@ import threading
 from typing import List, Dict, Any, Callable, Optional, Tuple
 from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.parallel_types import FileTask, BatchTask
+from scripts.core.services.probably_stolen_batch_policy import file_spans
 from scripts.core.provider_errors import ProviderFatalError
 from scripts.core.glossary_manager import glossary_manager
 from scripts.utils import i18n
@@ -70,11 +71,11 @@ class ParallelProcessor:
             if not file_task.texts_to_translate:
                 continue
 
-            chunk_size = self._resolve_chunk_size(file_task.provider_name)
+            ranges = file_spans(file_task, self.chunk_size_override, self._resolve_chunk_size(file_task.provider_name))
             texts = file_task.texts_to_translate
             translation_indices = self._translation_entry_indices(file_task, len(texts))
-            for i in range(0, len(texts), chunk_size):
-                batch_texts = texts[i:i + chunk_size]
+            for i, end in ranges:
+                batch_texts = texts[i:end]
                 batch_task = self._make_batch_task(
                     file_task, global_batch_index, i, batch_texts, translation_indices[i:]
                 )
@@ -344,6 +345,7 @@ class ParallelProcessor:
         if abort_event.is_set() or (should_cancel and should_cancel()):
             abort_event.set()
             raise ProcessingCancelledError("Translation cancelled by user.")
+        batch_task.should_cancel = lambda: abort_event.is_set() or bool(should_cancel and should_cancel())
         try:
             return self._process_single_batch(batch_task, translation_function)
         except ProviderFatalError:
@@ -501,18 +503,17 @@ class ParallelProcessor:
                 # Handle empty file immediately
                 return True, (file_task, [], [], False)
                 
-            chunk_size = self._resolve_chunk_size(file_task.provider_name)
+            ranges = file_spans(file_task, self.chunk_size_override, self._resolve_chunk_size(file_task.provider_name))
             texts = file_task.texts_to_translate
             file_identity = file_task.file_path or file_task.filename
             translation_indices = self._translation_entry_indices(file_task, len(texts))
-            total_batches = (len(texts) + chunk_size - 1) // chunk_size
+            total_batches = len(ranges)
             file_batch_counts[file_identity] = total_batches
             file_buffers[file_identity] = {}
             file_warning_buffers[file_identity] = []
                 
-            for i in range(0, len(texts), chunk_size):
-                batch_texts = texts[i:i + chunk_size]
-                batch_index = i // chunk_size
+            for batch_index, (i, end) in enumerate(ranges):
+                batch_texts = texts[i:end]
                     
                 batch_task = self._make_batch_task(
                     file_task,

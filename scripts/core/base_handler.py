@@ -2,12 +2,11 @@
 import asyncio
 import copy
 import json
-import time
 import logging
 from abc import ABC, abstractmethod
 
 from scripts.utils import i18n
-from scripts.app_settings import MAX_RETRIES, FALLBACK_FORMAT_PROMPT, APP_DATA_DIR
+from scripts.app_settings import FALLBACK_FORMAT_PROMPT, APP_DATA_DIR
 from scripts.core.parallel_types import BatchTask
 from scripts.utils.punctuation_handler import generate_punctuation_prompt
 from scripts.core.glossary_manager import glossary_manager
@@ -20,9 +19,6 @@ from scripts.core.translation_output_contract import call_batch_with_contract
 from scripts.utils.localization_commands import build_command_prompt_part
 from scripts.core.prompt_manager import prompt_manager
 from scripts.core.vic3_country_adjective_context import prompt_policy
-from scripts.core.provider_errors import (
-    classify_provider_fatal_error, provider_failure_task_fields, raise_safe_provider_fatal_error,
-)
 
 
 def _build_numbered_input(task: BatchTask, chunk: list[str]):
@@ -92,6 +88,8 @@ class BaseApiHandler(ABC):
     def _record_model_response(self, response) -> None:
         """Retain bounded provider usage metadata for the owning workflow."""
 
+        from scripts.core.services.probably_stolen_batch_diagnostics import capture_response
+        capture_response(response)
         response_mapping = response if isinstance(response, dict) else {}
         usage = (
             response_mapping.get("usage")
@@ -296,6 +294,10 @@ class BaseApiHandler(ABC):
         """
         【通用逻辑】根据任务构建完整的翻译提示。
         """
+        from scripts.core.services.probably_stolen_batch_policy import enabled
+        if enabled(task.file_task.game_profile):
+            from scripts.core.services.probably_stolen_batch_prompt import build_prompt
+            return build_prompt(self, task)
         chunk = task.texts
         source_lang = task.file_task.source_lang
         target_lang = task.file_task.target_lang
@@ -474,96 +476,12 @@ class BaseApiHandler(ABC):
         return None
 
     def translate_batch(self, task: BatchTask) -> BatchTask:
-        """
-        【核心工作流】处理单个批次的翻译任务，包含重试逻辑。
-        """
-        prompt = self._build_prompt(task)
-        batch_num = task.batch_index + 1
-        start_time = time.time() # <--- 添加时间记录
-
-        for attempt in range(MAX_RETRIES):
-            try:
-                # Apply global rate limiting
-                from scripts.utils.rate_limiter import rate_limiter
-                rate_limiter.wait()
-
-                raw_response = self._call_batch_api(self.client, prompt, len(task.texts))
-                translated_texts = self._parse_response(
-                    raw_response,
-                    task.texts,
-                    task.file_task.target_lang["code"],
-                    task.file_task.game_profile,
-                )
-
-                # Check for success: must not be None, must not be the original list, and length must match.
-                if translated_texts is not None and translated_texts is not task.texts and len(translated_texts) == len(task.texts):
-                    task.translated_texts = translated_texts
-                    elapsed_time = time.time() - start_time # <--- 计算耗时
-                    self.logger.info(i18n.t("batch_success", batch_num=batch_num, attempt=attempt + 1, elapsed_time=elapsed_time)) # <--- 传递参数
-                    return task
-                else:
-                    self.logger.warning(
-                        f"Response parsing failed for batch {batch_num} on attempt {attempt + 1}. "
-                        f"Expected {len(task.texts)} items, got {len(translated_texts) if translated_texts else 0}."
-                    )
-                    raise ValueError("Response parsing failed, triggering retry.")
-
-            except Exception as e:
-                upstream_error_text = str(e)
-                error_text = f"Provider request failed ({type(e).__name__})."
-                fatal_error = classify_provider_fatal_error(
-                    e,
-                    provider=self.provider_name,
-                )
-                if fatal_error is not None:
-                    error_text = provider_failure_task_fields(fatal_error)["attention_reason"]
-                    self.logger.error("API call failed for batch %s: %s", batch_num, error_text)
-                    task.warnings.append({
-                        "type": "provider_fatal",
-                        "batch_num": batch_num,
-                        "attempt": attempt + 1,
-                        "provider": self.provider_name,
-                        "message": error_text,
-                    })
-                    raise_safe_provider_fatal_error(e, provider=self.provider_name)
-                self.logger.error("API call failed for batch %s: %s", batch_num, error_text)
-                warning_code = "api_error"
-                if "context size has been exceeded" in upstream_error_text.lower() or "context length" in upstream_error_text.lower():
-                    warning_code = "context_exceeded"
-                task.warnings.append({
-                    "type": warning_code,
-                    "batch_num": batch_num,
-                    "attempt": attempt + 1,
-                    "provider": self.provider_name,
-                    "message": error_text,
-                })
-
-                if attempt < MAX_RETRIES - 1:
-                    # 429 速率限制：使用指数退避（等待时间远长于普通错误）
-                    error_str = str(e).lower()
-                    if "429" in error_str or "rate limit" in error_str or "too many requests" in error_str:
-                        delay = 30 * (2 ** attempt)  # 30s, 60s, 120s ...
-                        self.logger.warning(
-                            f"Rate limit (429) hit for batch {batch_num}. "
-                            f"Waiting {delay}s before retry {attempt + 1}/{MAX_RETRIES}..."
-                        )
-                    else:
-                        delay = (attempt + 1) * 2  # 普通错误：2s, 4s, ...
-                        self.logger.warning(i18n.t("retrying_batch", batch_num=batch_num, attempt=attempt + 1, max_retries=MAX_RETRIES, delay=delay))
-                    time.sleep(delay)
-
-        self.logger.error(f"Batch {batch_num} failed after {MAX_RETRIES} attempts. Falling back to original texts.")
-        task.failed = True
-        task.fell_back_to_source = True
-        task.translated_texts = task.texts
-        task.warnings.append({
-            "type": "fallback_to_source",
-            "batch_num": batch_num,
-            "provider": self.provider_name,
-            "message": "Batch failed after retries and fell back to source text.",
-        })
-        # We still return the task object so the aggregator can see it failed but has text
-        return task
+        from scripts.core.services.probably_stolen_batch_policy import enabled
+        if enabled(task.file_task.game_profile):
+            from scripts.core.services.probably_stolen_batch_runner import translate_batch
+        else:
+            from scripts.core.services.legacy_batch_runner import translate_batch
+        return translate_batch(self, task)
 
     def _build_single_text_prompt(self, text: str, task_description: str, mod_name: str, source_lang: dict, target_lang: dict, mod_context: str, game_profile: dict) -> str:
         """【通用逻辑】为单条文本构建专用的翻译提示。"""

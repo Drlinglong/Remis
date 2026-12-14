@@ -233,8 +233,8 @@ def _prepare_translation_run(
         (context_selection.metadata or {}).get("source_snapshot_hash")
         or _source_snapshot_hash(all_files_content, source_root)
     )
-    effective_chunk_size = get_chunk_size_for_provider(selected_provider, batch_size_limit)
-    total_batches = calculate_total_batches(all_files_content, effective_chunk_size)
+    effective_chunk_size = get_chunk_size_for_provider(selected_provider, batch_size_limit, game_profile)
+    total_batches = calculate_total_batches(all_files_content, effective_chunk_size, game_profile)
     _, version_id = create_source_snapshot(
         mod_name, all_files_content, total_files, total_batches,
         progress_callback, project_id, **({"shell_config": shell_config} if shell_config is not None else {}),

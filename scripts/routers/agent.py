@@ -15,6 +15,7 @@ from scripts.app_settings import (
     GAME_PROFILES,
     LANGUAGES,
     PROJECT_INFO,
+    SOURCE_DIR,
     get_api_key,
 )
 from scripts.core import deploy_manager
@@ -32,6 +33,7 @@ from scripts.core.services.agent_validation_policy import (
 )
 from scripts.core.services.agent_validation_projection_service import AgentValidationProjectionService
 from scripts.core.services.agent_job_admission import bind_agent_translation_job
+from scripts.core.services.agent_project_import_service import build_project_import_plan
 from scripts.core.services import agent_translation_plan_service as translation_plan
 from scripts.core.services.agent_provider_catalog_service import agent_key_resolver, agent_provider_catalog, agent_provider_setup
 from scripts.core.services.translation_context_readiness_service import (
@@ -39,6 +41,9 @@ from scripts.core.services.translation_context_readiness_service import (
 )
 from scripts.core.services.validation_sidecar_service import ValidationSidecarService
 from scripts.core.services.game_support_service import get_game_support, inspect_game_support
+from scripts.core.services.project_import_policy import (
+    ExternalProjectReferenceError, ProjectSourceBlockedError, project_import_blockers, resolve_project_import_paths,
+)
 from scripts.core.services.agent_game_review_service import merge_game_review_payload
 from scripts.core.services.agent_job_execution_service import project_job_result
 from scripts.core.services.agent_game_output_service import (
@@ -59,7 +64,7 @@ from scripts.schemas.agent import (
     AgentProjectPlanRequest,
     AgentProjectPlanResponse,
     AgentProjectSummary,
-    AgentRepairRequest,
+    AgentRepairRequest, AgentRetryRequest,
     AgentValidationSummary,
 )
 from scripts.shared import task_state
@@ -434,59 +439,34 @@ async def inspect_agent_project(request: AgentProjectInspectRequest):
             inspection["game_support"] = inspect_game_support(request.game_id, inspection["folder_path"], request.source_language.value, request.game_version)
         except ValueError as exc:
             raise _error(400, "invalid_game", str(exc)) from exc
+    blocked = project_import_blockers(inspection.get("game_support", {}))
     return {
-        "status": "ready",
+        "status": "attention_required" if blocked else "ready",
         "inspection": inspection,
-        "allowed_actions": ["create_project_plan"],
+        "allowed_actions": ["inspect_diagnostics"] if blocked else ["create_project_plan"],
     }
+
+
+def _project_import_error(exc: ExternalProjectReferenceError | ProjectSourceBlockedError) -> HTTPException:
+    if isinstance(exc, ProjectSourceBlockedError):
+        return _error(400, "project_source_blocked", str(exc), details={"diagnostics": exc.diagnostics})
+    return _error(400, "project_copy_required", str(exc))
 
 
 @router.post("/projects/plan", response_model=AgentProjectPlanResponse)
 async def plan_agent_project(request: AgentProjectPlanRequest):
     inspection = _validate_agent_import_path(request.folder_path)
     try:
+        resolve_project_import_paths(request.game_id, request.import_mode, inspection["folder_path"], SOURCE_DIR)
         inspection["game_support"] = inspect_game_support(request.game_id, inspection["folder_path"], request.source_language.value, request.game_version)
+        name = request.name.strip()
+        if not name:
+            raise _error(400, "invalid_request", "Project name is required")
+        return build_project_import_plan(request, inspection, name, agent_registry)
+    except (ExternalProjectReferenceError, ProjectSourceBlockedError) as exc:
+        raise _project_import_error(exc) from exc
     except ValueError as exc:
         raise _error(400, "invalid_game", str(exc)) from exc
-    execution_args = {
-        "name": request.name.strip(),
-        "folder_path": inspection["folder_path"],
-        "game_id": request.game_id,
-        "source_language": (
-            request.source_language.value
-            if hasattr(request.source_language, "value")
-            else str(request.source_language)
-        ),
-        "import_mode": request.import_mode, "game_version": request.game_version,
-    }
-    if not execution_args["name"]:
-        raise _error(400, "invalid_request", "Project name is required")
-    summary = (
-        f"Create Remis project '{execution_args['name']}' using "
-        f"{request.import_mode} import mode."
-    )
-    record = agent_registry.create_plan(
-        project_id=None,
-        execution_args=execution_args,
-        dry_run=False,
-        summary=summary,
-        kind="project_import",
-        inspection=inspection,
-    )
-    return AgentProjectPlanResponse(
-        plan_id=record["plan_id"],
-        status="awaiting_approval",
-        inspection=inspection,
-        risk={
-            "writes_database": True,
-            "copies_files": request.import_mode == "copy",
-            "modifies_source_folder": False,
-            "starts_translation": False,
-        },
-        summary=summary,
-        allowed_actions=["approve_create_project"],
-        expires_at=record["expires_at"],
-    )
 
 
 @router.post("/projects", response_model=AgentProjectSummary)
@@ -507,8 +487,10 @@ async def create_agent_project(request: AgentProjectCreateRequest):
     args = plan["execution_args"]
     try:
         project = await project_manager.create_project(**args)
-    except Exception:
+    except Exception as exc:
         agent_registry.release_plan(request.plan_id)
+        if isinstance(exc, (ExternalProjectReferenceError, ProjectSourceBlockedError)):
+            raise _project_import_error(exc) from exc
         raise
     project_id = str(project.get("project_id") or project.get("id") or "")
     agent_registry.record_event(
@@ -664,7 +646,7 @@ async def get_agent_job_validation(job_id: str):
 
 
 @router.post("/jobs/{job_id}/retry", response_model=AgentPlanResponse)
-async def retry_agent_job(job_id: str):
+async def retry_agent_job(job_id: str, request: Optional[AgentRetryRequest] = None):
     metadata = agent_registry.get_job(job_id)
     if not metadata:
         raise _error(404, "job_not_found", "Agent job not found")
@@ -675,23 +657,9 @@ async def retry_agent_job(job_id: str):
         retry_checkpoint = translation_plan.resolve_agent_retry_checkpoint(
             task_state.get_repository(), task_id=job_id, project_id=metadata["project_id"],
         )
-        plan = await create_translation_plan(
-            project_id=metadata["project_id"],
-            target_lang_codes=args.get("target_lang_codes", []),
-            custom_lang_config=args.get("custom_lang_config"),
-            api_provider=args.get("api_provider", "lm_studio"),
-            model=args.get("model", "local-model"),
-            batch_size_limit=args.get("batch_size_limit"),
-            concurrency_limit=args.get("concurrency_limit"),
-            rpm_limit=args.get("rpm_limit", 40),
-            **retry_checkpoint,
-            use_main_glossary=args.get("use_main_glossary", True),
-            translation_context_mode=args.get("translation_context_mode"),
-            context_release_id=args.get("context_release_id"), stale_choice=args.get("stale_choice"),
-            stale_acknowledgement=args.get("stale_acknowledgement"),
-            embedded_workshop_enabled=(
-                args.get("embedded_workshop", {}).get("enabled", True)
-            ),
+        plan = await translation_plan.create_retry_plan(
+            create_translation_plan, metadata["project_id"], args, retry_checkpoint,
+            concurrency_limit=request.concurrency_limit if request else None,
         )
     except ValueError as exc:
         raise _error(400, "retry_not_available", str(exc)) from exc

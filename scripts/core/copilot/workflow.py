@@ -174,7 +174,7 @@ def inspect_mod_folder(folder_path: str) -> dict[str, Any]:
                 path.suffix.lower() == ".csv"
                 and surviving_mars_csv.is_table_file(path)
             )
-            if lower_name in {"descriptor.mod", "metadata.json", "mod.info", "about.xml"}:
+            if lower_name in {"descriptor.mod", "metadata.json", "mod.info", "about.xml", "manifest.xml"}:
                 metadata_files.append(rel)
             if path.suffix.lower() in LOCALIZATION_SUFFIXES and any(
                 part.lower() in {"localisation", "localization"}

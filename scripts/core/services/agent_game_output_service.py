@@ -11,8 +11,8 @@ from urllib.parse import quote
 from scripts.core.game_adapters.workflow_bridge import MANIFEST, safe_output
 
 
-SUPPORTED_GAME_IDS = frozenset({"project_zomboid", "rimworld", "surviving_mars"})
-STRUCTURED_GAME_IDS = frozenset({"project_zomboid", "rimworld"})
+SUPPORTED_GAME_IDS = frozenset({"project_zomboid", "rimworld", "probably_stolen", "surviving_mars"})
+STRUCTURED_GAME_IDS = frozenset({"project_zomboid", "rimworld", "probably_stolen"})
 
 
 class AgentGameOutputError(Exception):
@@ -52,6 +52,8 @@ def filter_game_actions(game_id: str, actions: Iterable[str], has_output: bool =
     result = [action for action in result if action != "approve_export"]
     if has_output and "inspect_local_output" not in result:
         result.append("inspect_local_output")
+    if game_id == "probably_stolen" and has_output:
+        result.append("plan_translation_mod_export")
     return result
 
 
@@ -93,14 +95,14 @@ def preview_game_output(
     packages = _structured_packages(game_id, candidates)
     return {
         "game_id": game_id,
-        "export_mode": "manual_install",
+        "export_mode": "working_files" if game_id == "probably_stolen" else "manual_install",
         "packages": packages,
         "ready": bool(packages),
         "runtime_verified": False,
         "validation_scope": "artifact_presence_only",
         "target_path": None,
         "requires_approval": False,
-        "allowed_actions": ["inspect_local_output"] if packages else [],
+        "allowed_actions": (["inspect_local_output", "plan_translation_mod_export"] if game_id == "probably_stolen" else ["inspect_local_output"]) if packages else [],
         "diagnostics": [] if packages else [{
             "code": "local_package_manifest_missing",
             "message": "No existing output package with a valid localization manifest was found.",
@@ -209,7 +211,7 @@ def _read_manifest_package(manifest_path: Path, package_root: Path, game_id: str
         "source_mod_id": source_mod_id,
         "resources": sorted(resources),
         "runtime_verified": False,
-        "export_mode": "manual_install",
+        "export_mode": "working_files" if game_id == "probably_stolen" else "manual_install",
         "target_path": None,
         "requires_approval": False,
     } for language, resources in sorted(by_language.items())]
@@ -227,6 +229,8 @@ def _path_has_reparse(root: Path, relative: Path) -> bool:
 
 
 def _has_required_mod_metadata(package_root: Path, game_id: str) -> bool:
+    if game_id == "probably_stolen":
+        return (package_root / "REMIS-INSTALL.txt").is_file()
     candidates = (("About/About.xml",) if game_id == "rimworld"
                   else ("mod.info", "common/mod.info"))
     for relative in candidates:

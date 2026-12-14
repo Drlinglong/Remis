@@ -313,6 +313,7 @@ class SupportedGame(str, Enum):
     SURVIVING_MARS = "surviving_mars"
     PROJECT_ZOMBOID = "project_zomboid"
     RIMWORLD = "rimworld"
+    PROBABLY_STOLEN = "probably_stolen"
 
 GAME_ID_ALIASES = {
     # Victoria 3
@@ -349,6 +350,9 @@ GAME_ID_ALIASES = {
     "surviving_mars": SupportedGame.SURVIVING_MARS.value,
     "project_zomboid": SupportedGame.PROJECT_ZOMBOID.value,
     "rimworld": SupportedGame.RIMWORLD.value,
+    "probably_stolen": SupportedGame.PROBABLY_STOLEN.value,
+    "probably stolen": SupportedGame.PROBABLY_STOLEN.value,
+    "10": SupportedGame.PROBABLY_STOLEN.value,
     "surviving mars": SupportedGame.SURVIVING_MARS.value,
     "surviving mars: relaunched": SupportedGame.SURVIVING_MARS.value,
     "project spark": SupportedGame.SURVIVING_MARS.value,

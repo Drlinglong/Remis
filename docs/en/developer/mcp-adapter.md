@@ -134,16 +134,16 @@ npx -y @modelcontextprotocol/inspector --cli `
   --method tools/call --tool-name remis_preflight
 ```
 
-The first result must show exactly the seven allowlisted tools. The second must
+The first result must show the registered allowlisted tools, including the workflow tools below. The second must
 return a real Remis preflight result or an actionable `remis_unreachable`
 error; neither outcome permits fabricated success.
 
 ## Known limits and future transport evaluation
 
 - Remis must already be running; the adapter never launches an unknown service.
-- Phase one exposes translation planning/start/status only. Project import,
-  repair, export, deployment, generic files, SQL, shell, and Python execution
-  are intentionally absent.
+- The initial translation tools are extended with reviewed project preparation
+  and independent Mod exports below. Repair, deployment, generic files, SQL,
+  shell, and Python execution remain absent.
 - There is no MCP-level remote authentication because there is no remote MCP
   listener. Provider configuration remains inside Remis.
 - A host process must use the same local machine and a Python environment with
@@ -158,3 +158,28 @@ multi-client threat modelling, TLS/reverse-proxy guidance, concurrency tests,
 and a deliberate bind policy. It must still call the localhost Agent API rather
 than moving localization logic into the MCP process. SSE is not a target for
 new work.
+
+
+## Probably Stolen workflow tools
+
+`remis_inspect_mod`, `remis_plan_project`, and `remis_create_project` provide
+managed preparation. `remis_job_artifacts` reads validation/export previews.
+`remis_plan_native_overlay_export` and `remis_export_native_overlay` package an
+independent translation Mod, enabled alongside its original, with Remis-authored
+runtime code. They do not deploy, overwrite or upload. Every tool uses governed
+localhost requests, including preflight; write approval defaults to false.
+Select `target_language` when a job has multiple language packages.
+See [the game contract](../../zh/developer/probably-stolen-agent.md) for native
+CSV and managed-DLL limits, exact routes and verification evidence.
+
+`remis_inspect_managed_mod` statically scans declared CLR assemblies without
+loading community code. `remis_managed_candidates` pages candidate text, reviewed
+static root locations, and resource readers. `remis_plan_managed_project` and
+`remis_prepare_managed_project` prepare selected JSON/IL candidates as managed
+translation source, preserving original files. IL literals require semantic
+review; static roots are opt-in because reading them can initialize types.
+Ordinary jobs and the approved export tools then package Remis's managed runtime
+and hash-bound locations. This runtime requires the game's files,
+reflection-external and dynamic-code capabilities. Unsupported generic/static
+constructor hooks, serializers and unreviewed cached objects remain visible gaps;
+synthetic-host tests do not establish in-game coverage.

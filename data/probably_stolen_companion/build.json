@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "binary_sha256": "ae070843286b9d0fe01aed267864c4834af18756a4ae1ec56a0121d40f8786a9",
+  "source_sha256": "816b519bed58d20e1810573a96eded3f488ec532d26187028d16fdd269c23d31",
+  "reference_assembly_sha256": "0fd3de05d961c8a415758f8f78a8e0a32692b8b45fb34350df885ed8bd5e8eb0",
+  "runtime_verified": false
+}

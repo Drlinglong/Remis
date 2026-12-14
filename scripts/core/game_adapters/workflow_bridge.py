@@ -166,6 +166,8 @@ def _manifest_text(root: Path, document: Document, adapter_id: str,
     source_root = Path(document.metadata.get("project_root", document.metadata.get("source_root", document.path.parent))).resolve()
     source_path = document.path.resolve().relative_to(source_root).as_posix()
     manifest["source_mod_id"] = document.metadata.get("source_mod_id")
+    if document.metadata.get("managed_bindings_sha256"):
+        manifest["managed_bindings_sha256"] = document.metadata["managed_bindings_sha256"]
     adapter = resource_adapter(adapter_id)
     for relative, content in rendered.items():
         output_keys = {entry.key for entry in adapter.parse_text(content, Path(relative)).entries}

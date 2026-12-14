@@ -37,6 +37,9 @@ def _validated_count(expected_count: int) -> int:
 def translation_batch_schema(expected_count: int, *, count_bounds: bool = True) -> dict:
     """Plain JSON Schema for the envelope; omit bounds where a provider rejects them."""
     _validated_count(expected_count)
+    from scripts.core.services.probably_stolen_entry_contract import active_ids, schema
+    if active_ids() is not None:
+        return schema(active_ids(), count_bounds)
     items = {"type": "array", "items": {"type": "string"}}
     if count_bounds:
         items.update(minItems=expected_count, maxItems=expected_count)
@@ -78,6 +81,9 @@ def gemini_generation_config(expected_count: int) -> dict:
 
 def validate_translation_response(raw: str, expected_count: int) -> list[str]:
     """Reject malformed envelopes before the legacy repair parser can hide them."""
+    from scripts.core.services.probably_stolen_entry_contract import active_ids, validate_response
+    if active_ids() is not None:
+        return validate_response(raw, active_ids())
     try:
         payload = json.loads(raw)
     except (TypeError, json.JSONDecodeError) as exc:
@@ -146,6 +152,8 @@ def call_batch_with_contract(handler, client, prompt: str, expected_count: int) 
                 provider, type(exc).__name__,
             )
         else:
-            validate_translation_response(raw, expected_count)
+            from scripts.core.services.probably_stolen_batch_diagnostics import ATTEMPT
+            if not (ATTEMPT.get() or {}).get("validate_entries_individually"):
+                validate_translation_response(raw, expected_count)
             return raw
     return handler._call_api(client, prompt)

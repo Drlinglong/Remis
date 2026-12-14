@@ -26,6 +26,11 @@ def _write(path: Path, text: str) -> Path:
 
 
 def _fixture(root: Path, game: str) -> tuple[Path, dict[str, str]]:
+    if game == "probably_stolen":
+        _write(root / "manifest.xml", "<Manifest><ID>full.incremental</ID></Manifest>")
+        source = _write(root / "Localization/en.csv", "Greeting,Hello {0}\n")
+        _write(root / "DoNotCopy.dll", "fake fixture bytes")
+        return source, {"Greeting": "你好 {0}"}
     if game == "project_zomboid":
         _write(root / "common/mod.info", "id=full.incremental\nname=Full Incremental\n")
         _write(root / "common/media/lua/shared/Translate/EN/UI.json", '{"Greeting":"Hello %1"}')
@@ -75,6 +80,8 @@ def _entry_values(manager: ArchiveManager, project_id: str) -> dict[str, tuple[s
 def _source_change(game: str, source: Path) -> None:
     if game == "project_zomboid":
         _write(source, '{"Greeting":"Hello again %1","Added":"Fresh %1"}')
+    elif game == "probably_stolen":
+        _write(source, "Greeting,Hello again {0}\nAdded,Fresh {0}\n")
     else:
         _write(source, "<LanguageData><Greeting>Hello again {0}</Greeting><Added>Fresh {0}</Added></LanguageData>")
 
@@ -103,7 +110,7 @@ def run_env(tmp_path, monkeypatch):
     manager.close()
 
 
-@pytest.mark.parametrize("game", ["project_zomboid", "rimworld"])
+@pytest.mark.parametrize("game", ["project_zomboid", "rimworld", "probably_stolen"])
 @pytest.mark.asyncio
 async def test_full_incremental_wrapper_preserves_review_and_emits_only_localization(
     tmp_path, monkeypatch, run_env, game
@@ -172,7 +179,7 @@ async def test_full_incremental_wrapper_preserves_review_and_emits_only_localiza
                                    "机译 Fresh %1" if game == "project_zomboid" else "机译 Fresh {0}")
     if game == "project_zomboid":
         assert archived["UI::Other"] == ("Other", "其他")
-    else:
+    elif game == "rimworld":
         assert archived["ThingDef::Crystal.label"] == ("crystal", "晶体")
         assert archived["RecipeDef::MakeCrystal.jobString"] == ("Craft crystal", "制作晶体")
 

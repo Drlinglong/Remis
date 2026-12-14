@@ -12,6 +12,11 @@ import {
 const t = (key, params = {}) => `${key}:${JSON.stringify(params)}`;
 
 describe('task presentation', () => {
+  it('shows cancellation while an in-flight translation is draining', () => {
+    expect(getTaskStageLabel({ status: 'cancelling', kind: 'initial_translation',
+      stage: 'Translating', progress: { stage_code: 'translating_content' } }, t))
+      .toContain('task_center.status.cancelling');
+  });
   it('never presents a failed incremental task as translating', () => {
     const label = getTaskStageLabel({
       kind: 'incremental_translation',

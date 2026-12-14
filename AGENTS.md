@@ -25,6 +25,15 @@ operator guide over the product; it is not the product itself.
   after the model returns them. Do not reintroduce input masks.
 - Leave ambiguous text for human review.
 
+## Probably Stolen localization routing
+
+For 深空当铺 / Probably Stolen, read `.agents/skills/remis-agent/references/probably-stolen.md`.
+Use its patch-selection guidance before assuming native CSV covers DLL dialogue or that an
+English translation catalog works in other locales. Keep original Mods unchanged and select
+the matching native, managed, or reviewed dedicated adapter. The architecture, limitations,
+and version/language-scoped acceptance records are linked from that reference; historical
+research is not the current support contract. Use Agent APIs for managed state and delivery.
+
 ## Standing authorization for Surviving Mars preparation
 
 When the user asks to localize a specified Surviving Mars Mod or create its

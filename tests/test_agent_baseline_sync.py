@@ -51,3 +51,34 @@ async def test_rejects_unapproved_stale_or_unscoped_sync(context, field, value, 
         await api.sync_reviewed_baseline("job", request)
     assert caught.value.detail["code"] == code
     archive.update_translations.assert_not_called()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("exact,linked,code", [(None, None, "baseline_not_found"),
+                                               ({"mod_id": 1}, 2, "baseline_identity_conflict")])
+async def test_association_never_fuzzy_matches_or_rebinds(monkeypatch, exact, linked, code):
+    archive = Mock()
+    archive.connection.execute.return_value.fetchone.return_value = exact
+    archive.get_mod_id_by_remote_id.return_value = linked
+    manager = SimpleNamespace(get_project=AsyncMock(return_value={"name": "exact"}),
+                              archive_service=SimpleNamespace(archive_manager=archive),
+                              check_project_archive=AsyncMock())
+    monkeypatch.setattr(api, "project_manager", manager)
+    with pytest.raises(HTTPException) as caught:
+        await api.associate_project_baseline("project", api.BaselineAssociationRequest(approved=True))
+    assert caught.value.detail["code"] == code
+    manager.check_project_archive.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_association_uses_product_service_after_exact_match(monkeypatch):
+    archive = Mock()
+    archive.connection.execute.return_value.fetchone.return_value = {"mod_id": 1}
+    archive.get_mod_id_by_remote_id.return_value = None
+    manager = SimpleNamespace(get_project=AsyncMock(return_value={"name": "exact"}),
+                              archive_service=SimpleNamespace(archive_manager=archive),
+                              check_project_archive=AsyncMock(return_value={"exists": True}))
+    monkeypatch.setattr(api, "project_manager", manager)
+    monkeypatch.setattr(agent, "agent_registry", SimpleNamespace(record_event=Mock()))
+    assert await api.associate_project_baseline("project", api.BaselineAssociationRequest(approved=True)) == {"exists": True}
+    manager.check_project_archive.assert_awaited_once_with("project")
