@@ -7,10 +7,25 @@
   z-index: -1;
 }
 .atlas { filter: grayscale(1) sepia(.76) contrast(.82) brightness(1.14); }
+.chart-window {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  z-index: -2;
+  pointer-events: none;
+}
+.chart-window .atlas {
+  inset: auto auto 0 50%;
+  width: min(111vw, 1600px);
+  max-width: none;
+  height: auto;
+  overflow: visible;
+  transform: translateX(-50%);
+}
 .frontispiece::after {
   content: '';
-  background: radial-gradient(ellipse 66% 102% at 15% 43%, #fffaf0 18%, #fcf5e7ef 47%, transparent 82%),
-    linear-gradient(100deg,#fcf4e9db,transparent 78%);
+  background: radial-gradient(ellipse 59% 86% at 9% 30%, #fffaf0 29%, #fcf5e7fa 59%, transparent 85%),
+    linear-gradient(90deg,#fcf4e9f2 14%,transparent 54%);
 }
 @keyframes travel { to { stroke-dashoffset: -52; } }
 @media (prefers-reduced-motion: no-preference) {
@@ -58,6 +73,17 @@
 @media (max-width: 1260px) {
   .game-index ul { grid-template-columns: repeat(5,1fr); }
 }
+@media (min-width: 761px) {
+  .cover-actions, .frontispiece .cover-text .text-link { max-width: 75%; }
+}
+@media (min-width: 1440px) {
+  .chart-window .atlas { left: calc(50% + 22px); bottom: -1.5rem; }
+}
+@media (min-width: 761px) and (max-width: 1260px) {
+  .chart-window .atlas { width: 101vw; bottom: -1.75rem; }
+  .cover-actions { gap: .65rem; }
+  .cover-actions .button-link { padding-inline: .8rem; font-size: .89rem; }
+}
 @media (max-width: 940px) {
   .cover-actions .button-link { min-height: 48px; font-size: .88rem; padding-inline: 1rem; }
   .cover-text p { font-size: 1rem; }
@@ -68,7 +94,21 @@
   .cover-text p { line-height: 1.65; margin: 1rem 0 1.4rem; }
   .cover-actions { gap: .65rem; margin-bottom: 1rem; }
   .cover-actions .button-link { width: auto; gap: .52rem; padding-inline: .88rem; }
-  .frontispiece::after { background: linear-gradient(160deg,#fcf6e9 15%,#fcf6e9ee 43%,transparent 74%); }
+  .frontispiece::after { display: none; }
+  .cover-text {
+    position: relative;
+    margin-inline: calc(-1 * var(--gutter));
+    padding-inline: var(--gutter);
+  }
+  .cover-text::before {
+    content: '';
+    position: absolute;
+    inset: -4rem 0 -3rem;
+    z-index: -1;
+    background: linear-gradient(#fcf6e9 10%,#fcf6e9ed 86%,transparent);
+  }
+  .chart-window { position: relative; height: 8rem; overflow: visible; }
+  .chart-window .atlas { width: 1100px; bottom: -3rem; left: 54%; }
 }
 @media (max-width: 760px) {
   .game-index ul { grid-template-columns: repeat(2,1fr); }

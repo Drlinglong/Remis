@@ -96,7 +96,6 @@ function Introduction() {
   const { t } = useI18n()
   return (
     <section className="frontispiece">
-      <Atlas />
       <div className="container cover">
         <div className="cover-text">
           <span className="imprint">{t('Free and open source for Windows')}</span>
@@ -108,6 +107,7 @@ function Introduction() {
           </div>
           <TextLink href="#example">Explore the Victoria 3 demo</TextLink>
         </div>
+        <div className="chart-window" aria-hidden="true"><Atlas /></div>
         <BilingualFolio />
       </div>
     </section>
