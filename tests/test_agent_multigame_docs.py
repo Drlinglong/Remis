@@ -211,7 +211,7 @@ def test_public_readmes_show_the_game_catalog_and_player_entry_points():
         )
         assert sorted(icons) == sorted(catalog), name
         intro = text.split("assets/games/", 1)[0]
-        for entry in ("Paradox", "/releases/latest", "/Remis/codex/", "#example"):
+        for entry in ("/releases/latest", "/Remis/codex/", "#example"):
             assert entry in intro, (name, entry)
         for image in re.findall(r'<img [^>]*src="([^"]+)"', text):
             if not image.startswith(("https://", "http://")):

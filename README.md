@@ -6,7 +6,7 @@
 
   <p><a href="docs/README_ZH.md">简体中文</a> · English · <a href="docs/README_RU.md">Русский</a></p>
 
-  <p>Play a Paradox mod in your language, even when the author hasn't translated it.<br>
+  <p>Found a mod you love that isn’t available in your language? Import its folder into Remis to translate it.<br>
   Remis applies your glossary, checks variables and formatting, and reuses your work after each update.</p>
 
   <p><strong><a href="https://github.com/Drlinglong/Remis/releases/latest">Download for Windows</a></strong> ·

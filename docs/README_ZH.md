@@ -4,7 +4,7 @@
   <p><a href="../README.md">English</a> · 简体中文 · <a href="README_RU.md">Русский</a> · <a href="https://drlinglong.github.io/Remis/engineering/?lang=zh">工程设计</a></p>
 </div>
 
-喜欢的《维多利亚 3》或《群星》Mod 没有中文？把 Mod 文件夹导入 Remis，就能批量汉化。Remis 会参考游戏词典统一译名，检查 Paradox 的变量和颜色标签。作者更新 Mod 后，你可以保留已有译文，只翻新增和改动的部分。
+喜欢的 Mod 没有中文？把 Mod 文件夹导入 Remis，就能批量汉化。Remis 会参考游戏词典统一译名，按游戏格式检查变量和颜色标签。作者更新 Mod 后，你可以保留已有译文，只翻新增和改动的部分。
 
 [下载 Windows 安装包](https://github.com/Drlinglong/Remis/releases/latest) · [搭配 AI Agent 使用](https://drlinglong.github.io/Remis/codex/?lang=zh) · [查看官网翻译示例](https://drlinglong.github.io/Remis/?lang=zh#example)
 
