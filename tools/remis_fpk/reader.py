@@ -35,7 +35,7 @@ _RAW_FILE = 0x10
 _ZSTD_FILE = 0x30
 _ZSTD_MAGIC = b"ZSTD"
 _ZSTD_FRAME_MAGIC = b"\x28\xb5\x2f\xfd"
-_BLOCK_BYTES = 1024
+_SUPPORTED_BLOCK_BYTES = frozenset({1024, 256 * 1024})
 
 
 def _is_link_or_reparse(path: Path) -> bool:
@@ -137,7 +137,7 @@ def _decode_payload(data: bytes, entry: dict[str, Any], index_end: int,
     raw_size, block_size, chunk_table_offset = struct.unpack_from("<III", payload, 4)
     if (raw_size <= 0 or raw_size > remaining_output_bytes
             or (limits.file_bytes is not None and raw_size > limits.file_bytes)
-            or block_size != _BLOCK_BYTES):
+            or block_size not in _SUPPORTED_BLOCK_BYTES):
         raise ArchiveError(f"unsupported decompressed size or block size: {entry['path']}")
     chunk_count = (raw_size + block_size - 1) // block_size
     expected_table = 12 + 4 * chunk_count

@@ -252,8 +252,68 @@ def inspect_archive_bytes(data: bytes) -> dict:
         return inspect_archive(path)
 
 
+def pack_zstd_file(container: bytes) -> bytes:
+    name = "Game.csv"
+    offset = 32 + 16 + len(name)
+    return pack_archive(record(name, offset, 0x30, len(container)), container)
+
+
 @unittest.skipUnless(zstandard, "zstandard dependency is unavailable")
 class ZstandardProfileTests(unittest.TestCase):
+    def test_256_kib_chunks_round_trip_with_partial_final_block(self):
+        block_size = 256 * 1024
+        first_block = b"x" * block_size
+        final_block = b"language table tail"
+        frame = zstandard.ZstdCompressor().compress(first_block)
+        container = (
+            b"ZSTD"
+            + struct.pack("<4I", len(first_block) + len(final_block), block_size, 20, 20 + len(frame))
+            + frame
+            + final_block
+        )
+        expected = first_block + final_block
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "locale.fpk"
+            archive.write_bytes(pack_zstd_file(container))
+            inventory = inspect_archive(archive)
+            destination = root / "out"
+            extract_archive(archive, destination, expected_sha256=inventory["archive_sha256"])
+            self.assertEqual((destination / "Game.csv").read_bytes(), expected)
+            self.assertEqual(inventory["files"][0]["sha256"], hashlib.sha256(expected).hexdigest())
+            with self.assertRaisesRegex(ArchiveError, "unsupported decompressed size"):
+                inspect_archive(archive, limits=ArchiveLimits(total_output_bytes=len(expected) - 1))
+
+    def test_256_kib_chunk_with_window_above_default_limit_is_rejected(self):
+        block_size = 256 * 1024
+        frame = zstandard.ZstdCompressor().compress(b"x" * block_size)
+        # Clear the single-segment flag and insert a 2 MiB window descriptor.
+        self.assertTrue(frame[4] & 0x20)
+        frame = frame[:4] + bytes([frame[4] & ~0x20, 0x58]) + frame[5:]
+        self.assertEqual(zstandard.get_frame_parameters(frame).window_size, 2 * 1024 * 1024)
+        self.assertEqual(zstandard.frame_content_size(frame), block_size)
+        container = b"ZSTD" + struct.pack("<III", block_size, block_size, 16) + frame
+        with self.assertRaisesRegex(ArchiveError, "Zstandard window exceeds limit"):
+            inspect_archive_bytes(pack_zstd_file(container))
+
+    def test_rejects_unsupported_block_sizes_and_invalid_256_kib_containers(self):
+        block_size = 256 * 1024
+        frame = zstandard.ZstdCompressor().compress(b"x" * block_size)
+        for header, chunks, error in (
+            ((block_size, 0, 16), frame, "unsupported decompressed size or block size"),
+            ((block_size, block_size * 2, 16), frame, "unsupported decompressed size or block size"),
+            ((block_size, block_size, 20), frame, "invalid chunk table"),
+            ((block_size + 1, block_size, 20, 20), frame + b"x", "invalid chunk offsets"),
+            ((block_size, block_size, 16), frame[:-1], "Zstandard decode failed"),
+            ((block_size, block_size, 16), frame + b"x", "Zstandard decode failed"),
+            ((block_size - 1, block_size, 16), frame, "Zstandard frame size mismatch"),
+            ((block_size, block_size, 16), b"x", "neither a Zstandard frame nor a raw block"),
+        ):
+            with self.subTest(header=header, chunk_bytes=len(chunks), error=error):
+                container = b"ZSTD" + struct.pack(f"<{len(header)}I", *header) + chunks
+                with self.assertRaisesRegex(ArchiveError, error):
+                    inspect_archive_bytes(pack_zstd_file(container))
+
     def test_oversized_declared_output_is_rejected_before_decode(self):
         container = b"ZSTD" + struct.pack("<III", 128 * 1024 * 1024 + 1, 1024, 16) + b"tiny"
         item = record("Game.csv", 0, 0x30, len(container))

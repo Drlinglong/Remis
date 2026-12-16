@@ -23,5 +23,5 @@ malformed paths fail closed. See [FORMAT.md](FORMAT.md) for supported format
 details and limits.
 
 The standalone community repository is [Drlinglong/remis-fpk](https://github.com/Drlinglong/remis-fpk).
-It packages the same parser under the `remis_fpk` import name; this vendored Remis
-copy retains `tools.remis_fpk` for application compatibility.
+It uses the `remis_fpk` import name. This vendored Remis copy retains
+`tools.remis_fpk` for application compatibility.
