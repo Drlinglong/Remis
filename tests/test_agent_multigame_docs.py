@@ -200,11 +200,30 @@ def test_user_and_developer_docs_link_to_the_single_api_contract():
     assert Path(ROOT / api_reference).is_file()
 
 
+def test_public_readmes_show_the_game_catalog_and_player_entry_points():
+    catalog = re.findall(r"\| (\d+) \| `([\w-]+\.jpg)`", _read("docs/assets/games/SOURCES.md"))
+    assert catalog
+    for name in ("README.md", "docs/README_ZH.md", "docs/README_RU.md"):
+        text = _read(name)
+        icons = re.findall(
+            r'store\.steampowered\.com/app/(\d+)/?"[^>]*>\s*<img [^>]*src="[^"]*assets/games/([\w-]+\.jpg)"',
+            text,
+        )
+        assert sorted(icons) == sorted(catalog), name
+        intro = text.split("assets/games/", 1)[0]
+        for entry in ("/releases/latest", "/Remis/codex/", "#example"):
+            assert entry in intro, (name, entry)
+        for image in re.findall(r'<img [^>]*src="([^"]+)"', text):
+            if not image.startswith(("https://", "http://")):
+                assert (ROOT / name).parent.joinpath(image).is_file(), (name, image)
+
+
 def test_updated_documentation_has_no_broken_local_markdown_links():
     files = (
         "README.md",
         "docs/README.md",
         "docs/README_ZH.md",
+        "docs/README_RU.md",
         "docs/agent.md",
         "docs/en/agent.md",
         "docs/docs_status.md",
