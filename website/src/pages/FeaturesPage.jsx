@@ -126,7 +126,22 @@ export function FeaturesPage() {
                       {chinese ? '深空当铺' : 'Probably Stolen'} · {t('Mod import guide')}
                     </TextLink>
                   )}
+                  {id === 'review' && (
+                    <TextLink href={links.vic3PreviewGuide} external>Victoria 3 preview guide (Chinese)</TextLink>
+                  )}
                 </div>
+                {id === 'projects' && (
+                  <p className="feature-entry__summary">
+                    {t('In v3.7.0 Agent Preview, an agent can import native CSV or supported managed text from Probably Stolen mods and prepare a standalone language pack.')}{' '}
+                    <TextLink href={links.agentPreview} external>Preview release</TextLink>
+                  </p>
+                )}
+                {id === 'review' && (
+                  <p className="feature-entry__summary">
+                    {t('In v3.7.0 Agent Preview, read Victoria 3 translations with sample values in Proofreading and preview supported game or mod interfaces under Tools.')}{' '}
+                    <TextLink href={links.agentPreview} external>Preview release</TextLink>
+                  </p>
+                )}
               </div>
             </article>
           ))}

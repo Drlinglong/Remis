@@ -140,6 +140,10 @@ function AgentCapabilities() {
             <article key={title}><h3>{t(title)}</h3><p>{t(description)}</p></article>
           ))}
         </div>
+        <p>
+          {t('In v3.7.0 Agent Preview, an agent can import native CSV or supported managed text from Probably Stolen mods and prepare a standalone language pack.')}{' '}
+          <TextLink href={links.agentPreview} external>Preview release</TextLink>
+        </p>
       </div>
     </section>
   )

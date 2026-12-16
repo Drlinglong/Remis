@@ -1,4 +1,7 @@
 [
+  "In v3.7.0 Agent Preview, an agent can import native CSV or supported managed text from Probably Stolen mods and prepare a standalone language pack.",
+  "In v3.7.0 Agent Preview, read Victoria 3 translations with sample values in Proofreading and preview supported game or mod interfaces under Tools.",
+  "Victoria 3 preview guide (Chinese)",
   "01 / INPUT",
   "02 / STATE",
   "03 / MODEL ROLE",

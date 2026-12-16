@@ -22,8 +22,9 @@ data or credentials. The game icons are shared with the [README](../docs/assets/
 When a workflow ships, check its entry point against the release candidate.
 Update the feature directory, homepage, the relevant guides and all three repository READMEs.
 Keep installer support distinct from development-only adapters. For example,
-the 3.6.1 installer includes the Probably Stolen glossary. The new import
-workflow requires a build that advertises the adapter in Agent capabilities.
+the stable 3.6.1 installer includes the Probably Stolen glossary. The 3.7.0
+Agent Preview installer includes the import workflow, which requires a running
+build that advertises the adapter in Agent capabilities.
 
 ## Local development
 

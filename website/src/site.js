@@ -1,6 +1,7 @@
 import { normalizeLocale } from './i18n/locales'
 
 export const SITE_BASE = '/Remis/'
+const agentPreviewTag = 'v3.7.0-agent-preview.1'
 
 export const links = {
   batchGuide: 'https://github.com/Drlinglong/Remis/blob/main/.agents/skills/remis-native-batch/SKILL.md',
@@ -17,6 +18,8 @@ export const links = {
   aventineTournament: 'https://github.com/Drlinglong/remis-aventine/blob/main/docs/zh/developer/first_remis_tournament_2026-07-16.md',
   aventineJudgeComparison: 'https://github.com/Drlinglong/remis-aventine/blob/main/docs/zh/developer/judge_provider_comparison_2026-07-15.md',
   releases: 'https://github.com/Drlinglong/Remis/releases/latest',
+  agentPreview: `https://github.com/Drlinglong/Remis/releases/tag/${agentPreviewTag}`,
+  vic3PreviewGuide: `https://github.com/Drlinglong/Remis/blob/${agentPreviewTag}/docs/zh/user-guides/vic3-preview.md`,
   newIssue: 'https://github.com/Drlinglong/Remis/issues/new',
   issue132: 'https://github.com/Drlinglong/Remis/issues/132',
   discussions: 'https://github.com/Drlinglong/Remis/discussions',
