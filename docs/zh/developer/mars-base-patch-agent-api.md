@@ -1,10 +1,7 @@
 # 《火星求生》游戏语言包
 
-> 发布策略：原生 Batch 可供高级 Agent 使用；即时 trials、模型审阅、术语 coverage
-> 和 base-patch 默认关闭。使用前核对 live capabilities，不得自动开启开关。
-> 具体实验开关、重启要求及默认 403/发现限制见
-> [高级 Agent API 策略](advanced-agent-policy.md)。
-
+> Agent 默认可以生成和查看语言包计划，无需设置环境变量。导出仍需用户授权。
+> 详见[操作确认与开发者功能](advanced-agent-policy.md)。
 
 可直接告诉 Agent「帮我制作《火星求生》繁体中文游戏语言包」。Agent 将历史社区译文、官方简中转繁体的结果和模型补译打包为独立 Mod。游戏原文件保持不变。
 

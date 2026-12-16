@@ -2,8 +2,8 @@
 
 日常翻译已经默认记录本地诊断，无需启用旧的 `translation-trials` 接口。普通翻译和旧即时任务共用[按任务导出的诊断包](../user-guides/logs-and-diagnostics.md)。下文的开发开关仅涉及独立的原生即时任务等高级入口。诊断副本到期清理不改变历史任务的收集、写回或打包凭证。
 
-> 发布策略：原生 Batch 可供高级 Agent 使用；即时 trials、模型审阅、术语 coverage
-> 和 base-patch 默认关闭。使用前核对 live capabilities，不得自动开启开关。
+> 原生 Batch 和[《火星求生》游戏语言包](mars-base-patch-agent-api.md)默认向 Agent 开放。
+> 旧版即时翻译接口、模型审阅和术语覆盖默认关闭。使用前核对实际能力，不得自动开启开关。
 > 具体实验开关、重启要求及默认 403/发现限制见
 > [高级 Agent API 策略](advanced-agent-policy.md)。
 

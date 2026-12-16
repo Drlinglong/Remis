@@ -21,6 +21,9 @@ OpenAI／OpenRouter 云端批量翻译和简繁／地域用词转换仍可通过
 云端批量翻译在提交前确认费用范围，转换在外发前确认发送范围。
 两个流程均不自动重试或应用结果。
 
+[《火星求生》游戏语言包](mars-base-patch-agent-api.md) 默认可由 Agent 制作，无需开发者开关。
+可以直接生成和查看计划。导出前需确认用户已授权本次打包，导出只生成本地独立 Mod。
+
 以下未成熟 API 默认关闭，不出现在普通安装的 OpenAPI 中；capabilities 返回
 `supported: false`，直接请求返回 `403 experimental_feature_disabled`。
 模型审阅代码保留不表示该功能向普通用户开放。
@@ -29,7 +32,6 @@ OpenAI／OpenRouter 云端批量翻译和简繁／地域用词转换仍可通过
 | --- | --- |
 | 模型审阅 | `REMIS_ENABLE_LOCALIZATION_REVIEWS=1` |
 | 术语覆盖 | `REMIS_ENABLE_TERMINOLOGY_COVERAGE=1` |
-| 《火星求生》游戏语言包 | `REMIS_ENABLE_MARS_BASE_PATCH=1` |
 | 旧版即时翻译接口 | `REMIS_ENABLE_TRANSLATION_TRIALS=1` |
 
 只有用户明确要求开发实验时才说明相关开关；Agent 不应自行设置它们。

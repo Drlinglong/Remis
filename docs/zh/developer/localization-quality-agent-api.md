@@ -1,7 +1,7 @@
 # 高级 Agent：术语覆盖与稀疏模型审阅
 
-> 发布策略：原生 Batch 可供高级 Agent 使用；即时 trials、模型审阅、术语 coverage
-> 和 base-patch 默认关闭。使用前核对 live capabilities，不得自动开启开关。
+> 原生 Batch 和[《火星求生》游戏语言包](mars-base-patch-agent-api.md)默认向 Agent 开放。
+> 旧版即时翻译接口、模型审阅和术语覆盖默认关闭。使用前核对实际能力，不得自动开启开关。
 > 具体实验开关、重启要求及默认 403/发现限制见
 > [高级 Agent API 策略](advanced-agent-policy.md)。
 

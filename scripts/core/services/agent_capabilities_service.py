@@ -120,7 +120,7 @@ def advanced_capabilities():
             "natural_language_instructions": False, "contextual_glossary": False, "literal_rules": True,
             "automatic_apply": False, "retained_artifacts": True,
             "guide": "docs/zh/developer/chinese-conversion-agent-api.md"},
-        "mars_base_patch": {"supported": True, "experimental": True, "gui": False,
+        "mars_base_patch": {"supported": True, "enabled": True, "experimental": False, "gui": False,
             "base_url": "/api/agent/mars-base-patch", "requires_export_approval": True,
             "paid_calls": False, "installs_to_game": False, "publishes_to_steam": False,
             "verified_candidate_origins": True, "runtime_verified": False,

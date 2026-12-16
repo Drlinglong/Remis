@@ -7,13 +7,11 @@ EXPERIMENTAL_FLAGS = {
     "translation_trials": "REMIS_ENABLE_TRANSLATION_TRIALS",
     "terminology_coverage": "REMIS_ENABLE_TERMINOLOGY_COVERAGE",
     "localization_reviews": "REMIS_ENABLE_LOCALIZATION_REVIEWS",
-    "mars_base_patch": "REMIS_ENABLE_MARS_BASE_PATCH",
 }
 EXPERIMENTAL_PATHS = {
     "/api/agent/translation-trials": "translation_trials",
     "/api/agent/terminology-coverage": "terminology_coverage",
     "/api/agent/localization-reviews": "localization_reviews",
-    "/api/agent/mars-base-patch": "mars_base_patch",
 }
 
 
@@ -36,7 +34,7 @@ def project_experimental_capabilities(capabilities):
         else:
             capabilities[feature] = {"supported": False, "enabled": False, "experimental": True,
                                      "gui": False, "reason": "Explicit developer opt-in is required."}
-    for feature in ("batch_jobs", "chinese_conversion"):
+    for feature in ("batch_jobs", "chinese_conversion", "mars_base_patch"):
         capabilities[feature].update(audience="advanced_agent", gui=False)
     return capabilities
 

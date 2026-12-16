@@ -1,4 +1,4 @@
-"""Advanced base-game language patch delivery; never upload or mutate sources."""
+"""Agent-only Surviving Mars game language packs. Never upload or mutate sources."""
 from pathlib import Path
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel, ConfigDict, Field
@@ -6,9 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scripts.core.mars_base_patch_service import MarsBasePatchService
 from .agent_batch import get_batch_service, operation
 
-from .advanced_agent_policy import require_advanced_route
-
-router = APIRouter(dependencies=[Depends(require_advanced_route)], prefix="/api/agent/mars-base-patch", tags=["Mars base patch (advanced)"])
+router = APIRouter(prefix="/api/agent/mars-base-patch", tags=["Surviving Mars game language pack"])
 
 
 class Metadata(BaseModel):

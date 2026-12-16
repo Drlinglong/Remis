@@ -12,8 +12,8 @@ Advanced workflows have focused operator Skills, all backed by Remis APIs:
 - [《火星求生》游戏语言包](../../../docs/zh/developer/mars-base-patch-agent-api.md): Agent-only packaging of historical translations, converted official Chinese and verified model results into an independent Mod. Check availability first. Packaging does not authorize paid work, installation, or publication.
 
 Load the relevant Skill only when the user requests that advanced workflow.
-Native Batch and Chinese conversion are available through the Agent API. The model
-review, terminology coverage, Surviving Mars game language pack, and legacy
+Native Batch, Chinese conversion and Surviving Mars game language packs are
+available by default through the Agent API. Model review, terminology coverage and legacy
 immediate translation endpoints require developer opt-in. Use the ordinary
 translation workflow for player requests and leave developer flags alone.
 Check live capabilities before loading or invoking any experimental workflow.

@@ -21,7 +21,8 @@ def disabled_by_default(monkeypatch):
 
 def app_with_advanced_routes():
     app = FastAPI()
-    for module in (agent_batch, agent_localization_quality, agent_mars_base_patch):
+    app.include_router(agent_mars_base_patch.router)
+    for module in (agent_batch, agent_localization_quality):
         include_advanced_router(app, module.router)
     def unexpected_storage():
         raise AssertionError("Disabled routes must reject before database/transport construction")
@@ -30,7 +31,7 @@ def app_with_advanced_routes():
 
 
 @pytest.mark.parametrize("path", ["/translation-trials", "/localization-reviews",
-                                  "/terminology-coverage/scans", "/mars-base-patch/plans/x"])
+                                  "/terminology-coverage/scans"])
 def test_default_denial_precedes_storage_and_is_absent_from_openapi(path):
     app = app_with_advanced_routes()
     method = "post" if path == "/translation-trials" else "get"
@@ -46,13 +47,34 @@ def test_default_capabilities_hide_experiments_but_keep_mature_advanced_apis():
     for feature in EXPERIMENTAL_FLAGS:
         assert result[feature]["supported"] is False
         assert "base_url" not in result[feature]
-    for feature in ("batch_jobs", "chinese_conversion"):
+    for feature in ("batch_jobs", "chinese_conversion", "mars_base_patch"):
         assert result[feature]["supported"] is True
         assert result[feature]["experimental"] is False
         assert result[feature]["audience"] == "advanced_agent"
         assert result[feature]["gui"] is False
     assert result["batch_jobs"]["remote_submission_requires_approval"] is True
     assert result["chinese_conversion"]["external_text_transfer_requires_approval"] is True
+    assert result["mars_base_patch"]["requires_export_approval"] is True
+    assert result["mars_base_patch"]["enabled"] is True
+    assert "opt_in_flag" not in result["mars_base_patch"]
+
+
+def test_mars_language_pack_is_available_by_default_but_export_needs_approval():
+    app = app_with_advanced_routes()
+    base = "/api/agent/mars-base-patch"
+    paths = app.openapi()["paths"]
+    assert "post" in paths[base + "/plan"]
+    assert "get" in paths[base + "/plans/{identifier}"]
+    assert "post" in paths[base + "/export"]
+    repository = SimpleNamespace(get=lambda identifier, kind: {"id": identifier, "kind": kind})
+    app.dependency_overrides[agent_batch.get_batch_service] = lambda: SimpleNamespace(repository=repository)
+    client = TestClient(app)
+    response = client.get(base + "/plans/example")
+    assert response.status_code == 200
+    assert response.json() == {"id": "example", "kind": "mars_base_plan"}
+    response = client.post(base + "/export", json={"plan_id": "example"})
+    assert response.status_code == 409
+    assert response.json()["detail"]["code"] == "approval_required"
 
 
 @pytest.mark.parametrize("feature,flag", list(EXPERIMENTAL_FLAGS.items()))

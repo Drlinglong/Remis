@@ -190,7 +190,7 @@ def setup_app_routers():
     app.include_router(translation_packages.router)
     app.include_router(translation_collections.router)
     app.include_router(mars_pipeline.router)
-    include_advanced_router(app, agent_mars_base_patch.router)
+    app.include_router(agent_mars_base_patch.router)
     app.include_router(mars_archive_recovery.router)
     app.include_router(projects.router)
     app.include_router(project_watches.router)

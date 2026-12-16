@@ -17,7 +17,7 @@
 
 原生 OpenAI／OpenRouter Batch 和简繁／区域用语转换通过高级 Agent API 提供，没有新增普通用户 GUI。提交、应用与外发文本均遵守现有授权；持久任务与输入／原始返回／诊断保留，未知提交不自动重复收费。转换使用外部 zhconvert 服务，不等同于语义翻译或人工语言认证，也不会自动覆盖项目译文。
 
-模型审阅、术语覆盖、即时模型试验与基础汉化补丁 API 的代码保留，但默认关闭。必须显式启用各自实验开关才能使用；默认请求拒绝、OpenAPI与能力发现不推荐，普通工作流不会自动调用。它们的试验结果不构成普通用户功能验收。
+v3.3.0 发布时，模型审阅、术语覆盖、即时模型试验与游戏语言包 API 默认关闭。当前版本已将[《火星求生》游戏语言包](mars-base-patch-agent-api.md)开放给 Agent 默认调用，导出仍需明确授权。
 
 ## 工程质量与可靠性
 
@@ -60,7 +60,7 @@ Batch源语言在revision检查前统一规范化，`english`、`l_english`、`s
 
 Native OpenAI/OpenRouter Batch and Chinese script/regional conversion are available through advanced Agent APIs, without new GUI controls. Explicit authorization and durable idempotent submissions remain required. Conversion uses the external zhconvert service and does not automatically overwrite translations.
 
-Model review, terminology coverage, immediate model trials and base-patch experiments are disabled by default. Their APIs require explicit feature opt-in; normal workflows do not discover or invoke them. Experimental output is not human certification.
+At the v3.3.0 release, model review, terminology coverage, immediate trials and game language packs were disabled by default. The [Surviving Mars game language pack API](mars-base-patch-agent-api.md) is now available to agents by default. Export still requires explicit approval.
 
 OpenRouter translation requires an endpoint supporting strict JSON Schema. Unsupported endpoints fail explicitly instead of silently falling back to plain text; select a compatible endpoint in Settings if this occurs.
 
