@@ -510,7 +510,7 @@ describe('GlossaryOverview', () => {
         })).toHaveValue('6');
 
         fireEvent.click(screen.getByRole('checkbox', {
-            name: /I approve this model request/,
+            name: /send the flagged glossary entries/,
         }));
         fireEvent.click(screen.getByRole('button', { name: 'Start health task' }));
 

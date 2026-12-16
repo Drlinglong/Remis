@@ -4,6 +4,7 @@ from scripts.core.services.probably_stolen_batch_diagnostics import completion_b
 
 from scripts.app_settings import get_api_key
 from scripts.core.base_handler import BaseApiHandler
+from scripts.core.translation_diagnostic_capture import chat_completion
 from scripts.core.provider_errors import raise_safe_provider_request_error
 
 
@@ -60,7 +61,8 @@ class OpenAIHandler(BaseApiHandler):
                 ],
                 "max_completion_tokens": completion_budget(4000),
             }
-            response = client.chat.completions.create(
+            response = chat_completion(
+                client, self.provider_name,
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
             )
             self._record_model_response(response)
@@ -80,7 +82,8 @@ class OpenAIHandler(BaseApiHandler):
             "max_completion_tokens": completion_budget(4000),
             "response_format": translation_response_format(expected_count),
         }
-        response = client.chat.completions.create(
+        response = chat_completion(
+                client, self.provider_name,
             **self._apply_reasoning_to_openai_kwargs(request_kwargs)
         )
         self._record_model_response(response)
@@ -103,7 +106,8 @@ class OpenAIHandler(BaseApiHandler):
                 "messages": messages,
             }
             request_kwargs["temperature"] = temperature
-            response = self.client.chat.completions.create(
+            response = chat_completion(
+                self.client, self.provider_name,
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
             )
             self._record_model_response(response)

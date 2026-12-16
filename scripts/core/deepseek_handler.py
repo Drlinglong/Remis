@@ -4,6 +4,7 @@ from openai import OpenAI
 import logging
 
 from scripts.core.base_handler import BaseApiHandler
+from scripts.core.translation_diagnostic_capture import chat_completion
 
 class DeepSeekHandler(BaseApiHandler):
     """DeepSeek API Handler子类"""
@@ -44,7 +45,8 @@ class DeepSeekHandler(BaseApiHandler):
                     {"role": "user", "content": prompt}
                 ],
             }
-            response = client.chat.completions.create(
+            response = chat_completion(
+                client, self.provider_name,
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
             )
             self._record_model_response(response)

@@ -6,6 +6,7 @@ import httpx
 
 from .batch_repository import BatchConflict
 from .openrouter_batch_transport import redact_secret
+from .translation_diagnostic_capture import provider_request
 
 BATCH_TERMINAL_STATES = frozenset({"completed", "expired", "cancelled", "failed"})
 
@@ -116,7 +117,10 @@ class OpenAIBatchTransport:
                 "batch_parameter_acceptance": "requires_live_submission"}
 
     async def complete(self, body):
-        return normalize_response(await self._request("POST", "/responses", payload=body))
+        with provider_request("openai", "responses", body) as received:
+            response = await self._request("POST", "/responses", payload=body)
+            received(response)
+        return normalize_response(response)
 
     async def start_background_response(self, body):
         if body.get("background") is not True or body.get("store") is not True:

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, Badge, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
+import { Alert, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
 
 import styles from './ProjectDetailSurfaces.module.css';
 
@@ -11,10 +11,7 @@ export default function TranslationPackagePreview({ plan, packageFlow, t, locale
   return (
     <Card data-remis-surface="paper" className={styles.paperInset} withBorder>
       <Stack gap="sm">
-        <Group justify="space-between" wrap="wrap">
-          <Title order={4}>{t('mars_translation_package.preview_title')}</Title>
-          <Badge variant="light">{t('mars_translation_package.requires_approval')}</Badge>
-        </Group>
+        <Title order={4}>{t('mars_translation_package.preview_title')}</Title>
         <Text>{plan.summary}</Text>
         <Text size="sm">
           {t('mars_translation_package.package_summary', {

@@ -1,4 +1,46 @@
 {
+  "diagnostics_export": {
+    "title": "진단 패키지",
+    "description": "문제 해결에 도움이 되는 정보를 저장합니다.",
+    "open": "진단 패키지 내보내기",
+    "privacy": "Remis가 일반적인 인증 정보를 자동으로 걸러 냅니다. ZIP은 기기에 저장되며 자동으로 업로드되지 않습니다. 개인 정보가 남아 있을 수 있으니 공유하기 전에 내용을 확인하세요. 기본적으로 진단 기록은 작업 종료 후 30일간 보관됩니다.",
+    "loading_tasks": "최근 작업을 불러오는 중…",
+    "task": "번역 작업",
+    "no_tasks": "최근 작업이 없습니다. 시스템 및 버전 정보는 내보낼 수 있습니다.",
+    "tasks_failed": "최근 작업을 불러오지 못했습니다. 시스템 및 버전 정보는 내보낼 수 있습니다. 이 창을 다시 열어 재시도하세요.",
+    "categories": "ZIP에 포함할 항목",
+    "save": "ZIP 저장",
+    "saved": "ZIP을 저장했습니다.",
+    "download_started": "ZIP 다운로드를 시작했습니다.",
+    "destination_exists": "이 위치에 같은 이름의 파일이 있습니다. 다른 이름으로 저장하세요.",
+    "export_failed": "진단 패키지를 저장하지 못했습니다. 선택한 폴더에 쓰기 권한이 있는지 확인하고 다시 시도하세요.",
+    "items": {
+      "environment": {
+        "label": "시스템 및 버전",
+        "description": "Remis 버전과 운영체제."
+      },
+      "events": {
+        "label": "오류 및 작업 기록",
+        "description": "작업 단계, 상태 변경 및 오류."
+      },
+      "usage": {
+        "label": "모델 사용량",
+        "description": "사용한 모델과 기록된 토큰 수."
+      },
+      "texts": {
+        "label": "원문 및 번역문",
+        "description": "이 작업에서 기록한 원문과 번역문."
+      },
+      "payloads": {
+        "label": "요청 및 응답 전문",
+        "description": "모델에 전송하거나 받은 전체 내용. 모델 사용량, 원문 및 프롬프트를 모두 포함해야 합니다."
+      },
+      "prompts": {
+        "label": "프롬프트 및 용어",
+        "description": "번역 지침과 용어집 항목."
+      }
+    }
+  },
 
   "translation_collections": {
     "open": "번역 컬렉션",
@@ -27,7 +69,7 @@
     "remove_publication": "게시 항목 ID 연결 해제",
     "bound_id": "연결된 Steam ID",
     "preview": "내보내기 미리보기",
-    "approve_export": "이 컬렉션의 내보내기를 승인합니다",
+    "approve_export": "이 컬렉션을 이 기기로 내보내기",
     "export": "컬렉션 내보내기",
     "preview_result": "내보내기 미리보기 결과",
     "file_count": "파일 {{count}}개",
@@ -403,7 +445,7 @@
     "error_title": "패키지를 준비할 수 없습니다",
     "errors": {
       "stale_plan": "미리보기가 만료되었습니다. 새로 생성하세요.",
-      "approval_required": "명시적인 승인이 필요합니다.",
+      "approval_required": "미리보기를 확인한 뒤 번역 패키지 생성을 누르세요.",
       "unexpected_error": "요청에 실패했습니다. 프로젝트를 확인하고 다시 시도하세요."
     },
     "unsupported": "이 프로젝트에서는 번역 패키지를 만들 수 없습니다.",
@@ -422,13 +464,13 @@
     "package_summary": "{{modId}} — {{title}} · {{language}} · 파일 {{count}}개 · {{bytes}}바이트",
     "installation_title": "설치 단계",
     "installation_guidance": "생성된 폴더를 게임 사용자 데이터의 Mods 폴더에 넣으세요. 게임 내 모드 관리자에서 원본 모드와 번역 모드를 모두 활성화하세요.",
-    "write_approval": "생성은 검토한 패키지를 로컬에 씁니다. 원본 모드를 설치하거나 배포하거나 덮어쓰지 않습니다.",
-    "generate": "승인하고 패키지 생성",
+    "write_approval": "패키지를 이 기기에 저장합니다. 위 단계에 따라 직접 설치할 수 있습니다.",
+    "generate": "번역 패키지 생성",
     "created_title": "패키지가 생성되었습니다",
     "created_summary": "파일 {{count}}개 · {{bytes}}바이트",
     "runtime_unverified": "게임 내에서 검증되지 않았습니다.",
     "stale_plan": "미리보기가 만료되었습니다.",
-    "approval_required": "승인이 필요합니다.",
+    "approval_required": "미리보기를 확인한 뒤 번역 패키지 생성을 누르세요.",
     "unexpected_error": "예기치 않은 오류가 발생했습니다."
   },
   "homepage_action_card_new_project_icon": "🚀",
@@ -548,7 +590,7 @@
   "glossary_health_include_ai_desc": "문제가 발견된 항목의 개선안을 LLM에 요청하며 제공자 비용이 발생할 수 있습니다.",
   "glossary_health_provider": "모델 제공업체",
   "glossary_health_model": "AI 모델 선택",
-  "glossary_health_confirm_model": "이 모델 요청을 승인합니다. 비용이 발생할 수 있으며 제안만 반환됩니다.",
+  "glossary_health_confirm_model": "문제가 표시된 용어를 선택한 제공업체에 보내 제안을 받겠습니다. 요금이 부과될 수 있습니다. 제안은 검토할 수 있도록 저장됩니다.",
   "glossary_health_score": "상태 점수",
   "glossary_health_issues": "발견된 문제",
   "glossary_health_ai_advice": "AI 검토 의견",
@@ -596,7 +638,7 @@
   "glossary_health_event_queued": "용어집 점검이 대기열에 추가되었습니다.",
   "glossary_health_event_deterministic_started": "용어집의 결정적 검사가 시작되었습니다.",
   "glossary_health_event_deterministic_found": "결정적 검사에서 문제 {{count}}개를 찾았습니다.",
-  "glossary_health_event_ai_started": "승인된 AI 제안 검토가 시작되었습니다.",
+  "glossary_health_event_ai_started": "선택한 모델이 용어집 제안 생성을 시작했습니다.",
   "glossary_health_penalty_error": "오류 {{count}} × -8 = -{{points}}",
   "glossary_health_penalty_warning": "경고 {{count}} × -3 = -{{points}}",
   "glossary_health_penalty_info": "정보 항목 {{count}} × -1 = -{{points}}",
@@ -1376,16 +1418,16 @@
     "generate_candidate_desc": "창작마당 ID {{workshopId}}를 읽고 선택한 모델을 호출한 뒤 결과를 후보 버전으로 저장합니다.",
     "generate_candidate_requires_id": "후보를 생성하기 전에 Steam 창작마당 ID를 입력하세요.",
     "model_generate": "모델로 생성",
-    "confirm_model_generation": "모델 생성 확인",
-    "model_call_summary": "선택한 제공자와 모델이 로컬 후보를 생성합니다. API 할당량이 소모될 수 있습니다.",
+    "confirm_model_generation": "창작마당 설명 생성",
+    "model_call_summary": "초안 설정",
     "workshop_id_label": "Steam 창작마당 ID",
     "api_provider_label": "API 제공자",
     "model_label": "모델",
     "description_language_label": "설명 언어",
     "not_selected": "선택되지 않음",
-    "model_call_notice": "모델 생성은 현재 설명 설정을 구성된 제공자에게 전송합니다.",
+    "model_call_notice": "Remis가 공개 창작마당 설명과 템플릿을 선택한 제공업체에 보냅니다. 요청에 요금이 부과될 수 있습니다. 결과는 검토할 수 있도록 이 기기에 초안으로 저장됩니다.",
     "model_call_approval": "생성 시 API 크레딧이 소모될 수 있습니다. 계속하기 전에 확인하세요.",
-    "confirm_generate": "후보 생성",
+    "confirm_generate": "초안 생성",
     "loading_api_configuration": "API 구성 불러오는 중",
     "loading_api_configuration_desc": "구성된 제공자, 모델 및 사용 가능한 설명 언어를 확인하고 있습니다.",
     "api_configuration_load_failed": "API 구성을 불러올 수 없습니다",
@@ -1995,7 +2037,7 @@
       "sections": { "title": "세 가지 게시 영역", "desc": "표지에서 이미지를 만들고, 설명에서 BBCode를 편집하며, 버전 기록에서 저장된 후보를 검토하거나 채택합니다." },
       "cover": { "title": "표지 만들기", "desc": "프로젝트 미리보기, 국기, 텍스트, 엠블럼을 추가하세요. 다운로드는 로컬에만 저장되므로 완료 후 후보 버전을 저장하세요." },
       "cover_versions": { "title": "재사용 가능한 표지 저장", "desc": "저장된 버전에는 편집 가능한 캔버스와 내보낸 PNG가 모두 포함됩니다. 나중에 버전 기록에서 후보를 채택하세요." },
-      "description": { "title": "BBCode 작성 및 미리보기", "desc": "BBCode를 편집하고 안전한 미리보기를 확인한 뒤 후보로 저장하세요. 모델 생성에는 Workshop ID와 명시적 승인이 필요합니다." },
+      "description": { "title": "BBCode 작성 및 미리보기", "desc": "BBCode를 편집하고 미리 본 뒤 초안으로 저장하세요. 모델로 초안을 생성하려면 창작마당 항목 ID를 입력하고 전송할 내용과 받는 곳을 확인하세요." },
       "history": { "title": "버전 검토 및 채택", "desc": "표지와 설명 후보를 필터링하고 내용을 연 다음 하나를 명시적으로 채택하세요. 채택해도 Steam에 업로드되지는 않습니다." }
     },
     "sidebar_tutorial_btn": "튜토리얼",
@@ -2411,7 +2453,7 @@
     "repair_model_heading": "이 수정에 사용할 모델",
     "repair_model_help": "시작하기 전에 제공업체와 모델을 확인하세요.",
     "single_fix_confirm_local": "아래에서 선택한 로컬 모델을 호출합니다. 검증을 통과하면 이 수정 사항이 즉시 저장됩니다. 클라우드 API 요금은 발생하지 않습니다.",
-    "single_fix_confirm_cloud": "아래에서 선택한 클라우드 모델을 호출하며 비용이 발생할 수 있습니다. 검증을 통과하면 이 수정 사항이 즉시 저장됩니다.",
+    "single_fix_confirm_cloud": "이 항목의 원문, 번역문, 문제 세부 정보가 선택한 제공업체에 전송되며 요금이 부과될 수 있습니다. 확인을 통과한 수정 내용은 이 번역문을 즉시 대체합니다.",
     "batch_size": "배치당 문제 수",
     "cached_label": "마지막 스캔 결과",
     "scanned_label": "현재 스캔",
@@ -2462,8 +2504,8 @@
     "issue_entries": "문제 항목",
     "cached_state": "데이터 소스",
     "start_fix_confirm": "지금 수정을 시작하시겠습니까? 이 작업은 API 호출과 비용이 발생합니다.",
-    "start_fix_confirm_local": "수정을 시작하시겠습니까? 로컬 모델을 호출하고 프로젝트 번역 파일을 수정할 수 있습니다. 클라우드 API 비용은 발생하지 않습니다.",
-    "start_fix_confirm_cloud": "수정을 시작하시겠습니까? 클라우드 모델을 호출하므로 비용이 발생할 수 있으며 프로젝트 번역 파일을 수정할 수 있습니다.",
+    "start_fix_confirm_local": "확인을 통과한 수정 내용은 프로젝트의 해당 번역문을 대체합니다.",
+    "start_fix_confirm_cloud": "문제가 있는 항목의 원문, 번역문, 문제 세부 정보가 선택한 제공업체에 전송되며 요금이 부과될 수 있습니다. 확인을 통과한 수정 내용은 프로젝트의 해당 번역문을 대체합니다.",
     "approval_scope_notice": "이 승인은 현재 프로젝트, 문제 수, 제공자 및 모델에만 적용됩니다. 범위가 바뀌면 다시 확인해야 합니다.",
     "task_accepted_log": "작업이 접수되었습니다: {{taskId}}",
     "start_fix": "수정 실행 시작",
@@ -3137,7 +3179,7 @@
     "cost_title": "모델 호출 확인",
     "cost_description": "이번 실행은 {{samples}}개 샘플로 {{models}}개 모델을 비교하며 약 {{calls}}회 요청합니다.",
     "cost_unknown": "클라우드 호출에는 요금이 발생할 수 있으며 Remis는 비용을 정확히 예측할 수 없습니다. 로컬 모델은 더 오래 걸릴 수 있습니다. 실패한 모델을 몰래 다른 모델로 바꾸지 않습니다.",
-    "cost_confirm": "이 모델 호출을 승인하며 요금이 발생할 수 있음을 이해했습니다.",
+    "cost_confirm": "이 예문을 선택한 제공업체에 보내 시험 번역을 진행하겠습니다. 클라우드 요청에는 요금이 부과될 수 있습니다.",
     "confirm_start": "확인 후 시작",
     "retry_cost_title": "모델 재호출 확인",
     "retry_cost_description": "실패한 모델 {{models}}개만 같은 {{samples}}개 샘플로 다시 시도하며 약 {{calls}}회 요청합니다. 성공한 모델은 다시 호출하지 않습니다.",
@@ -3326,7 +3368,7 @@
   "workshop_publication": {
     "account": "Steam 계정: {{id}}",
     "app_id": "Steam 앱 ID",
-    "approval": "표시된 Steam 대상과 계정에 이 패키지와 메타데이터를 그대로 업로드하는 것을 승인합니다. 업데이트할 때 원격 콘텐츠를 교체하는 것도 승인합니다.",
+    "approval": "미리보기에 표시된 패키지와 게시물 정보를 해당 Steam 계정과 항목에 업로드하겠습니다. 업데이트하면 항목의 기존 내용이 교체됩니다.",
     "change_note": "변경 사항",
     "code": {
       "backend_restarted": "게시 중 Remis가 다시 시작되었습니다. 계속하기 전에 Steam의 항목을 확인하세요.",
@@ -3347,7 +3389,7 @@
     "intro": "테스트 기능: 번역 패키지를 준비하고 미리 볼 수 있습니다. 직접 업로드하려면 현재 설정된 테스트 환경이 필요합니다. 설치 버전의 업로드 지원과 실제 업로드 검증은 아직 완료되지 않았습니다. 먼저 저장된 표지와 설명 버전을 선택하세요.",
     "item_id": "대상 게시 파일 ID",
     "language": "Steam API 언어 코드",
-    "manual_verification_recorded": "수동 검증을 기록했습니다. 계속하려면 새 미리보기를 만들고 승인하세요. 이 기록은 Steam이 확인한 업로드 결과가 아닙니다.",
+    "manual_verification_recorded": "수동 확인 결과를 기록했습니다. 계속하기 전에 새 미리보기에서 내용과 대상을 확인하세요. 최종 업로드 결과는 Steam에서 확인하세요.",
     "mod_title": "Workshop 제목",
     "mode": {
       "create": "새 항목 만들기",
@@ -3360,7 +3402,7 @@
     "output_empty": "기존 번역 출력이 없습니다. 연결된 프로젝트의 출력을 생성하거나 프로젝트 관리에서 출력 디렉터리를 확인하세요.",
     "output_loading": "출력 패키지를 불러오는 중…",
     "output_placeholder": "기존 번역 출력 선택",
-    "preview": "변경할 수 없는 게시 미리보기 만들기",
+    "preview": "업로드 미리보기",
     "record_verification": "수동 검증 기록",
     "recovery_intro": "Steam에서 Workshop 항목을 확인한 뒤 확인한 내용을 등록하세요. 이 작업은 관찰 내용만 기록하며, 업로드하거나 이전 계획을 다시 시도하지 않습니다.",
     "recovery_outcome": "관찰된 원격 결과",
@@ -3377,17 +3419,17 @@
     "setup_steam": "Steam 데스크톱 클라이언트를 설치하고 로그인하세요. 계정이 선택한 게임을 소유해야 합니다.",
     "setup_title": "첫 업로드: 설정 및 안내",
     "setup_unknown": "성공으로 처리하려면 Steam 성공 콜백과 올바른 Workshop 페이지를 모두 확인해야 합니다. 결과를 알 수 없거나 계약 동의가 필요한 경우 다른 항목을 만들기 전에 Steam에서 확인하세요.",
-    "setup_upload": "첫 테스트에서는 새 항목과 비공개를 선택하세요. 미리보기를 만들고 계정과 콘텐츠를 확인한 뒤 승인하여 업로드하세요.",
+    "setup_upload": "첫 테스트에서는 새 항목과 비공개를 선택하세요. 미리보기에서 계정과 내용을 확인한 뒤 Steam에 업로드하세요.",
     "status": {
       "failed": "실패",
       "legal_agreement_required": "Steam 계약 동의 필요",
-      "preview": "승인 대기",
+      "preview": "검토 대기 중",
       "resolved": "수동 확인됨",
       "running": "업로드 중",
       "succeeded": "Steam에서 업로드 확인됨",
       "unknown": "결과를 알 수 없음"
     },
-    "submit": "승인 및 업로드",
+    "submit": "Steam에 업로드",
     "tags": "태그(쉼표로 구분)",
     "tags_hint": "추천 태그를 선택하거나 직접 입력한 후 Enter 키를 눌러 추가하세요. 쉼표로도 태그를 구분할 수 있습니다.",
     "target_summary": "App {{app}} · 항목 {{item}} · {{visibility}}",

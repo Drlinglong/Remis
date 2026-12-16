@@ -9,6 +9,7 @@ import ApiSettingsTab from '../components/ApiSettingsTab';
 import PromptSettingsTab from '../components/PromptSettingsTab';
 import VersionInfoTab from '../components/VersionInfoTab';
 import ReferenceLibraryMaintenanceCard from '../components/settings/ReferenceLibraryMaintenanceCard';
+import DiagnosticsExportCard from '../components/settings/DiagnosticsExportCard';
 import CopilotSettingsTab from '../components/settings/CopilotSettingsTab';
 import { FEATURES } from '../config/features';
 import { useTutorial, getTutorialKey } from '../context/TutorialContextCore';
@@ -181,6 +182,8 @@ const SettingsPageContent = () => {
                                 </Group>
 
                                 <Divider my="xl" label={t('settings_system_maintenance')} labelPosition="center" />
+
+                                <DiagnosticsExportCard />
 
                                 <ReferenceLibraryMaintenanceCard t={t} />
 

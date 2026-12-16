@@ -12,6 +12,7 @@ from scripts.core import surviving_mars_csv
 from scripts.utils.i18n_utils import iso_to_paradox
 from scripts.utils.post_process_validator import PostProcessValidator
 from scripts.core.vic3_country_adjective_context import is_country_adj_reference
+from scripts.core.translation_diagnostics import record
 from scripts.utils.validation_logger import ValidationLogger
 from scripts.utils.validation_issue_identity import reconcile_issues
 
@@ -260,6 +261,8 @@ class WorkshopIssueExportService:
         )
         export_result["issue_count"] = len(issues)
         export_result["issues"] = issues
+        record("events", "workshop_validation_complete", target_language=target_lang_info.get("code"),
+               file_issue_count=len(issues), workflow=workflow)
         return export_result
 
     @staticmethod

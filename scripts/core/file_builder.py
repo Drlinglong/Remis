@@ -6,6 +6,7 @@ from scripts.core.paradox_localization_parser import (
     ParseDiagnostic,
     patch_lines,
 )
+from scripts.core.translation_diagnostic_texts import mark_unwritten, record_written_entries
 
 
 def _patch_canonical_spans(
@@ -40,6 +41,7 @@ def _patch_legacy_lines(
     new_lines = list(original_lines)
     for index, original_text in enumerate(texts_to_translate):
         if index >= len(translated_texts) or index not in key_map:
+            mark_unwritten(index, len(texts_to_translate))
             break
         line_info = key_map[index]
         line_num = line_info["line_num"]
@@ -48,10 +50,12 @@ def _patch_legacy_lines(
         key_pos = original_line.find(key_part)
         first_quote = original_line.find('"', key_pos + len(key_part))
         if key_pos < 0 or first_quote < 0:
+            mark_unwritten(index, index + 1)
             logging.warning("Could not locate localization span for '%s'", key_part)
             continue
         closing_quote = original_line.rfind('"')
         if closing_quote <= first_quote:
+            mark_unwritten(index, index + 1)
             logging.warning("Could not locate closing quote for '%s'", key_part)
             continue
         safe_value = str(translated_texts[index]).replace('"', r'\"')
@@ -126,7 +130,9 @@ def rebuild_and_write_file(
 
     if resource_adapter(game_profile):
         from scripts.core.game_adapters.workflow_bridge import rebuild
-        return rebuild(key_map, translated_texts, dest_dir, target_lang)
+        output_path = rebuild(key_map, translated_texts, dest_dir, target_lang)
+        record_written_entries(texts_to_translate, translated_texts, key_map, target_lang, output_path)
+        return output_path
 
     source_code = source_lang.get("code", "zh-CN")
     target_code = target_lang.get("code", "en")
@@ -149,6 +155,7 @@ def rebuild_and_write_file(
             newline="",
         ) as handle:
             handle.write(rewritten)
+        record_written_entries(texts_to_translate, cleaned_translations, key_map, target_lang, output_path)
         return output_path
     
     # 1. Determine Target Filename
@@ -212,6 +219,7 @@ def rebuild_and_write_file(
     try:
         with open(output_path, 'w', encoding='utf-8-sig') as f:
             f.writelines(new_lines)
+        record_written_entries(texts_to_translate, cleaned_translations, key_map, target_lang, output_path)
         return output_path
     except Exception as e:
         logging.error(f"Failed to write file to {output_path}: {e}")

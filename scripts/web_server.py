@@ -166,7 +166,7 @@ def setup_app_routers():
         projects, project_watches, translation, translation_recovery, glossary, proofreading, docs, tools,
         neologism, validation, config, system, prompts,
         agent_workshop, agent, agent_incremental, agent_batch, agent_glossary_terminology, agent_localization_quality, agent_chinese_conversion,
-        tasks,
+        tasks, diagnostics,
         model_arena,
         archive_ab_review,
         steam_workshop, agent_steam_workshop, agent_baseline, workshop_publication,
@@ -220,6 +220,7 @@ def setup_app_routers():
     include_advanced_router(app, agent_localization_quality.router)
     app.include_router(agent_chinese_conversion.router)
     app.include_router(tasks.router)
+    app.include_router(diagnostics.router)
     app.include_router(model_arena.router)
     app.include_router(archive_ab_review.router)
     app.include_router(steam_workshop.router)

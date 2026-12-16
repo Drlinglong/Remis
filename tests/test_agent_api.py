@@ -194,6 +194,8 @@ async def test_dry_run_plan_and_job_are_deterministic_and_write_no_output(
     )
 
     assert plan.requires_approval is False
+    assert plan.risk["sends_text_to_configured_provider"] is False
+    assert plan.risk["may_use_paid_api"] is False
     assert response.status == "completed"
     assert response.kind == "dry_run"
     assert response.progress.total_files == 2
@@ -232,6 +234,8 @@ async def test_real_translation_plan_requires_explicit_approval(
             translation_context_mode="none",
         )
     )
+    assert plan.risk["sends_text_to_configured_provider"] is True
+    assert plan.risk["may_use_paid_api"] is True
 
     with pytest.raises(HTTPException) as exc_info:
         await agent_router.start_agent_job(
@@ -274,6 +278,8 @@ async def test_agent_retry_plan_carries_checkpoint_lineage(monkeypatch, isolated
     result = await agent_router.retry_agent_job("task-previous")
 
     assert result.status == "awaiting_approval"
+    assert result.risk["sends_text_to_configured_provider"] is True
+    assert result.risk["may_use_paid_api"] is False
     assert captured["use_resume"] is True
     assert captured["resume_from_task_id"] == "task-previous"
     assert captured["expected_checkpoint_revision"] == 9

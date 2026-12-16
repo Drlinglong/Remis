@@ -16,6 +16,7 @@ from scripts.core.translation_input_encoding import (
     SOURCE_VALUE_ENCODING_NOTE, decode_single_text_response, encode_source_value,
 )
 from scripts.core.translation_output_contract import call_batch_with_contract
+from scripts.core.translation_diagnostics import record
 from scripts.utils.localization_commands import build_command_prompt_part
 from scripts.core.prompt_manager import prompt_manager
 from scripts.core.vic3_country_adjective_context import prompt_policy
@@ -269,6 +270,7 @@ class BaseApiHandler(ABC):
         if not custom_prompt or custom_prompt in (existing_context or ""):
             return ""
 
+        record("prompts", "custom_translation_instructions", instructions=custom_prompt)
         return (
             "\nPERSISTENT CUSTOM TRANSLATION INSTRUCTIONS:\n"
             f"{custom_prompt}\n"
@@ -352,6 +354,11 @@ class BaseApiHandler(ABC):
         )
 
         effective_format_prompt = prompt_manager.get_effective_format_prompt(game_profile["id"])
+        record(
+            "prompts", "translation_policy", template=prompt_template,
+            format_template=effective_format_prompt or FALLBACK_FORMAT_PROMPT,
+            glossary=glossary_prompt_part, punctuation=punctuation_prompt,
+        )
         
         if effective_format_prompt:
              format_prompt_part = effective_format_prompt.format(
@@ -506,6 +513,10 @@ class BaseApiHandler(ABC):
             source_lang["code"],
             target_lang["code"]
         )
+        record(
+            "prompts", "single_translation_policy", template=game_profile["single_prompt_template"],
+            glossary=glossary_prompt_part, punctuation=punctuation_prompt,
+        )
 
         prompt = (
             base_prompt
@@ -541,6 +552,7 @@ class BaseApiHandler(ABC):
             return prompt
         if prompt.lstrip().startswith(prompt_prefix):
             return prompt
+        record("prompts", "provider_prompt_prefix", instructions=prompt_prefix)
         return f"{prompt_prefix}\n{prompt}"
 
     def translate_single_text(self, text: str, task_description: str, mod_name: str, source_lang: dict, target_lang: dict, mod_context: str, game_profile: dict) -> str:
@@ -553,10 +565,14 @@ class BaseApiHandler(ABC):
         try:
             raw_response = self._call_api(self.client, prompt)
             translated_text = decode_single_text_response(raw_response)
-            return normalize_model_output(translated_text, target_lang["code"], preserve_newlines=game_profile.get("format_adapter_id") == "surviving_mars_csv")
+            result = normalize_model_output(translated_text, target_lang["code"], preserve_newlines=game_profile.get("format_adapter_id") == "surviving_mars_csv")
         except Exception as e:
             self.logger.exception(f"Single text translation failed for '{text[:30]}...': {e}")
+            record("events", "single_translation_error", error_type=type(e).__name__)
+            record("texts", "single_translation", source=text, translation=text, target_language=target_lang["code"], origin="source_fallback")
             return text # Fallback to original text
+        record("texts", "single_translation", source=text, translation=result, target_language=target_lang["code"], origin="model")
+        return result
 
     def generate_with_messages(self, messages: list[dict], temperature: float = 0.7) -> str:
         """

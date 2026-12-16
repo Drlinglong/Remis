@@ -48,8 +48,11 @@ def test_default_capabilities_hide_experiments_but_keep_mature_advanced_apis():
         assert "base_url" not in result[feature]
     for feature in ("batch_jobs", "chinese_conversion"):
         assert result[feature]["supported"] is True
+        assert result[feature]["experimental"] is False
         assert result[feature]["audience"] == "advanced_agent"
         assert result[feature]["gui"] is False
+    assert result["batch_jobs"]["remote_submission_requires_approval"] is True
+    assert result["chinese_conversion"]["external_text_transfer_requires_approval"] is True
 
 
 @pytest.mark.parametrize("feature,flag", list(EXPERIMENTAL_FLAGS.items()))

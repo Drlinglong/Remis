@@ -8,6 +8,7 @@ from openai import APIConnectionError, OpenAI
 
 from scripts.app_settings import get_api_key
 from scripts.core.base_handler import BaseApiHandler
+from scripts.core.translation_diagnostic_capture import chat_completion, provider_request
 from scripts.core.provider_errors import raise_for_status_with_detail
 from scripts.core.translation_output_contract import (
     BATCH_ENVELOPE_SYSTEM_PROMPT, translation_batch_schema, translation_response_format,
@@ -201,7 +202,8 @@ class LocalLLMHandler(BaseApiHandler):
                 "messages": prepared_messages,
                 "temperature": temperature,
             }
-            response = self.client.chat.completions.create(
+            response = chat_completion(
+                self.client, self.provider_name,
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
             )
             self._record_model_response(response)
@@ -245,21 +247,19 @@ class LocalLLMHandler(BaseApiHandler):
             if output_format is not None:
                 payload["format"] = output_format
 
-            response = requests.post(
-                f"{self.base_url}/api/generate",
-                json=payload,
-                timeout=300
-            )
-            
-            if response.status_code == 404:
-                 # Check for 'model not found'
-                 try:
-                     err = response.json().get('error')
-                     if err: raise ValueError(f"Ollama Error: {err}. Try pulling model '{model_name}'.")
-                 except: pass
+            with provider_request(self.provider_name, "generate", payload) as received:
+                response = requests.post(f"{self.base_url}/api/generate", json=payload, timeout=300)
 
-            raise_for_status_with_detail(response)
-            response_payload = response.json()
+                if response.status_code == 404:
+                     # Check for 'model not found'
+                     try:
+                         err = response.json().get('error')
+                         if err: raise ValueError(f"Ollama Error: {err}. Try pulling model '{model_name}'.")
+                     except: pass
+
+                raise_for_status_with_detail(response)
+                response_payload = response.json()
+                received(response_payload)
             self._record_model_response(response_payload)
             return response_payload.get("response", "").strip()
 
@@ -297,7 +297,8 @@ class LocalLLMHandler(BaseApiHandler):
             }
             if response_format is not None:
                 request_kwargs["response_format"] = response_format
-            response = client.chat.completions.create(
+            response = chat_completion(
+                client, self.provider_name,
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
             )
             self._record_model_response(response)

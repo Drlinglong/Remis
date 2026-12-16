@@ -44,7 +44,7 @@ describe('DescriptionGenerationPanel', () => {
     });
   });
 
-  it('requires explicit approval before sending a model request', async () => {
+  it('sends a model request only after the player clicks Generate draft in the preview', async () => {
     const onGenerate = vi.fn().mockResolvedValue({ version_id: 'version-1' });
     render(
       <MantineProvider>
@@ -63,12 +63,8 @@ describe('DescriptionGenerationPanel', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: '模型生成' }));
-    const confirm = await screen.findByRole('button', { name: '确认生成' });
-    expect(confirm).toBeDisabled();
-
-    fireEvent.click(screen.getByRole('checkbox', {
-      name: '我确认执行这次模型调用，并将结果保存为候选版本',
-    }));
+    const confirm = await screen.findByRole('button', { name: '生成草稿' });
+    expect(onGenerate).not.toHaveBeenCalled();
     expect(confirm).toBeEnabled();
 
     fireEvent.click(confirm);

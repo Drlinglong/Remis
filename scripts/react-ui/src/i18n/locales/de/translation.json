@@ -1,4 +1,46 @@
 {
+  "diagnostics_export": {
+    "title": "Diagnosepaket",
+    "description": "Speichere Informationen zur Fehlersuche.",
+    "open": "Diagnosepaket exportieren",
+    "privacy": "Remis filtert gängige Zugangsdaten automatisch. Die ZIP-Datei wird lokal gespeichert und nie automatisch hochgeladen. Sie kann private Informationen enthalten. Prüfe den Inhalt vor dem Teilen. Diagnoseprotokolle werden standardmäßig 30 Tage nach Aufgabenende aufbewahrt.",
+    "loading_tasks": "Letzte Aufgaben werden geladen …",
+    "task": "Übersetzungsaufgabe",
+    "no_tasks": "Es gibt keine aktuellen Aufgaben. System- und Versionsinformationen lassen sich weiterhin exportieren.",
+    "tasks_failed": "Letzte Aufgaben konnten nicht geladen werden. System- und Versionsinformationen lassen sich weiterhin exportieren. Öffne dieses Fenster erneut, um es noch einmal zu versuchen.",
+    "categories": "In ZIP aufnehmen",
+    "save": "ZIP speichern",
+    "saved": "ZIP-Datei gespeichert.",
+    "download_started": "Download der ZIP-Datei gestartet.",
+    "destination_exists": "An diesem Ort gibt es bereits eine gleichnamige Datei. Wähle einen neuen Dateinamen.",
+    "export_failed": "Das Diagnosepaket konnte nicht gespeichert werden. Versuche es erneut und prüfe die Schreibrechte im ausgewählten Ordner.",
+    "items": {
+      "environment": {
+        "label": "System und Version",
+        "description": "Remis-Version und Betriebssystem."
+      },
+      "events": {
+        "label": "Fehler und Aufgabenverlauf",
+        "description": "Arbeitsschritte, Statusänderungen und Fehler."
+      },
+      "usage": {
+        "label": "Modellnutzung",
+        "description": "Verwendete Modelle und erfasste Tokenzahlen."
+      },
+      "texts": {
+        "label": "Originaltexte und Übersetzungen",
+        "description": "Für diese Aufgabe erfasste Ausgangstexte und Übersetzungen."
+      },
+      "payloads": {
+        "label": "Vollständige Anfragen und Antworten",
+        "description": "Vollständige Inhalte, die an das Modell gesendet und von ihm zurückgegeben wurden. Benötigt Modellnutzung, Originaltexte und Prompts."
+      },
+      "prompts": {
+        "label": "Prompts und Terminologie",
+        "description": "Übersetzungsanweisungen und Glossareinträge."
+      }
+    }
+  },
   "translation_collections": {
     "open": "Übersetzungssammlungen",
     "title_panel": "Übersetzungssammlungen",
@@ -26,7 +68,7 @@
     "remove_publication": "Verknüpfung der Veröffentlichungs-ID entfernen",
     "bound_id": "Verknüpfte Steam-ID",
     "preview": "Exportvorschau erstellen",
-    "approve_export": "Ich stimme dem Export dieser Sammlung zu",
+    "approve_export": "Diese Sammlung auf diesen Computer exportieren",
     "export": "Sammlung exportieren",
     "preview_result": "Exportvorschau",
     "file_count": "{{count}} Dateien",
@@ -399,7 +441,7 @@
     "error_title": "Paket konnte nicht vorbereitet werden",
     "errors": {
       "stale_plan": "Die Vorschau ist veraltet. Erstellen Sie eine neue Vorschau.",
-      "approval_required": "Für das Paket ist eine ausdrückliche Freigabe erforderlich.",
+      "approval_required": "Prüfe die Vorschau und klicke auf „Übersetzungspaket erstellen“.",
       "unexpected_error": "Die Anfrage ist fehlgeschlagen. Prüfen Sie das Projekt und versuchen Sie es erneut."
     },
     "unsupported": "Dieses Projekt kann kein Übersetzungspaket erstellen.",
@@ -418,13 +460,13 @@
     "package_summary": "{{modId}} — {{title}} · {{language}} · {{count}} Dateien · {{bytes}} Byte",
     "installation_title": "Installationsschritte",
     "installation_guidance": "Lege den erzeugten Ordner im Mods-Ordner der Benutzerdaten ab. Aktiviere im Mod-Manager des Spiels sowohl die Original-Mod als auch diese Übersetzungs-Mod.",
-    "write_approval": "Die Erstellung schreibt das geprüfte Paket lokal. Sie installiert oder überschreibt die Original-Mod nicht.",
-    "generate": "Paket freigeben und erstellen",
+    "write_approval": "Das Paket wird auf diesem Computer gespeichert. Du kannst es anschließend wie oben beschrieben installieren.",
+    "generate": "Übersetzungspaket erstellen",
     "created_title": "Paket erstellt",
     "created_summary": "{{count}} Dateien · {{bytes}} Byte",
     "runtime_unverified": "Das Paket wurde nicht im Spiel überprüft.",
     "stale_plan": "Vorschau veraltet.",
-    "approval_required": "Freigabe erforderlich.",
+    "approval_required": "Prüfe die Vorschau und klicke auf „Übersetzungspaket erstellen“.",
     "unexpected_error": "Ein unerwarteter Fehler ist aufgetreten."
   },
   "homepage_action_card_new_project_icon": "🚀",
@@ -544,7 +586,7 @@
   "glossary_health_include_ai_desc": "Ruft ein LLM auf, um Vorschläge für problematische Einträge zu erstellen; dabei können Anbietergebühren entstehen.",
   "glossary_health_provider": "Anbieter",
   "glossary_health_model": "KI-Modell",
-  "glossary_health_confirm_model": "Ich genehmige diese Modellanfrage. Sie kann Kosten verursachen und liefert nur Vorschläge.",
+  "glossary_health_confirm_model": "Die auffälligen Glossareinträge dürfen für Vorschläge an den ausgewählten Anbieter gesendet werden. Dabei können Kosten entstehen. Die Vorschläge werden zur Prüfung gespeichert.",
   "glossary_health_score": "Qualitätswert",
   "glossary_health_issues": "Befunde",
   "glossary_health_ai_advice": "KI-Empfehlungen",
@@ -592,7 +634,7 @@
   "glossary_health_event_queued": "Wörterbuchprüfung wurde eingereiht.",
   "glossary_health_event_deterministic_started": "Deterministische Wörterbuchprüfung wurde gestartet.",
   "glossary_health_event_deterministic_found": "Deterministische Prüfung hat {{count}} Problem(e) gefunden.",
-  "glossary_health_event_ai_started": "Genehmigte Prüfung der KI-Hinweise wurde gestartet.",
+  "glossary_health_event_ai_started": "Das gewählte Modell hat begonnen, Vorschläge für Glossareinträge zu erstellen.",
   "glossary_health_penalty_error": "Fehler {{count}} × -8 = -{{points}}",
   "glossary_health_penalty_warning": "Warnungen {{count}} × -3 = -{{points}}",
   "glossary_health_penalty_info": "Hinweise {{count}} × -1 = -{{points}}",
@@ -1374,16 +1416,16 @@
     "generate_candidate_desc": "Die Workshop-ID {{workshopId}} wird gelesen, das ausgewählte Modell aufgerufen und das Ergebnis als Kandidatenversion gespeichert.",
     "generate_candidate_requires_id": "Geben Sie vor dem Erzeugen eines Kandidaten eine Steam-Workshop-ID ein.",
     "model_generate": "Mit Modell erzeugen",
-    "confirm_model_generation": "Modellerzeugung bestätigen",
-    "model_call_summary": "Der gewählte Anbieter und das Modell erzeugen einen lokalen Kandidaten. Dies kann Ihr API-Kontingent verbrauchen.",
+    "confirm_model_generation": "Workshop-Beschreibung erstellen",
+    "model_call_summary": "Einstellungen für den Entwurf",
     "workshop_id_label": "Steam-Workshop-ID",
     "api_provider_label": "API-Anbieter",
     "model_label": "Modell",
     "description_language_label": "Sprache der Beschreibung",
     "not_selected": "Nicht ausgewählt",
-    "model_call_notice": "Die Modellerzeugung sendet die aktuellen Beschreibungseinstellungen an Ihren konfigurierten Anbieter.",
+    "model_call_notice": "Remis sendet die öffentliche Workshop-Beschreibung und deine Vorlage an den ausgewählten Anbieter. Dabei können Kosten entstehen. Das Ergebnis wird als lokaler Entwurf zur Prüfung gespeichert.",
     "model_call_approval": "Die Erzeugung kann API-Guthaben verbrauchen. Bestätigen Sie, bevor Sie fortfahren.",
-    "confirm_generate": "Kandidaten erzeugen",
+    "confirm_generate": "Entwurf erstellen",
     "loading_api_configuration": "API-Konfiguration wird geladen",
     "loading_api_configuration_desc": "Konfigurierte Anbieter, Modelle und verfügbare Beschreibungssprachen werden geprüft.",
     "api_configuration_load_failed": "API-Konfiguration konnte nicht geladen werden",
@@ -1993,7 +2035,7 @@
       "sections": { "title": "Drei Veröffentlichungsbereiche", "desc": "Cover erstellt Bilder, Beschreibung bearbeitet BBCode, Versionsverlauf prüft oder übernimmt gespeicherte Kandidaten." },
       "cover": { "title": "Cover gestalten", "desc": "Füge Projektbild, Flaggen, Text oder Embleme hinzu. Der Download ist nur lokal; speichere danach eine Kandidatenversion." },
       "cover_versions": { "title": "Wiederverwendbares Cover speichern", "desc": "Eine gespeicherte Version enthält bearbeitbare Leinwand und exportiertes PNG. Übernimm sie später im Versionsverlauf." },
-      "description": { "title": "BBCode schreiben und prüfen", "desc": "Bearbeite BBCode, prüfe die sichere Vorschau und speichere einen Kandidaten. Modellgenerierung braucht Workshop-ID und ausdrückliche Zustimmung." },
+      "description": { "title": "BBCode schreiben und prüfen", "desc": "Bearbeite und prüfe den BBCode und speichere einen Entwurf. Für einen Entwurf mit dem Modell gib die Workshop-ID ein und prüfe, was an wen gesendet wird." },
       "history": { "title": "Versionen prüfen und übernehmen", "desc": "Filtere Cover- und Beschreibungskandidaten, öffne ihren Inhalt und übernimm einen bewusst. Das lädt nichts zu Steam hoch." }
     },
     "sidebar_tutorial_btn": "Anleitung",
@@ -2409,7 +2451,7 @@
     "repair_model_heading": "Modell für diese Reparatur",
     "repair_model_help": "Bestätigen Sie vor dem Start Anbieter und Modell.",
     "single_fix_confirm_local": "Das unten ausgewählte lokale Modell wird aufgerufen. Wenn die Validierung erfolgreich ist, wird diese Reparatur sofort gespeichert. Es fallen keine Cloud-API-Kosten an.",
-    "single_fix_confirm_cloud": "Das unten ausgewählte Cloud-Modell wird aufgerufen und kann Kosten verursachen. Wenn die Validierung erfolgreich ist, wird diese Reparatur sofort gespeichert.",
+    "single_fix_confirm_cloud": "Der ausgewählte Anbieter erhält den Originaltext, die Übersetzung und die Fehlerdetails dieses Eintrags. Dabei können Kosten entstehen. Besteht die Korrektur die Prüfung, ersetzt sie sofort diese Übersetzung.",
     "batch_size": "Probleme pro Batch",
     "cached_label": "Letzte Scan-Ergebnisse",
     "scanned_label": "Aktueller Scan",
@@ -2460,8 +2502,8 @@
     "issue_entries": "Fehlerhafte Einträge",
     "cached_state": "Datenquelle",
     "start_fix_confirm": "Reparatur jetzt starten? Dies wird API-Aufrufe auslösen und Kosten verursachen.",
-    "start_fix_confirm_local": "Reparatur jetzt starten? Das lokale Modell wird aufgerufen und kann Projektübersetzungsdateien ändern. Es fallen keine Cloud-API-Kosten an.",
-    "start_fix_confirm_cloud": "Reparatur jetzt starten? Das Cloud-Modell wird aufgerufen, kann Kosten verursachen und Projektübersetzungsdateien ändern.",
+    "start_fix_confirm_local": "Geprüfte Korrekturen ersetzen die entsprechenden Übersetzungen im Projekt.",
+    "start_fix_confirm_cloud": "Der ausgewählte Anbieter erhält die betroffenen Originaltexte, Übersetzungen und Fehlerdetails. Dabei können Kosten entstehen. Geprüfte Korrekturen ersetzen die entsprechenden Übersetzungen im Projekt.",
     "approval_scope_notice": "Diese Freigabe gilt nur für das aktuelle Projekt, die Anzahl der Probleme, den Anbieter und das Modell. Bei einer Änderung ist eine neue Bestätigung erforderlich.",
     "task_accepted_log": "Auftrag angenommen: {{taskId}}",
     "start_fix": "Reparaturdurchlauf starten",
@@ -3133,7 +3175,7 @@
     "cost_title": "Modellaufrufe bestätigen",
     "cost_description": "Dieser Lauf vergleicht {{models}} Modelle mit {{samples}} Beispielen in ungefähr {{calls}} Anfragen.",
     "cost_unknown": "Cloud-Aufrufe können Kosten verursachen; Remis kann sie nicht zuverlässig schätzen. Lokale Modelle können länger brauchen. Fehlgeschlagene Modelle werden nie still ersetzt.",
-    "cost_confirm": "Ich genehmige diese Modellaufrufe und verstehe, dass Kosten entstehen können.",
+    "cost_confirm": "Die Beispiele dürfen für Probeübersetzungen an die ausgewählten Anbieter gesendet werden. Cloud-Anfragen können Kosten verursachen.",
     "confirm_start": "Bestätigen und starten",
     "retry_cost_title": "Erneute Modellaufrufe bestätigen",
     "retry_cost_description": "Nur {{models}} fehlgeschlagene Modelle werden mit denselben {{samples}} Beispielen in ungefähr {{calls}} Anfragen erneut ausgeführt. Erfolgreiche Modelle werden nicht nochmals aufgerufen.",
@@ -3322,7 +3364,7 @@
   "workshop_publication": {
     "account": "Steam-Konto: {{id}}",
     "app_id": "Steam-Anwendungs-ID",
-    "approval": "Ich genehmige den Upload genau dieses Pakets und dieser Metadaten an das angezeigte Steam-Ziel und -Konto. Bei einer Aktualisierung genehmige ich auch das Ersetzen der Inhalte am Steam-Ziel.",
+    "approval": "Das angezeigte Paket und die Angaben zum Eintrag dürfen an das Steam-Konto und den Eintrag in der Vorschau gesendet werden. Eine Aktualisierung ersetzt den bisherigen Inhalt des Eintrags.",
     "change_note": "Änderungsnotiz",
     "code": {
       "backend_restarted": "Remis wurde während der Veröffentlichung neu gestartet. Prüfen Sie den Remote-Eintrag, bevor Sie fortfahren.",
@@ -3343,7 +3385,7 @@
     "intro": "Testfunktion: Übersetzungspakete vorbereiten und in der Vorschau prüfen. Direkte Uploads erfordern derzeit eine eingerichtete Testumgebung. Die Upload-Unterstützung in der installierten App und die Abnahme mit echten Uploads sind noch nicht abgeschlossen. Wählen Sie zuerst gespeicherte Cover- und Beschreibungsversionen aus.",
     "item_id": "ID des veröffentlichten Zieldateieintrags",
     "language": "Sprachcode der Steam-API",
-    "manual_verification_recorded": "Manuelle Prüfung erfasst. Erstellen und genehmigen Sie eine neue Vorschau, um fortzufahren; dies ist kein von Steam bestätigtes Upload-Ergebnis.",
+    "manual_verification_recorded": "Deine manuelle Prüfung wurde erfasst. Prüfe Inhalt und Ziel in einer neuen Vorschau. Den endgültigen Uploadstatus findest du auf Steam.",
     "mod_title": "Workshop-Titel",
     "mode": {
       "create": "Neuen Eintrag erstellen",
@@ -3356,7 +3398,7 @@
     "output_empty": "Es wurde keine vorhandene Übersetzungsausgabe gefunden. Erstellen Sie eine Ausgabe für das verknüpfte Projekt oder prüfen Sie dessen Ausgabeverzeichnis in der Projektverwaltung.",
     "output_loading": "Ausgabepakete werden geladen…",
     "output_placeholder": "Vorhandene Übersetzungsausgabe auswählen",
-    "preview": "Unveränderliche Veröffentlichungsvorschau erstellen",
+    "preview": "Upload prüfen",
     "record_verification": "Manuelle Prüfung erfassen",
     "recovery_intro": "Prüfen Sie den Workshop-Eintrag in Steam und erfassen Sie Ihren Befund. Damit wird Ihre Beobachtung festgehalten; es wird nichts hochgeladen und der vorherige Plan nicht erneut ausgeführt.",
     "recovery_outcome": "Beobachtetes Ergebnis auf Steam",
@@ -3373,17 +3415,17 @@
     "setup_steam": "Installieren Sie den Steam-Desktopclient und melden Sie sich an. Ihr Konto muss das ausgewählte Spiel besitzen.",
     "setup_title": "Erster Upload: Einrichtung und Anleitung",
     "setup_unknown": "Für den Erfolg sind der Erfolgs-Callback von Steam und eine korrekte Workshop-Seite erforderlich. Prüfen Sie Steam, bevor Sie einen weiteren Eintrag erstellen, wenn das Ergebnis unbekannt ist oder eine Vereinbarung erforderlich ist.",
-    "setup_upload": "Wählen Sie für Ihren ersten Test Erstellen und Privat. Erstellen Sie eine Vorschau, prüfen Sie Konto und Inhalt und genehmigen Sie anschließend den Upload.",
+    "setup_upload": "Wähle beim ersten Test „Erstellen“ und „Privat“. Prüfe Konto und Inhalt in der Vorschau und lade das Paket anschließend auf Steam hoch.",
     "status": {
       "failed": "Fehlgeschlagen",
       "legal_agreement_required": "Steam-Vereinbarung erforderlich",
-      "preview": "Genehmigung ausstehend",
+      "preview": "Bereit zur Prüfung",
       "resolved": "Manuell geprüft",
       "running": "Wird hochgeladen",
       "succeeded": "Upload von Steam bestätigt",
       "unknown": "Ergebnis unbekannt"
     },
-    "submit": "Genehmigen und hochladen",
+    "submit": "Auf Steam hochladen",
     "tags": "Tags (durch Kommas getrennt)",
     "tags_hint": "Wählen Sie einen vorgeschlagenen Tag oder geben Sie einen eigenen ein und drücken Sie die Eingabetaste. Kommas trennen Tags ebenfalls.",
     "target_summary": "App {{app}} · Eintrag {{item}} · {{visibility}}",

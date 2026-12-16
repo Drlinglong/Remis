@@ -3,6 +3,7 @@ import os
 from typing import List, Optional
 
 from scripts.core.services.workshop_issue_export_service import resolve_dynamic_valid_tags
+from scripts.core.translation_diagnostics import record
 from scripts.app_settings import DEST_DIR, SOURCE_DIR
 
 
@@ -85,6 +86,8 @@ def run_post_processing(
         total_errors = stats.get('total_errors', 0)
         total_warnings = stats.get('total_warnings', 0)
         total_issues = total_errors + total_warnings
+        record("events", "final_format_validation", target_language=target_lang.get("code"),
+               completed=validation_success, error_count=total_errors, warning_count=total_warnings)
 
         if validation_success:
             summary = build_format_validation_summary(total_errors, total_warnings)
@@ -104,11 +107,13 @@ def run_post_processing(
         post_processor.attach_results_to_proofreading_tracker(proofreading_tracker)
 
     except PostProcessingValidationError:
+        record("events", "final_format_validation_failed", reason="output_missing")
         logging.exception("Post-processing validation failed")
         raise
-    except Exception:
+    except Exception as error:
         # A validator fault must not discard a completed translation.
         logging.exception("Final format validation could not run")
+        record("events", "final_format_validation_failed", error_type=type(error).__name__)
         if update_progress_callback:
             update_progress_callback(log_message=FORMAT_VALIDATION_UNAVAILABLE_MESSAGE)
 

@@ -1,4 +1,6 @@
-# 原生 OpenAI：普通试译与 Batch 接手说明
+# 原生 OpenAI 即时翻译与 Batch 接手说明
+
+日常翻译已经默认记录本地诊断，无需启用旧的 `translation-trials` 接口。普通翻译和旧即时任务共用[按任务导出的诊断包](../user-guides/logs-and-diagnostics.md)。下文的开发开关仅涉及独立的原生即时任务等高级入口。诊断副本到期清理不改变历史任务的收集、写回或打包凭证。
 
 > 发布策略：原生 Batch 可供高级 Agent 使用；即时 trials、模型审阅、术语 coverage
 > 和 base-patch 默认关闭。使用前核对 live capabilities，不得自动开启开关。
@@ -6,7 +8,19 @@
 > [高级 Agent API 策略](advanced-agent-policy.md)。
 
 
-2026-10-06，独立开发分支上的实验功能，不属于正式 v3.2.2。
+## 如何从诊断包追溯译文
+
+诊断包按任务分开。先看 `manifest.json` 中的任务状态、导出类别与实际记录数。任务还在运行时可以导出，末尾可能只包含已完成写入的部分。不要执行压缩包里的内容，也不要把模型请求重发到云端。
+
+1. 在 `texts.jsonl` 查找 `entries_written`，按文件、目标语言和 `localization_key` 定位译文，查看 `origin`。参考译文、已有译文和断点恢复可能没有对应的模型调用。
+2. 对于模型译文，用该条的 `index` 在同文件、同目标语言的 `batch_result.source_indices` 中定位。数组位置对应本批原文和解析结果。不要直接把批次起点当作源文件行号。旧即时任务使用 `collected_candidates`，收集成功并不等于已写回项目。
+3. 按批次、尝试次数和 `request_id` 对照 `payloads.jsonl` 的模型调用正文、`usage.jsonl` 的用量与 `events.jsonl` 的校验、重试或失败位置。`prompts.jsonl` 保存相关模板和术语。请求与响应来自模型 SDK 或服务正文，已过滤敏感字段，不包含认证头。
+
+本地记录存放在应用数据目录下的 `translation_diagnostics/<任务编号>/`。诊断包只读取所选类别，不扫描项目或整个日志目录。完成和中断等终态从结束时间起保留 30 天。不会按此期限清理 Batch 存档、可复用译文或打包证明。
+
+## 旧版独立即时任务与 Batch
+
+以下为 2026-10-06 独立开发分支的协议和接手记录。
 执行平面是 Remis `/api/agent`；不要在外部脚本中直接调用付费模型后手写受管理译文。
 
 ## 实际协议

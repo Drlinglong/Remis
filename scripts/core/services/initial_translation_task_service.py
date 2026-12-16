@@ -3,6 +3,7 @@ from typing import Any, Iterator, List, Optional
 
 from scripts.core.checkpoint_manager import CheckpointManager
 from scripts.core.parallel_types import FileTask
+from scripts.core.translation_diagnostics import record
 from scripts.core.vic3_country_adjective_context import build_file_hints
 from scripts.core.services.initial_translation_file_service import handle_empty_file
 from scripts.core.services.initial_translation_progress_service import LanguageRunState, emit_progress
@@ -108,6 +109,7 @@ def build_file_task_iterator(
         file_identity = _checkpoint_file_identity(file_data)
         if checkpoint_manager.is_file_completed(file_identity):
             logging.info(f"Skipping completed file: {file_identity}")
+            record("events", "checkpoint_file_reused", source_file=file_identity, target_language=target_lang.get("code"))
             continue
 
         texts = file_data["texts_to_translate"]
@@ -148,12 +150,14 @@ def build_file_task_iterator(
 
         source_file = file_data.get("file_path", file_data["filename"])
         from scripts.core.game_adapters.translation_reuse import existing_translations
+        preserved_origins = {}
+        preserved = existing_translations(file_data, target_lang, origins=preserved_origins)
         model_texts, model_positions, reference_translations = _split_reference_hits(
             texts,
             key_map,
             reference_resolver,
             source_file,
-            existing_translations(file_data, target_lang),
+            preserved,
         )
         if reference_run_metrics is not None:
             reference_run_metrics["model_submitted"] = (
@@ -198,4 +202,5 @@ def build_file_task_iterator(
             reference_translations=reference_translations,
             source_entries=file_data.get("source_entries") or _build_source_entries(texts, key_map),
             translation_entry_indices=model_positions,
+            preserved_origins=preserved_origins,
         )

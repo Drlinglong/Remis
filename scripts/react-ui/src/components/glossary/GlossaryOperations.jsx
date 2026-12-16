@@ -475,7 +475,7 @@ const GlossaryOperations = ({
                                 onChange={(event) => setConfirmed(event.currentTarget.checked)}
                                 label={t(
                                     'glossary_health_confirm_model',
-                                    'I approve this model request. It may use a paid provider and will return suggestions only.'
+                                    'I’m ready to send the flagged glossary entries to the selected provider for suggestions. The provider may charge. Suggestions are saved for review.'
                                 )}
                             />
                         </>

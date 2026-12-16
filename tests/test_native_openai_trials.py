@@ -123,6 +123,10 @@ async def test_immediate_native_trial_is_idempotent_and_retains_validation_resul
     assert finished["remote_status"] == "completed"
     assert len(collection["translations"]) == (0 if failure else 2)
     assert bool(collection["diagnostics"]) == failure
+    from scripts.core import translation_diagnostics
+    task = next(row for row in translation_diagnostics.list_tasks() if row["id"] == job["id"])
+    assert task["status"] == ("completed_with_issues" if failure else "completed")
+    assert (translation_diagnostics.task_dir(job["id"]) / "texts.jsonl").is_file()
     assert len(service.native_transport.calls) == (1 if failure else 2)
     service.repository.update(plan["id"], {"expires_at": 0})
     replay = await service.start(start)

@@ -584,13 +584,17 @@ The context modes are:
 - `glossaries`: main, project, and explicitly selected glossaries;
 - `archive`: the same glossaries plus the published Mod Archive release.
 
-Always display `context_readiness` before approval. It reports the exact
+Check `context_readiness` before starting. It reports the exact
 project glossary entry count, pending candidate count, published release,
 source-snapshot match, effective context item count, and warnings. A real
 `archive` plan is rejected with `409 project_context_not_ready` when the
 release is missing, stale, empty, or cannot be verified. Do not silently retry
-with a lower mode. For a real job, display `summary`, `risk`, provider/model,
-targets, context readiness, and expiry, then ask for approval:
+with a lower mode. For a real job, use `summary`, `risk`, provider/model, targets,
+context readiness, and expiry to explain what will happen. Tell the player which
+Mod text and selected translation context go to which provider, where the
+translations will be saved, and whether the provider may charge. Surface
+warnings that affect the player's decision. If the player already requested
+that scope, record their authorization without a second question:
 
 ```powershell
 $body = @{ plan_id = $jobPlan.plan_id; approved = $true } | ConvertTo-Json
@@ -625,7 +629,9 @@ $retryPlan = Invoke-RestMethod -Method Post `
   "http://127.0.0.1:1453/api/agent/jobs/$($job.job_id)/retry"
 ```
 
-Model-backed repair is approval-gated:
+Before starting a repair, check which entries it will send to the chosen model,
+possible provider charges, and which project translations the fixes may replace.
+If the player has authorized that repair scope, submit:
 
 ```powershell
 $body = @{
@@ -687,9 +693,10 @@ Surviving Mars preview returns parsed CSV tables in `local_files` and
 `export_mode: "local_files"` with the same `validation_scope`; invalid or
 unrelated CSVs are omitted. It does not construct a separate translation Mod.
 
-For a game with Paradox deployment, display `output_folder_name`, target paths,
-overwrite state, and warnings. Then obtain export approval. If
-`preview.requires_overwrite_confirmation` is true, separately confirm overwrite:
+For Paradox games, tell the player which translation will be installed, where it
+will go, and whether it will replace an existing deployment. A single explicit
+decision can authorize both installation and the described replacement. Set
+`confirm_overwrite` to `true` only when that replacement was authorized:
 
 ```powershell
 $body = @{

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   Alert,
   Button,
-  Checkbox,
   Group,
   Modal,
   Paper,
@@ -22,7 +21,6 @@ export function DescriptionGenerationPanel({
 }) {
   const { t } = useTranslation();
   const [opened, setOpened] = useState(false);
-  const [approved, setApproved] = useState(false);
   const [language, setLanguage] = useState('zh-CN');
   // Initialize once so language changes and unrelated renders never overwrite
   // a template the user has already edited.
@@ -56,14 +54,11 @@ export function DescriptionGenerationPanel({
     );
   }, [language, languageOptions]);
 
-  const closeModal = () => {
-    setOpened(false);
-    setApproved(false);
-  };
+  const closeModal = () => setOpened(false);
 
   const handleGenerate = async () => {
     const created = await onGenerate({
-      approved,
+      approved: true,
       language,
       model,
       provider,
@@ -95,26 +90,6 @@ export function DescriptionGenerationPanel({
     && selectedLanguage,
   );
 
-  const handleProviderChange = (value) => {
-    setProvider(value || '');
-    setApproved(false);
-  };
-
-  const handleModelChange = (value) => {
-    setModel(value || '');
-    setApproved(false);
-  };
-
-  const handleLanguageChange = (value) => {
-    setLanguage(value || '');
-    setApproved(false);
-  };
-
-  const handleTemplateChange = (event) => {
-    setUserTemplate(event.currentTarget.value);
-    setApproved(false);
-  };
-
   return (
     <Paper withBorder p="md" data-remis-surface="paper">
       <Group justify="space-between" align="flex-start">
@@ -131,10 +106,7 @@ export function DescriptionGenerationPanel({
           leftSection={<IconSparkles size={16} />}
           loading={isConfigLoading || isGenerating}
           disabled={!canOpenGeneration}
-          onClick={() => {
-            setApproved(false);
-            setOpened(true);
-          }}
+          onClick={() => setOpened(true)}
         >
           {t('steam_workshop.model_generate')}
         </Button>
@@ -152,10 +124,10 @@ export function DescriptionGenerationPanel({
         missingApiKey={missingApiKey}
         model={model}
         modelOptions={modelOptions}
-        onLanguageChange={handleLanguageChange}
-        onModelChange={handleModelChange}
-        onProviderChange={handleProviderChange}
-        onTemplateChange={handleTemplateChange}
+        onLanguageChange={(value) => setLanguage(value || '')}
+        onModelChange={(value) => setModel(value || '')}
+        onProviderChange={(value) => setProvider(value || '')}
+        onTemplateChange={(event) => setUserTemplate(event.currentTarget.value)}
         provider={provider}
         providerOptions={providerOptions}
         selectedLanguage={selectedLanguage}
@@ -181,16 +153,11 @@ export function DescriptionGenerationPanel({
               </Text>
             </Stack>
           </Alert>
-          <Checkbox
-            checked={approved}
-            onChange={(event) => setApproved(event.currentTarget.checked)}
-            label={t('steam_workshop.model_call_approval')}
-          />
           <Group justify="flex-end">
             <Button variant="default" onClick={closeModal}>{t('steam_workshop.cancel')}</Button>
             <Button
               loading={isGenerating}
-              disabled={!approved || !canGenerate}
+              disabled={isGenerating || !canGenerate}
               onClick={handleGenerate}
             >
               {t('steam_workshop.confirm_generate')}

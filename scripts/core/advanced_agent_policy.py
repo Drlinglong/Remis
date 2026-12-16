@@ -1,4 +1,4 @@
-"""Explicit opt-in for unfinished Agent APIs; mature advanced APIs stay available."""
+"""Developer access to gated Agent routes, including legacy immediate translation."""
 import os
 
 from .batch_repository import BatchConflict

@@ -1,4 +1,46 @@
 {
+  "diagnostics_export": {
+    "title": "診断データ",
+    "description": "問題の調査に役立つ情報を保存します。",
+    "open": "診断データを書き出す",
+    "privacy": "Remis は一般的な認証情報を自動で除外します。ZIP は端末に保存され、自動でアップロードされることはありません。個人情報が残る可能性があるため、共有前に中身を確認してください。診断記録は既定でタスク終了後に 30 日間保持されます。",
+    "loading_tasks": "最近のタスクを読み込み中…",
+    "task": "翻訳タスク",
+    "no_tasks": "最近のタスクはありません。システムとバージョンの情報は書き出せます。",
+    "tasks_failed": "最近のタスクを読み込めませんでした。システムとバージョンの情報は書き出せます。再試行するにはこの画面を開き直してください。",
+    "categories": "ZIP に含める内容",
+    "save": "ZIP を保存",
+    "saved": "ZIP を保存しました。",
+    "download_started": "ZIP のダウンロードを開始しました。",
+    "destination_exists": "同じ名前のファイルがすでにあります。別の名前で保存してください。",
+    "export_failed": "診断データを保存できませんでした。選択したフォルダーに書き込めることを確認し、再試行してください。",
+    "items": {
+      "environment": {
+        "label": "システムとバージョン",
+        "description": "Remis のバージョンと OS。"
+      },
+      "events": {
+        "label": "エラーとタスク履歴",
+        "description": "タスクの手順、状態の変化、エラー。"
+      },
+      "usage": {
+        "label": "モデルの使用量",
+        "description": "使用したモデルと記録されたトークン数。"
+      },
+      "texts": {
+        "label": "原文と翻訳",
+        "description": "タスクに記録された原文と翻訳結果。"
+      },
+      "payloads": {
+        "label": "リクエストと応答の全文",
+        "description": "モデルへの送信内容とモデルからの応答の全文。モデルの使用量、原文、プロンプトを含める必要があります。"
+      },
+      "prompts": {
+        "label": "プロンプトと用語",
+        "description": "翻訳指示と用語集の項目。"
+      }
+    }
+  },
 
   "translation_collections": {
     "open": "翻訳コレクション",
@@ -27,7 +69,7 @@
     "remove_publication": "公開先の ID の紐付けを解除",
     "bound_id": "紐付け済みの Steam ID",
     "preview": "エクスポートをプレビュー",
-    "approve_export": "このコレクションのエクスポートを承認します",
+    "approve_export": "このコレクションをこの端末にエクスポートする",
     "export": "コレクションをエクスポート",
     "preview_result": "エクスポートのプレビュー",
     "file_count": "{{count}} 個のファイル",
@@ -403,7 +445,7 @@
     "error_title": "パッケージを準備できません",
     "errors": {
       "stale_plan": "プレビューの有効期限が切れました。再作成してください。",
-      "approval_required": "明示的な承認が必要です。",
+      "approval_required": "プレビューを確認して「翻訳パッケージを生成」を押してください。",
       "unexpected_error": "リクエストに失敗しました。プロジェクトを確認して再試行してください。"
     },
     "unsupported": "このプロジェクトでは翻訳パッケージを作成できません。",
@@ -422,13 +464,13 @@
     "package_summary": "{{modId}} — {{title}} · {{language}} · {{count}} ファイル · {{bytes}} バイト",
     "installation_title": "インストール手順",
     "installation_guidance": "生成したフォルダーをゲームのユーザーデータにある Mods フォルダーへ置き、ゲーム内の Mod 管理画面で元 Mod と翻訳 Mod の両方を有効にします。",
-    "write_approval": "生成すると確認済みパッケージをローカルに書き込みます。インストール、展開、元 Mod の上書きは行いません。",
-    "generate": "承認して生成",
+    "write_approval": "翻訳パッケージはこの端末に保存されます。上記の手順で手動インストールできます。",
+    "generate": "翻訳パッケージを生成",
     "created_title": "パッケージを作成しました",
     "created_summary": "{{count}} ファイル · {{bytes}} バイト",
     "runtime_unverified": "ゲーム内での動作は未確認です。",
     "stale_plan": "プレビューの有効期限が切れました。",
-    "approval_required": "承認が必要です。",
+    "approval_required": "プレビューを確認して「翻訳パッケージを生成」を押してください。",
     "unexpected_error": "予期しないエラーが発生しました。"
   },
   "homepage_action_card_new_project_icon": "🚀",
@@ -548,7 +590,7 @@
   "glossary_health_include_ai_desc": "問題が見つかった項目への改善案を LLM に求めます。プロバイダー料金が発生する場合があります。",
   "glossary_health_provider": "モデル提供元",
   "glossary_health_model": "使用する AI モデル",
-  "glossary_health_confirm_model": "このモデルへのリクエストを承認します。料金が発生する場合があり、提案のみが返されます。",
+  "glossary_health_confirm_model": "指摘された用語を選択したプロバイダーに送信し、提案を受け取ります。料金がかかる場合があります。提案は確認用に保存されます。",
   "glossary_health_score": "健全性スコア",
   "glossary_health_issues": "検出問題数",
   "glossary_health_ai_advice": "AI からの助言",
@@ -596,7 +638,7 @@
   "glossary_health_event_queued": "用語集の巡検をキューに追加しました。",
   "glossary_health_event_deterministic_started": "用語集の決定論的チェックを開始しました。",
   "glossary_health_event_deterministic_found": "決定論的チェックで {{count}} 件の問題が見つかりました。",
-  "glossary_health_event_ai_started": "承認済みの AI 提案レビューを開始しました。",
+  "glossary_health_event_ai_started": "選択したモデルが用語集の提案の生成を開始しました。",
   "glossary_health_penalty_error": "エラー {{count}} × -8 = -{{points}}",
   "glossary_health_penalty_warning": "警告項目 {{count}} × -3 = -{{points}}",
   "glossary_health_penalty_info": "情報項目 {{count}} × -1 = -{{points}}",
@@ -1376,16 +1418,16 @@
     "generate_candidate_desc": "ワークショップ ID {{workshopId}} を読み取り、選択したモデルを呼び出して、結果を候補バージョンとして保存します。",
     "generate_candidate_requires_id": "候補を生成する前に Steam ワークショップ ID を入力してください。",
     "model_generate": "モデルで生成",
-    "confirm_model_generation": "モデル生成を確認",
-    "model_call_summary": "選択したプロバイダーとモデルがローカル候補を生成します。API の利用枠を消費する場合があります。",
+    "confirm_model_generation": "ワークショップの説明文を生成",
+    "model_call_summary": "下書きの設定",
     "workshop_id_label": "Steam ワークショップ ID",
     "api_provider_label": "API プロバイダー",
     "model_label": "モデル",
     "description_language_label": "説明の言語",
     "not_selected": "未選択",
-    "model_call_notice": "モデル生成では、現在の説明設定が構成済みのプロバイダーに送信されます。",
+    "model_call_notice": "Remis は公開されているワークショップの説明文とテンプレートを、選択したプロバイダーに送信します。利用料金がかかる場合があります。結果は、この端末に確認用の下書きとして保存されます。",
     "model_call_approval": "生成により API クレジットを消費する場合があります。続行する前に確認してください。",
-    "confirm_generate": "候補を生成",
+    "confirm_generate": "下書きを生成",
     "loading_api_configuration": "API 設定を読み込み中",
     "loading_api_configuration_desc": "構成済みのプロバイダー、モデル、使用可能な説明言語を確認しています。",
     "api_configuration_load_failed": "API 設定を読み込めませんでした",
@@ -1995,7 +2037,7 @@
       "sections": { "title": "3 つの公開領域", "desc": "カバーで画像を作成し、説明で BBCode を編集し、バージョン履歴で保存済み候補を確認または採用します。" },
       "cover": { "title": "カバーを作成", "desc": "プロジェクト画像、国旗、文字、エンブレムを追加できます。ダウンロードはローカルのみです。完成後に候補バージョンを保存してください。" },
       "cover_versions": { "title": "再利用できるカバーを保存", "desc": "保存したバージョンには編集可能なキャンバスと出力 PNG の両方が含まれます。後で履歴から候補を採用します。" },
-      "description": { "title": "BBCode を編集してプレビュー", "desc": "BBCode を編集し、安全なプレビューを確認して候補として保存します。モデル生成には Workshop ID と明示的な承認が必要です。" },
+      "description": { "title": "BBCode を編集してプレビュー", "desc": "BBCode を編集してプレビューし、下書きとして保存します。モデルで下書きを生成する場合は、ワークショップのアイテム ID を入力し、送信内容と送信先を確認します。" },
       "history": { "title": "バージョンを確認して採用", "desc": "カバーと説明の候補を絞り込み、内容を開き、明示的に 1 つを採用します。採用しても Steam にはアップロードされません。" }
     },
     "sidebar_tutorial_btn": "チュートリアル",
@@ -2411,7 +2453,7 @@
     "repair_model_heading": "この修復に使用するモデル",
     "repair_model_help": "開始前にプロバイダーとモデルを確認してください。",
     "single_fix_confirm_local": "下で選択したローカルモデルを呼び出します。検証に合格すると、この修復はすぐに保存されます。クラウド API の料金は発生しません。",
-    "single_fix_confirm_cloud": "下で選択したクラウドモデルを呼び出すため、料金が発生する場合があります。検証に合格すると、この修復はすぐに保存されます。",
+    "single_fix_confirm_cloud": "この項目の原文、訳文、エラーの詳細が選択したプロバイダーに送信され、料金がかかる場合があります。チェックに合格した修正は、すぐに訳文に反映されます。",
     "batch_size": "バッチあたりの問題数",
     "cached_label": "前回のスキャン結果",
     "scanned_label": "今回のスキャン",
@@ -2462,8 +2504,8 @@
     "issue_entries": "問題のあるエントリ数",
     "cached_state": "データソース",
     "start_fix_confirm": "今すぐ修正を開始しますか？これによりAPI呼び出しとコストが発生します。",
-    "start_fix_confirm_local": "修正を開始しますか？ローカルモデルを呼び出し、プロジェクトの翻訳ファイルを書き換える場合があります。クラウド API の料金は発生しません。",
-    "start_fix_confirm_cloud": "修正を開始しますか？クラウドモデルを呼び出すため料金が発生する場合があり、プロジェクトの翻訳ファイルを書き換える場合があります。",
+    "start_fix_confirm_local": "チェックに合格した修正は、プロジェクト内の該当する訳文を置き換えます。",
+    "start_fix_confirm_cloud": "対象の原文、訳文、エラーの詳細が選択したプロバイダーに送信され、料金がかかる場合があります。チェックに合格した修正は、プロジェクト内の該当する訳文を置き換えます。",
     "approval_scope_notice": "この承認は現在のプロジェクト、問題数、プロバイダー、モデルにのみ適用されます。範囲が変わる場合は再確認が必要です。",
     "task_accepted_log": "タスクを受け付けました：{{taskId}}",
     "start_fix": "修正実行の開始",
@@ -3137,7 +3179,7 @@
     "cost_title": "モデル呼び出しを確認",
     "cost_description": "この実行では{{models}}モデルを{{samples}}件のサンプルで比較し、約{{calls}}回リクエストします。",
     "cost_unknown": "クラウド呼び出しには料金が発生する場合があり、Remis は正確な費用を見積もれません。ローカルモデルは時間がかかることがあります。失敗したモデルを無断で置き換えることはありません。",
-    "cost_confirm": "これらのモデル呼び出しを承認し、料金が発生する可能性を理解しました。",
+    "cost_confirm": "これらの例文を選択したプロバイダーに送信して試訳します。クラウドサービスの利用料金がかかる場合があります。",
     "confirm_start": "確認して開始",
     "retry_cost_title": "モデル再呼び出しを確認",
     "retry_cost_description": "失敗した{{models}}モデルだけを同じ{{samples}}件で再実行し、約{{calls}}回リクエストします。成功済みのモデルは呼び出しません。",
@@ -3326,7 +3368,7 @@
   "workshop_publication": {
     "account": "Steam アカウント: {{id}}",
     "app_id": "Steam アプリ ID",
-    "approval": "表示されている Steam の送信先とアカウントに、このパッケージとメタデータをそのままアップロードすることを承認します。更新時にリモートの内容を置き換えることも承認します。",
+    "approval": "プレビューに表示されたパッケージと掲載情報を、表示された Steam アカウントとアイテムにアップロードします。更新するとアイテムの既存の内容が置き換わります。",
     "change_note": "更新メモ",
     "code": {
       "backend_restarted": "公開処理中に Remis が再起動しました。続行する前に Steam 上の項目を確認してください。",
@@ -3347,7 +3389,7 @@
     "intro": "テスト機能：翻訳パッケージの準備とプレビューができます。直接アップロードは、現在、設定済みのテスト環境に限られます。インストール版のアップロード対応と実際のアップロード検証は未完了です。先に保存済みのカバー画像と説明のバージョンを選択してください。",
     "item_id": "公開先のファイル ID",
     "language": "Steam API の言語コード",
-    "manual_verification_recorded": "手動確認を記録しました。続行するには新しいプレビューを作成して承認してください。この記録は Steam が確認したアップロード結果ではありません。",
+    "manual_verification_recorded": "手動確認を記録しました。続行する前に、新しいプレビューで内容と送信先を確認してください。アップロードの最終結果は Steam で確認できます。",
     "mod_title": "Workshop のタイトル",
     "mode": {
       "create": "新しい項目を作成",
@@ -3360,7 +3402,7 @@
     "output_empty": "既存の翻訳出力が見つかりません。紐付けられたプロジェクトの出力を生成するか、プロジェクト管理で出力フォルダーを確認してください。",
     "output_loading": "出力パッケージを読み込んでいます…",
     "output_placeholder": "既存の翻訳出力を選択",
-    "preview": "変更できない公開プレビューを作成",
+    "preview": "アップロード内容を確認",
     "record_verification": "手動確認を記録",
     "recovery_intro": "Steam で Workshop の項目を確認し、確認した内容を登録します。これは観察内容の記録のみで、アップロードや前回のプランの再試行は行いません。",
     "recovery_outcome": "確認したリモートの結果",
@@ -3377,17 +3419,17 @@
     "setup_steam": "Steam デスクトップクライアントをインストールしてサインインしてください。アカウントは選択したゲームを所有している必要があります。",
     "setup_title": "初回アップロード: 設定と手順",
     "setup_unknown": "成功には Steam の成功コールバックと正しい Workshop ページの両方が必要です。結果が不明な場合や規約への同意が必要な場合は、別の項目を作成する前に Steam を確認してください。",
-    "setup_upload": "初回テストでは「新規作成」と「非公開」を選択してください。プレビューを作成し、アカウントと内容を確認してから承認してアップロードします。",
+    "setup_upload": "最初のテストでは「新規作成」と「非公開」を選んでください。プレビューでアカウントと内容を確認してから Steam にアップロードします。",
     "status": {
       "failed": "失敗",
       "legal_agreement_required": "Steam の規約への同意が必要です",
-      "preview": "承認待ち",
+      "preview": "確認待ち",
       "resolved": "手動確認済み",
       "running": "アップロード中",
       "succeeded": "Steam がアップロードを確認済み",
       "unknown": "結果不明"
     },
-    "submit": "承認してアップロード",
+    "submit": "Steam にアップロード",
     "tags": "タグ（カンマ区切り）",
     "tags_hint": "候補からタグを選ぶか、入力して Enter キーで追加してください。カンマでもタグを区切れます。",
     "target_summary": "App {{app}} · 項目 {{item}} · {{visibility}}",

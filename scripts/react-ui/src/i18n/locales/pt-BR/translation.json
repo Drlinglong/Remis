@@ -1,4 +1,46 @@
 {
+  "diagnostics_export": {
+    "title": "Pacote de diagnóstico",
+    "description": "Salve informações que podem ajudar a investigar um problema.",
+    "open": "Exportar pacote de diagnóstico",
+    "privacy": "O Remis filtra automaticamente credenciais comuns. O ZIP é salvo no dispositivo e nunca é enviado automaticamente. Ele ainda pode conter informações privadas. Revise o conteúdo antes de compartilhar. Por padrão, os registros de diagnóstico são mantidos por 30 dias após o término da tarefa.",
+    "loading_tasks": "Carregando tarefas recentes…",
+    "task": "Tarefa de tradução",
+    "no_tasks": "Nenhuma tarefa recente. Você ainda pode exportar informações do sistema e da versão.",
+    "tasks_failed": "Não foi possível carregar as tarefas recentes. Você ainda pode exportar informações do sistema e da versão. Reabra esta janela para tentar novamente.",
+    "categories": "Incluir no ZIP",
+    "save": "Salvar ZIP",
+    "saved": "O ZIP foi salvo.",
+    "download_started": "O download do ZIP começou.",
+    "destination_exists": "Já existe um arquivo com esse nome nesse local. Escolha outro nome.",
+    "export_failed": "Não foi possível salvar o pacote de diagnóstico. Tente novamente e verifique se você pode gravar na pasta selecionada.",
+    "items": {
+      "environment": {
+        "label": "Sistema e versão",
+        "description": "Versão do Remis e sistema operacional."
+      },
+      "events": {
+        "label": "Erros e histórico da tarefa",
+        "description": "Etapas da tarefa, mudanças de status e erros."
+      },
+      "usage": {
+        "label": "Uso dos modelos",
+        "description": "Modelos utilizados e contagens de tokens registradas."
+      },
+      "texts": {
+        "label": "Texto original e traduções",
+        "description": "Textos originais e traduções registrados para a tarefa."
+      },
+      "payloads": {
+        "label": "Solicitações e respostas completas",
+        "description": "Conteúdo completo enviado ao modelo e recebido dele. É preciso incluir o uso dos modelos, o texto original e as instruções."
+      },
+      "prompts": {
+        "label": "Instruções e terminologia",
+        "description": "Instruções de tradução e entradas do glossário."
+      }
+    }
+  },
   "translation_collections": {
     "open": "Coleções de traduções",
     "title_panel": "Coleções de traduções",
@@ -26,7 +68,7 @@
     "remove_publication": "Remover ID de publicação",
     "bound_id": "ID Steam vinculado",
     "preview": "Visualizar exportação",
-    "approve_export": "Autorizo a exportação desta coleção",
+    "approve_export": "Quero exportar esta coleção para este computador",
     "export": "Exportar coleção",
     "preview_result": "Prévia da exportação",
     "file_count": "{{count}} arquivos",
@@ -398,7 +440,7 @@
     "error_title": "Não foi possível preparar o pacote",
     "errors": {
       "stale_plan": "A prévia expirou. Crie uma nova.",
-      "approval_required": "O pacote exige aprovação explícita.",
+      "approval_required": "Confira a prévia e clique em Gerar pacote de tradução.",
       "unexpected_error": "A solicitação falhou. Verifique o projeto e tente novamente."
     },
     "unsupported": "Este projeto não pode criar um pacote de tradução.",
@@ -417,13 +459,13 @@
     "package_summary": "{{modId}} — {{title}} · {{language}} · {{count}} arquivos · {{bytes}} bytes",
     "installation_title": "Etapas de instalação",
     "installation_guidance": "Coloque a pasta gerada na pasta Mods dos dados do jogo. No gerenciador de mods do jogo, ative tanto o mod original quanto este mod de tradução.",
-    "write_approval": "A geração grava localmente o pacote revisado. Não instala, publica nem sobrescreve o mod original.",
-    "generate": "Aprovar e gerar pacote",
+    "write_approval": "O pacote é salvo neste computador. Siga as etapas acima para instalá-lo manualmente.",
+    "generate": "Gerar pacote de tradução",
     "created_title": "Pacote criado",
     "created_summary": "{{count}} arquivos · {{bytes}} bytes",
     "runtime_unverified": "O pacote não foi verificado no jogo.",
     "stale_plan": "A prévia expirou.",
-    "approval_required": "É necessária aprovação.",
+    "approval_required": "Confira a prévia e clique em Gerar pacote de tradução.",
     "unexpected_error": "Ocorreu um erro inesperado."
   },
   "homepage_action_card_new_project_icon": "🚀",
@@ -543,7 +585,7 @@
   "glossary_health_include_ai_desc": "Chama um LLM para sugerir melhorias nas entradas com problemas detectados e pode gerar cobranças do provedor.",
   "glossary_health_provider": "Provedor de modelos",
   "glossary_health_model": "Modelo de inteligência artificial",
-  "glossary_health_confirm_model": "Autorizo esta solicitação ao modelo. Ela pode gerar custos e retornará apenas recomendações.",
+  "glossary_health_confirm_model": "Quero enviar os termos sinalizados ao provedor escolhido para receber sugestões. O provedor pode cobrar. As sugestões serão salvas para revisão.",
   "glossary_health_score": "Índice de integridade",
   "glossary_health_issues": "problemas detectados",
   "glossary_health_ai_advice": "Recomendações da IA",
@@ -591,7 +633,7 @@
   "glossary_health_event_queued": "A inspeção do glossário entrou na fila.",
   "glossary_health_event_deterministic_started": "A verificação determinística do glossário foi iniciada.",
   "glossary_health_event_deterministic_found": "A verificação determinística encontrou {{count}} problema(s).",
-  "glossary_health_event_ai_started": "A revisão aprovada de sugestões de IA foi iniciada.",
+  "glossary_health_event_ai_started": "O modelo escolhido começou a gerar sugestões para o glossário.",
   "glossary_health_penalty_error": "Erros {{count}} × -8 = -{{points}}",
   "glossary_health_penalty_warning": "Avisos {{count}} × -3 = -{{points}}",
   "glossary_health_penalty_info": "Achados informativos {{count}} × -1 = -{{points}}",
@@ -1371,16 +1413,16 @@
     "generate_candidate_desc": "Lê o ID do Workshop {{workshopId}}, chama o modelo selecionado e salva o resultado como versão candidata.",
     "generate_candidate_requires_id": "Informe um ID do Steam Workshop antes de gerar uma candidata.",
     "model_generate": "Gerar com modelo",
-    "confirm_model_generation": "Confirmar geração com modelo",
-    "model_call_summary": "O provedor e o modelo selecionados gerarão uma candidata local. Isso pode consumir sua cota de API.",
+    "confirm_model_generation": "Gerar descrição da Oficina",
+    "model_call_summary": "Configurações do rascunho",
     "workshop_id_label": "ID do Steam Workshop",
     "api_provider_label": "Provedor de API",
     "model_label": "Modelo selecionado",
     "description_language_label": "Idioma da descrição",
     "not_selected": "Não selecionado",
-    "model_call_notice": "A geração com modelo envia as configurações atuais de descrição ao seu provedor configurado.",
+    "model_call_notice": "O Remis envia a descrição pública da Oficina e seu modelo de texto ao provedor selecionado, que pode cobrar pela solicitação. O resultado é salvo neste computador como rascunho para revisão.",
     "model_call_approval": "A geração pode consumir créditos de API. Confirme antes de continuar.",
-    "confirm_generate": "Gerar candidata",
+    "confirm_generate": "Gerar rascunho",
     "loading_api_configuration": "Carregando configuração de API",
     "loading_api_configuration_desc": "Verificando provedores, modelos e idiomas de descrição disponíveis.",
     "api_configuration_load_failed": "Não foi possível carregar a configuração de API",
@@ -1990,7 +2032,7 @@
       "sections": { "title": "Três áreas de publicação", "desc": "Capa compõe a imagem, Descrição edita BBCode e Histórico de versões inspeciona ou adota candidatos salvos." },
       "cover": { "title": "Compor a capa", "desc": "Adicione miniatura do projeto, bandeiras, texto ou emblemas. O download é local; salve uma versão candidata ao concluir." },
       "cover_versions": { "title": "Salvar uma capa reutilizável", "desc": "A versão salva inclui a tela editável e o PNG exportado. Depois adote o candidato no histórico de versões." },
-      "description": { "title": "Escrever e pré-visualizar BBCode", "desc": "Edite BBCode, confira a prévia segura e salve um candidato. A geração por modelo requer ID do Workshop e aprovação explícita." },
+      "description": { "title": "Escrever e pré-visualizar BBCode", "desc": "Edite e visualize o BBCode e salve um rascunho. Para gerar um rascunho com um modelo, informe o ID do item da Oficina e confira o que será enviado e para quem." },
       "history": { "title": "Inspecionar e adotar versões", "desc": "Filtre candidatos de capa e descrição, abra seu conteúdo e adote um explicitamente. A adoção não envia nada ao Steam." }
     },
     "sidebar_tutorial_btn": "Guia interativo",
@@ -2407,7 +2449,7 @@
     "repair_model_heading": "Modelo usado neste reparo",
     "repair_model_help": "Confirme o provedor e o modelo antes de começar.",
     "single_fix_confirm_local": "O modelo local selecionado abaixo será chamado. Se a validação for aprovada, este reparo será salvo imediatamente. Não haverá cobrança de API na nuvem.",
-    "single_fix_confirm_cloud": "O modelo em nuvem selecionado abaixo será chamado e poderá gerar custos. Se a validação for aprovada, este reparo será salvo imediatamente.",
+    "single_fix_confirm_cloud": "O provedor selecionado recebe o texto original, a tradução e os detalhes do problema deste item e pode cobrar pela solicitação. Se a correção passar pela verificação, substituirá esta tradução imediatamente.",
     "batch_size": "Problemas por grupo",
     "cached_label": "Resultados da última varredura",
     "scanned_label": "Varredura atual",
@@ -2458,8 +2500,8 @@
     "issue_entries": "Entradas com Problemas",
     "cached_state": "Fonte de Dados",
     "start_fix_confirm": "Começar a corrigir agora? Isso acionará chamadas de API e custos.",
-    "start_fix_confirm_local": "Começar a correção? O modelo local será chamado e poderá alterar os arquivos de tradução do projeto. Não haverá cobrança de API na nuvem.",
-    "start_fix_confirm_cloud": "Começar a correção? Um modelo na nuvem será chamado, poderá gerar custos e alterar os arquivos de tradução do projeto.",
+    "start_fix_confirm_local": "As correções que passarem pela verificação substituirão as traduções correspondentes no projeto.",
+    "start_fix_confirm_cloud": "O provedor selecionado recebe os textos originais, as traduções e os detalhes dos problemas e pode cobrar pela solicitação. As correções que passarem pela verificação substituirão as traduções correspondentes no projeto.",
     "approval_scope_notice": "Esta aprovação vale apenas para o projeto, a quantidade de problemas, o provedor e o modelo atuais. Qualquer mudança exige nova confirmação.",
     "task_accepted_log": "Tarefa aceita: {{taskId}}",
     "start_fix": "Iniciar Execução de Correção",
@@ -3133,7 +3175,7 @@
     "cost_title": "Confirmar chamadas aos modelos",
     "cost_description": "Esta execução compara {{models}} modelos em {{samples}} amostras, com cerca de {{calls}} solicitações.",
     "cost_unknown": "Chamadas na nuvem podem gerar custos que o Remis não consegue estimar com segurança. Modelos locais podem demorar mais. Um modelo com falha nunca é substituído silenciosamente.",
-    "cost_confirm": "Aprovo estas chamadas aos modelos e entendo que elas podem gerar custos.",
+    "cost_confirm": "Quero enviar estas amostras aos provedores escolhidos para uma tradução de teste. Solicitações na nuvem podem gerar custos.",
     "confirm_start": "Confirmar e começar",
     "retry_cost_title": "Confirmar novas chamadas",
     "retry_cost_description": "Somente os {{models}} modelos com falha serão executados novamente nas mesmas {{samples}} amostras, em cerca de {{calls}} solicitações. Os modelos bem-sucedidos não serão chamados outra vez.",
@@ -3322,7 +3364,7 @@
   "workshop_publication": {
     "account": "Conta Steam: {{id}}",
     "app_id": "ID do aplicativo Steam",
-    "approval": "Aprovo o envio deste pacote exato e de seus metadados para o destino e a conta Steam exibidos; em uma atualização, também aprovo a substituição do conteúdo remoto.",
+    "approval": "Quero enviar o pacote e os dados da página mostrados na prévia para a conta e o item da Steam indicados. Uma atualização substituirá o conteúdo atual do item.",
     "change_note": "Nota da atualização",
     "code": {
       "backend_restarted": "O Remis reiniciou durante a publicação. Verifique o item remoto antes de continuar.",
@@ -3343,7 +3385,7 @@
     "intro": "Recurso em teste: prepare e visualize pacotes de tradução. O envio direto exige, por enquanto, um ambiente de teste configurado. O suporte a envio no aplicativo instalado e a validação de envios reais ainda não foram concluídos. Primeiro, selecione as versões salvas da capa e da descrição.",
     "item_id": "ID do arquivo publicado de destino",
     "language": "Código de idioma da Steam API",
-    "manual_verification_recorded": "Verificação manual registrada. Crie e aprove uma nova prévia para continuar; este registro não é um resultado de envio confirmado pelo Steam.",
+    "manual_verification_recorded": "Sua verificação manual foi registrada. Confira o conteúdo e o destino em uma nova prévia antes de continuar. Veja na Steam o resultado final do envio.",
     "mod_title": "Título do Workshop",
     "mode": {
       "create": "Criar um novo item",
@@ -3356,7 +3398,7 @@
     "output_empty": "Nenhuma saída de tradução existente foi encontrada. Gere uma saída para o projeto vinculado ou confira o diretório de saída em Gerenciamento de projetos.",
     "output_loading": "Carregando pacotes de saída…",
     "output_placeholder": "Selecione uma saída de tradução existente",
-    "preview": "Criar prévia imutável de publicação",
+    "preview": "Prévia do envio",
     "record_verification": "Registrar verificação manual",
     "recovery_intro": "Verifique o item do Workshop no Steam e registre o que encontrou. Isso apenas registra sua observação; não envia nada nem tenta novamente o plano anterior.",
     "recovery_outcome": "Resultado remoto observado",
@@ -3373,17 +3415,17 @@
     "setup_steam": "Instale e entre no cliente Steam para desktop. Sua conta precisa possuir o jogo selecionado.",
     "setup_title": "Primeiro envio: configuração e instruções",
     "setup_unknown": "O sucesso exige o callback de sucesso do Steam e uma página correta do Workshop. Se o resultado for desconhecido ou houver um contrato pendente, verifique o Steam antes de criar outro item.",
-    "setup_upload": "No primeiro teste, escolha Criar e Privado. Gere uma prévia, confira a conta e o conteúdo e, em seguida, aprove o envio.",
+    "setup_upload": "No primeiro teste, escolha Criar e Privado. Confira a conta e o conteúdo na prévia e depois envie o pacote à Steam.",
     "status": {
       "failed": "Falhou",
       "legal_agreement_required": "Contrato do Steam necessário",
-      "preview": "Aguardando aprovação",
+      "preview": "Pronto para revisão",
       "resolved": "Conferido manualmente",
       "running": "Enviando",
       "succeeded": "Envio confirmado pelo Steam",
       "unknown": "Resultado desconhecido"
     },
-    "submit": "Aprovar e enviar",
+    "submit": "Enviar à Steam",
     "tags": "Tags (separadas por vírgula)",
     "tags_hint": "Escolha uma tag sugerida ou digite a sua e pressione Enter para adicioná-la. Vírgulas também separam tags.",
     "target_summary": "Aplicativo {{app}} · Elemento {{item}} · {{visibility}}",

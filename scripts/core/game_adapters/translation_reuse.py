@@ -5,7 +5,9 @@ from pathlib import Path
 from .registry import resource_adapter
 
 
-def existing_translations(file_data: dict, target_lang: dict) -> dict[int, str]:
+def existing_translations(
+    file_data: dict, target_lang: dict, *, origins: dict[int, str] | None = None,
+) -> dict[int, str]:
     key_map = file_data.get("key_map", {})
     first = next(iter(key_map.values()), {}) if isinstance(key_map, dict) else {}
     document = first.get("adapter_document")
@@ -45,10 +47,14 @@ def existing_translations(file_data: dict, target_lang: dict) -> dict[int, str]:
         raise ValueError("Conflicting existing translations require review: " + ", ".join(ambiguous))
     result = {index: next(iter(candidates[entry.key])) for index, entry in enumerate(document.entries)
               if len(candidates.get(entry.key, set())) == 1}
+    if origins is not None:
+        origins.update((index, "existing_target") for index in result)
     if adapter.id == "probably_stolen":
         from scripts.core.services.probably_stolen_reuse import load_matches
         for index, value in load_matches(source_root, document, target_lang["code"]).items():
             if index in result and result[index] != value:
                 raise ValueError("Reviewed and native translations conflict")
+            if origins is not None:
+                origins[index] = "reviewed_and_existing_target" if index in result else "reviewed"
             result[index] = value
     return result

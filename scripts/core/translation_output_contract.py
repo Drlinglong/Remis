@@ -9,6 +9,7 @@ import json
 
 from scripts.core.provider_structured_output import batch_translation_output_mode
 from scripts.core.provider_errors import raise_safe_provider_request_error
+from scripts.core.translation_diagnostics import record
 
 BATCH_ENVELOPE_SYSTEM_PROMPT = (
     "You are a professional translator for game mods. Return a JSON object "
@@ -87,8 +88,10 @@ def validate_translation_response(raw: str, expected_count: int) -> list[str]:
     try:
         payload = json.loads(raw)
     except (TypeError, json.JSONDecodeError) as exc:
+        record("events", "batch_validation_failed", phase="output_envelope", code="invalid_json")
         raise TranslationContractError(f"Structured translation response is not JSON: {exc}") from exc
     if not isinstance(payload, dict) or set(payload) != {"translations"}:
+        record("events", "batch_validation_failed", phase="output_envelope", code="invalid_shape")
         raise TranslationContractError("Structured translation response must contain only translations")
     values = payload["translations"]
     if (
@@ -96,6 +99,8 @@ def validate_translation_response(raw: str, expected_count: int) -> list[str]:
         or len(values) != expected_count
         or any(not isinstance(value, str) for value in values)
     ):
+        record("events", "batch_validation_failed", phase="output_envelope", code="invalid_type_or_count",
+               expected_count=expected_count, actual_count=len(values) if isinstance(values, list) else None)
         raise TranslationContractError("Structured translation response has invalid types or item count")
     return values
 
@@ -146,6 +151,7 @@ def call_batch_with_contract(handler, client, prompt: str, expected_count: int) 
             if not is_schema_capability_rejection(exc):
                 raise_safe_provider_request_error(exc, provider=provider or "unknown")
             handler._batch_schema_rejected = True
+            record("events", "provider_schema_fallback", provider=provider, status_code=_status_code(exc))
             handler.logger.warning(
                 "Provider %s rejected the batch JSON schema (%s); "
                 "falling back to prompt-only JSON with local validation.",

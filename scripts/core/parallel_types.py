@@ -30,6 +30,8 @@ class FileTask:
     reference_translations: Dict[int, str] = field(default_factory=dict)
     source_entries: List[Dict[str, str]] = field(default_factory=list)
     translation_entry_indices: List[int] = field(default_factory=list)
+    preserved_origins: dict[int, str] = field(default_factory=dict)
+    checkpoint_positions: set[int] = field(default_factory=set)
 
 
 @dataclass

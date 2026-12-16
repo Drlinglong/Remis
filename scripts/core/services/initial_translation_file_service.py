@@ -251,18 +251,20 @@ def finalize_translated_file(
     dest_dir = build_dest_dir(file_task, target_lang, output_folder_name, game_profile)
     os.makedirs(dest_dir, exist_ok=True)
 
-    dest_file_path = file_builder.rebuild_and_write_file(
-        file_task.original_lines,
-        source_texts,
-        translated_texts,
-        key_map,
-        dest_dir,
-        file_task.filename,
-        file_task.source_lang,
-        file_task.target_lang,
-        file_task.game_profile,
-        file_task.recovered_entries,
-    )
+    from scripts.core.translation_diagnostic_texts import file_output, initial_origin
+    with file_output(file_task.file_path or file_task.filename, initial_origin(file_task, is_failed)):
+        dest_file_path = file_builder.rebuild_and_write_file(
+            file_task.original_lines,
+            source_texts,
+            translated_texts,
+            key_map,
+            dest_dir,
+            file_task.filename,
+            file_task.source_lang,
+            file_task.target_lang,
+            file_task.game_profile,
+            file_task.recovered_entries,
+        )
 
     source_file_path = os.path.join(file_task.root, file_task.filename)
     if dest_file_path:

@@ -3,6 +3,7 @@ import threading
 from typing import Any, List, Optional
 
 from scripts.core.parallel_processor import ParallelProcessor
+from scripts.core.translation_diagnostics import record
 from scripts.core.proofreading_tracker import create_proofreading_tracker
 from scripts.core.services.initial_translation_batch_service import (
     classify_batch_warnings,
@@ -63,6 +64,7 @@ def _restore_checkpoint_batch(checkpoint_manager, batch_task) -> bool:
     batch_task.translated_texts = restored["translated_texts"]
     batch_task.warnings = restored["warnings"]
     batch_task.resumed_from_checkpoint = True
+    record("events", "checkpoint_batch_reused", entry_count=len(batch_task.texts))
     return True
 
 
@@ -113,7 +115,9 @@ def _process_file_tasks(
 
     def on_batch_completed(batch_task):
         resumed = bool(getattr(batch_task, "resumed_from_checkpoint", False))
-        if not resumed:
+        if resumed:
+            batch_task.file_task.checkpoint_positions.update(_batch_entry_indices(batch_task))
+        else:
             with progress_lock:
                 run_state.completed_batches += 1
                 if batch_task.failed or batch_task.fell_back_to_source:

@@ -399,11 +399,6 @@ const AgentWorkshopPage = () => {
               <Text size="sm" c="dimmed">{t('agent_workshop.model_label')}</Text>
               <Text size="sm" fw={600}>{selectedModel}</Text>
             </SimpleGrid>
-            <Text size="xs" c="dimmed">
-              {t('agent_workshop.approval_scope_notice', {
-                defaultValue: 'Approval applies only to this project, issue count, provider, and model. The run may write repairs to project translation files.',
-              })}
-            </Text>
             <Group justify="flex-end">
               <Button variant="subtle" color="gray" onClick={() => setApprovalOpen(false)} data-remis-action="paper-secondary" className={styles.approvalSecondary}>
                 {t('cancel')}

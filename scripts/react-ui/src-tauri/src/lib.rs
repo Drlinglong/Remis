@@ -3,6 +3,8 @@
 use tauri::Manager;
 use tauri_plugin_shell::ShellExt;
 
+mod diagnostics;
+
 const PNG_SIGNATURE: &[u8; 8] = b"\x89PNG\r\n\x1a\n";
 
 #[tauri::command]
@@ -38,7 +40,7 @@ mod tests {
 
 pub fn run() {
     tauri::Builder::default()
-    .invoke_handler(tauri::generate_handler![save_thumbnail_png])
+    .invoke_handler(tauri::generate_handler![save_thumbnail_png, diagnostics::save_diagnostics_zip])
     .setup(|app| {
       if cfg!(debug_assertions) {
         app.handle().plugin(

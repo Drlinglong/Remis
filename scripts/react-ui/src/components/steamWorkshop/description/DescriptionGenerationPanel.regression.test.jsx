@@ -90,7 +90,7 @@ describe('DescriptionGenerationPanel outer configuration regression', () => {
     );
   });
 
-  it('keeps only the call summary and explicit approval inside the modal', async () => {
+  it('shows the recipient, content, and possible cost beside the Generate draft button', async () => {
     mockApi();
     renderPanel();
 
@@ -102,7 +102,7 @@ describe('DescriptionGenerationPanel outer configuration regression', () => {
     expect(dialog.querySelector('.mantine-Modal-header')).toBeInTheDocument();
     expect(dialog.querySelector('.mantine-Modal-title')).toBeInTheDocument();
     expect(dialog.querySelector('.mantine-Modal-body')).toBeInTheDocument();
-    expect(within(dialog).getByText('本次调用摘要')).toBeInTheDocument();
+    expect(within(dialog).getByText('生成设置')).toBeInTheDocument();
     expect(within(dialog).getByText('LM Studio')).toBeInTheDocument();
     expect(within(dialog).getByText('google/gemma-4-31b-qat')).toBeInTheDocument();
     expect(within(dialog).getByText('简体中文')).toBeInTheDocument();
@@ -110,9 +110,9 @@ describe('DescriptionGenerationPanel outer configuration regression', () => {
     expect(within(dialog).queryByLabelText('模型')).not.toBeInTheDocument();
     expect(within(dialog).queryByLabelText('描述语言')).not.toBeInTheDocument();
     expect(within(dialog).queryByLabelText('发布模板')).not.toBeInTheDocument();
-    expect(within(dialog).getByRole('checkbox', {
-      name: '我确认执行这次模型调用，并将结果保存为候选版本',
-    })).toBeInTheDocument();
+    expect(within(dialog).getByText(/公开的工坊描述和你的模板发给所选服务，服务商可能收费/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: '生成草稿' })).toBeEnabled();
+    expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
     expect(screen.queryByText(/并发|RPM/)).not.toBeInTheDocument();
   });
 

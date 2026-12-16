@@ -5,6 +5,7 @@ from openai import OpenAI
 
 from scripts.app_settings import get_api_key
 from scripts.core.openai_handler import OpenAIHandler
+from scripts.core.translation_diagnostic_capture import chat_completion
 from scripts.core.provider_errors import raise_safe_provider_request_error
 from scripts.core.strict_json_schema import strict_json_schema
 from scripts.core.translation_output_contract import (
@@ -14,7 +15,7 @@ from scripts.core.translation_output_contract import (
 
 def _safe_chat_completion(client, provider, **kwargs):
     try:
-        return client.chat.completions.create(**kwargs)
+        return chat_completion(client, provider, **kwargs)
     except Exception as error:
         raise_safe_provider_request_error(error, provider=provider)
 

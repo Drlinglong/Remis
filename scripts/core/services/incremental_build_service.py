@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any, Dict, List
 
 from scripts.core.file_builder import rebuild_and_write_file
+from scripts.core.translation_diagnostic_texts import file_output, incremental_origin
 
 logger = logging.getLogger(__name__)
 
@@ -120,17 +121,18 @@ class IncrementalBuildService:
                     dest_root = lang_output_dir
                 os.makedirs(dest_root, exist_ok=True)
 
-                out_path = rebuild_and_write_file(
-                    original_lines=fd["original_lines"],
-                    texts_to_translate=all_texts,
-                    translated_texts=all_translations,
-                    key_map=rebuild_key_map,
-                    dest_dir=str(dest_root),
-                    filename=filename,
-                    source_lang=source_lang_info,
-                    target_lang=target_lang_info,
-                    game_profile=game_profile,
-                )
+                with file_output(fd["file_path"], incremental_origin(full_entries)):
+                    out_path = rebuild_and_write_file(
+                        original_lines=fd["original_lines"],
+                        texts_to_translate=all_texts,
+                        translated_texts=all_translations,
+                        key_map=rebuild_key_map,
+                        dest_dir=str(dest_root),
+                        filename=filename,
+                        source_lang=source_lang_info,
+                        target_lang=target_lang_info,
+                        game_profile=game_profile,
+                    )
                 written_files.append(out_path)
             except Exception:
                 if structured or is_surviving_mars:

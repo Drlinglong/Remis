@@ -95,7 +95,7 @@ def build_capabilities(*, api_version, version, games, languages, providers, she
 
 def advanced_capabilities():
     return {
-        "batch_jobs": {"supported": True, "experimental": True, "base_url": "/api/agent/batch-jobs",
+        "batch_jobs": {"supported": True, "experimental": False, "base_url": "/api/agent/batch-jobs",
             "provider": "openrouter", "remote_submission_requires_approval": True,
             "providers": ["openrouter", "openai"], "native_openai_endpoint": "/v1/responses",
             "automatic_paid_retry": False, "restart_retrieval": True, "gui": False,
@@ -114,8 +114,9 @@ def advanced_capabilities():
             "paid_review_requires_approval": True, "automatic_apply": False, "automatic_paid_retry": False},
         "term_releases": {"supported": True, "base_url": "/api/agent/term-releases",
             "immutable": True, "separate_content_locale": True, "maturity_explicit": True},
-        "chinese_conversion": {"supported": True, "experimental": True, "gui": False,
+        "chinese_conversion": {"supported": True, "experimental": False, "gui": False,
             "base_url": "/api/agent/chinese-conversion", "provider": "zhconvert", "requires_key": False,
+            "external_text_transfer_requires_approval": True,
             "natural_language_instructions": False, "contextual_glossary": False, "literal_rules": True,
             "automatic_apply": False, "retained_artifacts": True,
             "guide": "docs/zh/developer/chinese-conversion-agent-api.md"},

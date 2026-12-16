@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.agents.fix_agent import ReflexionFixAgent
 from scripts.core.api_handler import get_handler
+from scripts.core.translation_diagnostics import record
 from scripts.core.services.workshop_issue_export_service import WorkshopIssueExportService
 from scripts.core.services.workshop_writeback_service import (
     apply_validated_workshop_fix_to_path,
@@ -129,19 +130,26 @@ def _apply_validated_results(
 
         target_path = resolve_output_translation_target(output_root, original_issue)
         applied = False
+        failure_reason = "target_not_found"
+        target_language = original_issue.get("target_lang") or target_lang_info.get("code")
         if target_path:
-            applied, _failure_reason, _message = apply_validated_workshop_fix_to_path(
+            applied, failure_reason, _message = apply_validated_workshop_fix_to_path(
                 target_path=target_path,
                 game_id=game_profile.get("id", ""),
                 key=result["key"],
                 source_str=original_issue.get("source_str", ""),
                 suggested_fix=result.get("suggested_fix", ""),
-                target_lang=original_issue.get("target_lang") or target_lang_info.get("code"),
+                target_lang=target_language,
             )
         if applied:
             fixed_count += 1
+            record("texts", "entry_repaired", source_file=original_issue.get("source_file"),
+                   output_file=original_issue.get("file_name"), localization_key=result["key"],
+                   target_language=target_language, source=original_issue.get("source_str", ""),
+                   translation=result.get("suggested_fix", ""), origin="model_repair")
         else:
             failed_count += 1
+            record("events", "embedded_repair_failed", target_language=target_language, code=failure_reason)
     return fixed_count, failed_count
 
 

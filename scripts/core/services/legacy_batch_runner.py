@@ -2,6 +2,7 @@
 import time
 from scripts.app_settings import MAX_RETRIES
 from scripts.core.parallel_types import BatchTask
+from scripts.core.translation_diagnostics import batch_scope, record
 from scripts.utils import i18n
 from scripts.core.provider_errors import classify_provider_fatal_error, provider_failure_task_fields, raise_safe_provider_fatal_error
 
@@ -19,21 +20,25 @@ def translate_batch(self, task: BatchTask) -> BatchTask:
             from scripts.utils.rate_limiter import rate_limiter
             rate_limiter.wait()
 
-            raw_response = self._call_batch_api(self.client, prompt, len(task.texts))
-            translated_texts = self._parse_response(
-                raw_response,
-                task.texts,
-                task.file_task.target_lang["code"],
-                task.file_task.game_profile,
-            )
+            with batch_scope(attempt=attempt + 1):
+                raw_response = self._call_batch_api(self.client, prompt, len(task.texts))
+                translated_texts = self._parse_response(
+                    raw_response,
+                    task.texts,
+                    task.file_task.target_lang["code"],
+                    task.file_task.game_profile,
+                )
 
             # Check for success: must not be None, must not be the original list, and length must match.
             if translated_texts is not None and translated_texts is not task.texts and len(translated_texts) == len(task.texts):
                 task.translated_texts = translated_texts
                 elapsed_time = time.time() - start_time # <--- 计算耗时
+                record("events", "batch_validation_passed", attempt=attempt + 1, entry_count=len(translated_texts))
                 self.logger.info(i18n.t("batch_success", batch_num=batch_num, attempt=attempt + 1, elapsed_time=elapsed_time)) # <--- 传递参数
                 return task
             else:
+                record("events", "batch_validation_failed", attempt=attempt + 1,
+                       expected_count=len(task.texts), actual_count=len(translated_texts or []))
                 self.logger.warning(
                     f"Response parsing failed for batch {batch_num} on attempt {attempt + 1}. "
                     f"Expected {len(task.texts)} items, got {len(translated_texts) if translated_texts else 0}."
@@ -57,11 +62,13 @@ def translate_batch(self, task: BatchTask) -> BatchTask:
                     "provider": self.provider_name,
                     "message": error_text,
                 })
+                record("events", "batch_attempt_failed", attempt=attempt + 1, code="provider_fatal", error_type=type(e).__name__)
                 raise_safe_provider_fatal_error(e, provider=self.provider_name)
             self.logger.error("API call failed for batch %s: %s", batch_num, error_text)
             warning_code = "api_error"
             if "context size has been exceeded" in upstream_error_text.lower() or "context length" in upstream_error_text.lower():
                 warning_code = "context_exceeded"
+            record("events", "batch_attempt_failed", attempt=attempt + 1, code=warning_code, error_type=type(e).__name__)
             task.warnings.append({
                 "type": warning_code,
                 "batch_num": batch_num,
@@ -82,6 +89,7 @@ def translate_batch(self, task: BatchTask) -> BatchTask:
                 else:
                     delay = (attempt + 1) * 2  # 普通错误：2s, 4s, ...
                     self.logger.warning(i18n.t("retrying_batch", batch_num=batch_num, attempt=attempt + 1, max_retries=MAX_RETRIES, delay=delay))
+                record("events", "batch_retry_scheduled", attempt=attempt + 2, delay_seconds=delay)
                 time.sleep(delay)
 
     self.logger.error(f"Batch {batch_num} failed after {MAX_RETRIES} attempts. Falling back to original texts.")

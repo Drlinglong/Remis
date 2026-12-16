@@ -5,6 +5,8 @@ from google import genai
 from google.genai import types
 
 from scripts.core.base_handler import BaseApiHandler
+from scripts.core.translation_diagnostic_capture import provider_request
+from scripts.core.translation_diagnostics import record
 from scripts.core.translation_output_contract import (
     BATCH_ENVELOPE_SYSTEM_PROMPT, gemini_generation_config,
 )
@@ -14,14 +16,21 @@ class GeminiHandler(BaseApiHandler):
 
     def _generate_content(self, client: Any, **kwargs):
         try:
-            return client.models.generate_content(**kwargs, http_options={'timeout': 300})
+            return self._send_generate_content(client, kwargs, http_options={'timeout': 300})
         except TypeError as exc:
             if "http_options" not in str(exc):
                 raise
             self.logger.warning(
                 "Installed google-genai SDK does not support http_options on generate_content; retrying without it."
             )
-            return client.models.generate_content(**kwargs)
+            record("events", "provider_transport_option_retry", provider=self.provider_name)
+            return self._send_generate_content(client, kwargs)
+
+    def _send_generate_content(self, client, body, **options):
+        with provider_request(self.provider_name, "generateContent", body) as received:
+            response = client.models.generate_content(**body, **options)
+            received(response)
+            return response
 
     def initialize_client(self) -> Any:
         """【必须由子类实现】初始化并配置Gemini的API客户端。"""

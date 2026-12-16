@@ -5,6 +5,7 @@ import logging
 
 from scripts.app_settings import API_PROVIDERS
 from scripts.core.base_handler import BaseApiHandler
+from scripts.core.translation_diagnostic_capture import chat_completion
 
 class QwenHandler(BaseApiHandler):
     """Qwen API Handler子类 (通义千问)"""
@@ -46,7 +47,8 @@ class QwenHandler(BaseApiHandler):
                 ],
                 "temperature": 0.3,
             }
-            response = client.chat.completions.create(
+            response = chat_completion(
+                client, self.provider_name,
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
             )
             self._record_model_response(response)

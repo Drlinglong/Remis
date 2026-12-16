@@ -11,6 +11,7 @@ from scripts.core.services import probably_stolen_batch_policy as policy
 from scripts.core.services import probably_stolen_batch_diagnostics as evidence
 from scripts.core.services.probably_stolen_entry_contract import entry_ids, schema
 from scripts.core.services import probably_stolen_partial_results as partial
+from scripts.core.translation_diagnostics import batch_scope, record as diagnostic_event
 
 
 def check_cancel(task):
@@ -50,7 +51,8 @@ def _request(handler, task, prompt, attempt):
     token = evidence.ATTEMPT.set(record)
     started = time.monotonic()
     try:
-        raw = handler._call_batch_api(handler.client, prompt, len(task.texts))
+        with batch_scope(attempt=attempt, start=task.start_index, end=task.end_index):
+            raw = handler._call_batch_api(handler.client, prompt, len(task.texts))
         evidence.capture_raw(record, raw)
         if record.get("finish_reason") == "length" or record.get("refusal"):
             raise TranslationContractError("Incomplete provider response")
@@ -72,6 +74,9 @@ def _request(handler, task, prompt, attempt):
     finally:
         evidence.ATTEMPT.reset(token)
         record["elapsed_seconds"] = round(time.monotonic() - started, 3)
+        diagnostic_event("events", "batch_attempt_finished", attempt=attempt, start=task.start_index,
+                         end=task.end_index, status=record["status"], code=record.get("code"),
+                         error_type=record.get("error_type"), elapsed_seconds=record["elapsed_seconds"])
         path = evidence.save_attempt(task, record)
         if record["status"] == "failed":
             task.warnings.append({"type": "api_error", "message": record["code"],
@@ -81,6 +86,7 @@ def _request(handler, task, prompt, attempt):
 def _children(handler, task, depth):
     if len(task.texts) < 2 or depth >= policy.MAX_SPLIT_DEPTH:
         return None
+    diagnostic_event("events", "batch_split_retry", start=task.start_index, end=task.end_index, depth=depth + 1)
     middle = len(task.texts) // 2
     left = replace(task, texts=task.texts[:middle], end_index=task.start_index + middle)
     right = replace(task, texts=task.texts[middle:], start_index=task.start_index + middle)
@@ -110,6 +116,7 @@ def _translate(handler, task, depth):
     key = evidence.cache_key(handler, prompt)
     cached = evidence.cached_result(task, key)
     if cached is not None:
+        diagnostic_event("events", "batch_cached_result_reused", start=task.start_index, end=task.end_index)
         return cached
     retained = partial.load(task, key)
     if retained is not None and any(value is not None for value in retained):
@@ -118,6 +125,7 @@ def _translate(handler, task, depth):
         return _children(handler, task, depth)
     values, error = _request(handler, task, prompt, 1)
     if error == "provider_error":
+        diagnostic_event("events", "batch_retry_scheduled", attempt=2, delay_seconds=2)
         # Transient transport failures get one bounded retry, not an expanding request tree.
         for _ in range(20):
             check_cancel(task)

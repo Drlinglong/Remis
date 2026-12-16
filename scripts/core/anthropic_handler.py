@@ -3,6 +3,7 @@ import requests
 from scripts.app_settings import get_api_key
 from scripts.core.base_handler import BaseApiHandler
 from scripts.core.provider_errors import raise_for_status_with_detail
+from scripts.core.translation_diagnostic_capture import provider_request
 from scripts.core.translation_output_contract import (
     BATCH_ENVELOPE_SYSTEM_PROMPT, anthropic_output_config,
 )
@@ -76,13 +77,11 @@ class AnthropicHandler(BaseApiHandler):
             payload["output_config"] = {**payload.get("output_config", {}), **output_config}
         payload = prepare_chat_request(self.provider_name, payload)
 
-        response = client.post(
-            f"{self.base_url}/messages",
-            json=payload,
-            timeout=300,
-        )
-        raise_for_status_with_detail(response)
-        response_payload = response.json()
+        with provider_request(self.provider_name, "messages", payload) as received:
+            response = client.post(f"{self.base_url}/messages", json=payload, timeout=300)
+            raise_for_status_with_detail(response)
+            response_payload = response.json()
+            received(response_payload)
         self._record_model_response(response_payload)
         return self._extract_text(response_payload)
 

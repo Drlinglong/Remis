@@ -1,4 +1,46 @@
 {
+  "diagnostics_export": {
+    "title": "Tanılama paketi",
+    "description": "Sorunu incelemeye yardımcı olabilecek bilgileri kaydedin.",
+    "open": "Tanılama paketini dışa aktar",
+    "privacy": "Remis yaygın gizli bilgileri otomatik olarak filtreler. ZIP dosyası cihazınıza kaydedilir ve otomatik olarak yüklenmez. Dosyada özel bilgiler bulunabilir. Paylaşmadan önce içeriği kontrol edin. Tanılama kayıtları varsayılan olarak görev bittikten sonra 30 gün saklanır.",
+    "loading_tasks": "Son görevler yükleniyor…",
+    "task": "Çeviri görevi",
+    "no_tasks": "Yakın zamanda yürütülen görev yok. Sistem ve sürüm bilgilerini yine de dışa aktarabilirsiniz.",
+    "tasks_failed": "Son görevler yüklenemedi. Sistem ve sürüm bilgilerini yine de dışa aktarabilirsiniz. Tekrar denemek için bu pencereyi yeniden açın.",
+    "categories": "ZIP dosyasına eklenecekler",
+    "save": "ZIP dosyasını kaydet",
+    "saved": "ZIP dosyası kaydedildi.",
+    "download_started": "ZIP dosyası indirilmeye başladı.",
+    "destination_exists": "Bu konumda aynı adlı bir dosya var. Başka bir ad seçip yeniden kaydedin.",
+    "export_failed": "Tanılama paketi kaydedilemedi. Tekrar deneyin ve seçilen klasöre yazma izniniz olduğunu kontrol edin.",
+    "items": {
+      "environment": {
+        "label": "Sistem ve sürüm",
+        "description": "Remis sürümü ve işletim sistemi."
+      },
+      "events": {
+        "label": "Hatalar ve görev geçmişi",
+        "description": "Görev adımları, durum değişiklikleri ve hatalar."
+      },
+      "usage": {
+        "label": "Model kullanımı",
+        "description": "Kullanılan modeller ve kaydedilen token sayıları."
+      },
+      "texts": {
+        "label": "Özgün metin ve çeviriler",
+        "description": "Görev için kaydedilen kaynak metin ve çeviriler."
+      },
+      "payloads": {
+        "label": "Tam istekler ve yanıtlar",
+        "description": "Modele gönderilen ve modelden alınan içeriğin tamamı. Model kullanımı, özgün metin ve talimatlar eklenmelidir."
+      },
+      "prompts": {
+        "label": "Talimatlar ve terimler",
+        "description": "Çeviri talimatları ve terim sözlüğü girdileri."
+      }
+    }
+  },
   "translation_collections": {
     "open": "Çeviri koleksiyonları",
     "title_panel": "Çeviri koleksiyonları",
@@ -26,7 +68,7 @@
     "remove_publication": "Yayın kimliğini kaldır",
     "bound_id": "Bağlı Steam kimliği",
     "preview": "Dışa aktarma önizlemesi",
-    "approve_export": "Bu koleksiyonun dışa aktarılmasını onaylıyorum",
+    "approve_export": "Bu koleksiyonu bu bilgisayara aktarmak istiyorum",
     "export": "Koleksiyonu dışa aktar",
     "preview_result": "Dışa aktarma önizlemesi",
     "file_count": "{{count}} dosya",
@@ -398,7 +440,7 @@
     "error_title": "Paket hazırlanamadı",
     "errors": {
       "stale_plan": "Önizleme güncel değil. Yeni bir önizleme oluşturun.",
-      "approval_required": "Açık onay gerekiyor.",
+      "approval_required": "Önizlemeyi kontrol edin, ardından Çeviri paketi oluştur düğmesine tıklayın.",
       "unexpected_error": "İstek başarısız oldu. Projeyi kontrol edip yeniden deneyin."
     },
     "unsupported": "Bu proje çeviri paketi oluşturamıyor.",
@@ -417,13 +459,13 @@
     "package_summary": "{{modId}} — {{title}} · {{language}} · {{count}} dosya · {{bytes}} bayt",
     "installation_title": "Kurulum adımları",
     "installation_guidance": "Oluşturulan klasörü oyunun kullanıcı verilerindeki Mods klasörüne yerleştirin. Oyun içi mod yöneticisinde hem kaynak modu hem de çeviri modunu etkinleştirin.",
-    "write_approval": "Oluşturma, incelenen paketi yerel olarak yazar. Kaynak modu kurmaz, dağıtmaz veya üzerine yazmaz.",
-    "generate": "Onayla ve paketi oluştur",
+    "write_approval": "Paket bu bilgisayara kaydedilir. Elle kurmak için yukarıdaki adımları izleyebilirsiniz.",
+    "generate": "Çeviri paketi oluştur",
     "created_title": "Paket oluşturuldu",
     "created_summary": "{{count}} dosya · {{bytes}} bayt",
     "runtime_unverified": "Paket oyunda doğrulanmadı.",
     "stale_plan": "Önizleme güncel değil.",
-    "approval_required": "Onay gerekiyor.",
+    "approval_required": "Önizlemeyi kontrol edin, ardından Çeviri paketi oluştur düğmesine tıklayın.",
     "unexpected_error": "Beklenmeyen bir hata oluştu."
   },
   "homepage_action_card_new_project_icon": "🚀",
@@ -543,7 +585,7 @@
   "glossary_health_include_ai_desc": "Sorun bulunan kayıtlar için öneri almak üzere bir LLM çağırır ve sağlayıcı ücreti doğurabilir.",
   "glossary_health_provider": "Model sağlayıcısı",
   "glossary_health_model": "Yapay zekâ modeli",
-  "glossary_health_confirm_model": "Bu model isteğini onaylıyorum. Ücret doğurabilir ve yalnızca öneri sunacaktır.",
+  "glossary_health_confirm_model": "İşaretlenen terimleri öneri almak için seçili sağlayıcıya göndermek istiyorum. Sağlayıcı ücret alabilir. Öneriler incelenmek üzere kaydedilir.",
   "glossary_health_score": "Sağlık puanı",
   "glossary_health_issues": "bulunan sorun",
   "glossary_health_ai_advice": "Yapay zekâ önerileri",
@@ -591,7 +633,7 @@
   "glossary_health_event_queued": "Sözlük denetimi sıraya alındı.",
   "glossary_health_event_deterministic_started": "Belirleyici sözlük denetimi başladı.",
   "glossary_health_event_deterministic_found": "Belirleyici denetim {{count}} sorun buldu.",
-  "glossary_health_event_ai_started": "Onaylanan yapay zekâ önerisi incelemesi başladı.",
+  "glossary_health_event_ai_started": "Seçili model sözlük için öneriler oluşturmaya başladı.",
   "glossary_health_penalty_error": "Hatalar {{count}} × -8 = -{{points}}",
   "glossary_health_penalty_warning": "Uyarılar {{count}} × -3 = -{{points}}",
   "glossary_health_penalty_info": "Bilgi bulguları {{count}} × -1 = -{{points}}",
@@ -1371,16 +1413,16 @@
     "generate_candidate_desc": "Atölye kimliği {{workshopId}} okunur, seçilen model çağrılır ve sonuç aday sürüm olarak kaydedilir.",
     "generate_candidate_requires_id": "Bir aday oluşturmadan önce Steam Atölyesi kimliği girin.",
     "model_generate": "Modelle oluştur",
-    "confirm_model_generation": "Model oluşturmayı onayla",
-    "model_call_summary": "Seçilen sağlayıcı ve model yerel bir aday oluşturacak. Bu, API kotanızı kullanabilir.",
+    "confirm_model_generation": "Atölye açıklaması oluştur",
+    "model_call_summary": "Taslak ayarları",
     "workshop_id_label": "Steam Atölyesi kimliği",
     "api_provider_label": "API sağlayıcısı",
     "model_label": "Yapay zekâ modeli",
     "description_language_label": "Açıklama dili",
     "not_selected": "Seçilmedi",
-    "model_call_notice": "Model oluşturma, geçerli açıklama ayarlarını yapılandırılmış sağlayıcınıza gönderir.",
+    "model_call_notice": "Remis, herkese açık Atölye açıklamasını ve şablonunuzu seçili sağlayıcıya gönderir. Sağlayıcı istek için ücret alabilir. Sonuç, incelemeniz için bu bilgisayara taslak olarak kaydedilir.",
     "model_call_approval": "Oluşturma API kredilerini tüketebilir. Devam etmeden önce onaylayın.",
-    "confirm_generate": "Aday oluştur",
+    "confirm_generate": "Taslak oluştur",
     "loading_api_configuration": "API yapılandırması yükleniyor",
     "loading_api_configuration_desc": "Yapılandırılmış sağlayıcılar, modeller ve kullanılabilir açıklama dilleri denetleniyor.",
     "api_configuration_load_failed": "API yapılandırması yüklenemedi",
@@ -1990,7 +2032,7 @@
       "sections": { "title": "Üç yayın alanı", "desc": "Kapak resmi oluşturur, Açıklama BBCode düzenler, Sürüm Geçmişi ise kaydedilmiş adayları inceler veya kullanıma alır." },
       "cover": { "title": "Kapağı oluşturun", "desc": "Proje küçük resmi, bayraklar, metin veya amblemler ekleyin. İndirme yalnızca yereldir; bitince aday sürümü kaydedin." },
       "cover_versions": { "title": "Yeniden kullanılabilir kapak kaydedin", "desc": "Kaydedilen sürüm hem düzenlenebilir tuvali hem de dışa aktarılan PNG'yi içerir. Adayı daha sonra Sürüm Geçmişi'nden kullanın." },
-      "description": { "title": "BBCode yazın ve önizleyin", "desc": "BBCode'u düzenleyin, güvenli önizlemeyi kontrol edin ve aday olarak kaydedin. Model üretimi Workshop ID ve açık onay gerektirir." },
+      "description": { "title": "BBCode yazın ve önizleyin", "desc": "BBCode’u düzenleyip önizleyin ve taslak olarak kaydedin. Model kullanarak taslak oluşturmak için Atölye öğe kimliğini girin, neyin kime gönderileceğini kontrol edin." },
       "history": { "title": "Sürümleri inceleyin ve kullanın", "desc": "Kapak ve açıklama adaylarını filtreleyin, içeriğini açın ve birini açıkça kullanıma alın. Bu işlem Steam'e yükleme yapmaz." }
     },
     "sidebar_tutorial_btn": "Eğitici",
@@ -2406,7 +2448,7 @@
     "repair_model_heading": "Bu onarımda kullanılacak model",
     "repair_model_help": "Başlamadan önce sağlayıcıyı ve modeli onaylayın.",
     "single_fix_confirm_local": "Aşağıda seçilen yerel model çağrılır. Doğrulama başarılı olursa bu onarım hemen kaydedilir. Bulut API ücreti oluşmaz.",
-    "single_fix_confirm_cloud": "Aşağıda seçilen bulut modeli çağrılır ve ücret doğabilir. Doğrulama başarılı olursa bu onarım hemen kaydedilir.",
+    "single_fix_confirm_cloud": "Seçili sağlayıcı bu girdinin kaynak metnini, çevirisini ve sorun ayrıntılarını alır. İstek ücretli olabilir. Düzeltme kontrolden geçerse bu çevirinin hemen yerini alır.",
     "batch_size": "Grup başına sorun sayısı",
     "cached_label": "Son tarama sonuçları",
     "scanned_label": "Mevcut tarama",
@@ -2457,8 +2499,8 @@
     "issue_entries": "Sorunlu Girdiler",
     "cached_state": "Veri Kaynağı",
     "start_fix_confirm": "Şimdi düzeltmeye başlansın mı? Bu, API çağrılarını ve maliyetleri tetikleyecektir.",
-    "start_fix_confirm_local": "Düzeltme başlatılsın mı? Yerel model çağrılacak ve proje çeviri dosyaları değiştirilebilecektir. Bulut API ücreti oluşmaz.",
-    "start_fix_confirm_cloud": "Düzeltme başlatılsın mı? Bulut modeli çağrılacak, ücret oluşabilecek ve proje çeviri dosyaları değiştirilebilecektir.",
+    "start_fix_confirm_local": "Kontrolden geçen düzeltmeler, projedeki ilgili çevirilerin yerini alır.",
+    "start_fix_confirm_cloud": "Seçili sağlayıcı ilgili kaynak metinleri, çevirileri ve sorun ayrıntılarını alır. İstek ücretli olabilir. Kontrolden geçen düzeltmeler, projedeki ilgili çevirilerin yerini alır.",
     "approval_scope_notice": "Bu onay yalnızca mevcut proje, sorun sayısı, sağlayıcı ve model için geçerlidir. Kapsam değişirse yeniden onay gerekir.",
     "task_accepted_log": "Görev kabul edildi: {{taskId}}",
     "start_fix": "Düzeltme Çalıştırmasını Başlat",
@@ -3132,7 +3174,7 @@
     "cost_title": "Model çağrılarını onayla",
     "cost_description": "Bu çalıştırma, {{models}} modeli {{samples}} örnekte yaklaşık {{calls}} istekle karşılaştırır.",
     "cost_unknown": "Bulut çağrıları ücret doğurabilir ve Remis maliyeti güvenilir biçimde tahmin edemez. Yerel modeller daha uzun sürebilir. Başarısız model sessizce başka bir modelle değiştirilmez.",
-    "cost_confirm": "Bu model çağrılarını onaylıyor ve ücret doğurabileceklerini anlıyorum.",
+    "cost_confirm": "Bu örnekleri deneme çevirisi için seçili sağlayıcılara göndermek istiyorum. Bulut istekleri ücretli olabilir.",
     "confirm_start": "Onayla ve başlat",
     "retry_cost_title": "Yeniden model çağrısını onayla",
     "retry_cost_description": "Yalnızca başarısız olan {{models}} model aynı {{samples}} örnekte yaklaşık {{calls}} istekle yeniden denenecek. Başarılı modeller tekrar çağrılmayacak.",
@@ -3321,7 +3363,7 @@
   "workshop_publication": {
     "account": "Steam hesabı: {{id}}",
     "app_id": "Steam uygulama kimliği",
-    "approval": "Bu paketin ve meta verilerin, gösterilen Steam hedefine ve hesabına aynen yüklenmesini onaylıyorum; güncelleme sırasında uzaktaki içeriğin değiştirilmesini de onaylıyorum.",
+    "approval": "Önizlemedeki paketi ve sayfa bilgilerini gösterilen Steam hesabına ve öğeye yüklemek istiyorum. Güncelleme, öğenin mevcut içeriğini değiştirir.",
     "change_note": "Değişiklik notu",
     "code": {
       "backend_restarted": "Yayınlama sırasında Remis yeniden başlatıldı. Devam etmeden önce Steam'deki öğeyi doğrulayın.",
@@ -3342,7 +3384,7 @@
     "intro": "Test özelliği: çeviri paketlerini hazırlayın ve önizleyin. Doğrudan yükleme şimdilik yapılandırılmış bir test ortamı gerektirir. Kurulu uygulamada yükleme desteği ve gerçek yükleme kabul testleri henüz tamamlanmadı. Önce kaydedilmiş kapak ve açıklama sürümlerini seçin.",
     "item_id": "Hedef yayımlanmış dosya kimliği",
     "language": "Steam API dil kodu",
-    "manual_verification_recorded": "Elle doğrulama kaydedildi. Devam etmek için yeni bir önizleme oluşturup onaylayın; bu kayıt Steam tarafından doğrulanmış bir yükleme sonucu değildir.",
+    "manual_verification_recorded": "Elle yaptığınız kontrol kaydedildi. Devam etmeden önce yeni bir önizlemede içeriği ve hedefi kontrol edin. Yüklemenin son durumuna Steam’den bakın.",
     "mod_title": "Workshop başlığı",
     "mode": {
       "create": "Yeni öğe oluştur",
@@ -3355,7 +3397,7 @@
     "output_empty": "Mevcut çeviri çıktısı bulunamadı. Bağlı proje için çıktı oluşturun veya Proje Yönetimi'ndeki çıktı dizinini kontrol edin.",
     "output_loading": "Çıktı paketleri yükleniyor…",
     "output_placeholder": "Mevcut bir çeviri çıktısı seçin",
-    "preview": "Değiştirilemez yayın önizlemesi oluştur",
+    "preview": "Yüklemeyi önizle",
     "record_verification": "Elle doğrulamayı kaydet",
     "recovery_intro": "Steam'deki Workshop öğesini inceleyip bulduklarınızı kaydedin. Bu işlem yalnızca gözleminizi kaydeder; yükleme yapmaz veya önceki planı yeniden denemez.",
     "recovery_outcome": "Gözlemlenen uzak sonuç",
@@ -3372,17 +3414,17 @@
     "setup_steam": "Steam masaüstü istemcisini yükleyip oturum açın. Hesabınız seçili oyuna sahip olmalıdır.",
     "setup_title": "İlk yükleme: kurulum ve kullanım",
     "setup_unknown": "Başarılı sayılması için Steam başarı geri çağrısı ve doğru bir Workshop sayfası gerekir. Sonuç bilinmiyorsa veya sözleşme gerekiyorsa başka bir öğe oluşturmadan önce Steam'i inceleyin.",
-    "setup_upload": "İlk testiniz için Oluştur ve Gizli seçeneklerini belirleyin. Önizleme oluşturun, hesabı ve içeriği doğrulayın, ardından onaylayıp yükleyin.",
+    "setup_upload": "İlk test için Oluştur ve Gizli seçeneklerini kullanın. Önizlemede hesabı ve içeriği kontrol edin, ardından paketi Steam’e yükleyin.",
     "status": {
       "failed": "Başarısız",
       "legal_agreement_required": "Steam sözleşmesi gerekli",
-      "preview": "Onay bekleniyor",
+      "preview": "İncelemeye hazır",
       "resolved": "Elle doğrulandı",
       "running": "Yükleniyor",
       "succeeded": "Steam yüklemeyi doğruladı",
       "unknown": "Sonuç bilinmiyor"
     },
-    "submit": "Onayla ve yükle",
+    "submit": "Steam’e yükle",
     "tags": "Etiketler (virgülle ayrılır)",
     "tags_hint": "Önerilen bir etiketi seçin veya kendiniz yazıp eklemek için Enter'a basın. Etiketleri virgülle de ayırabilirsiniz.",
     "target_summary": "App {{app}} · Öğe {{item}} · {{visibility}}",

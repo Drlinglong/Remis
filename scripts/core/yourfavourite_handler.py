@@ -5,6 +5,7 @@ import logging
 
 from scripts.app_settings import get_api_key
 from scripts.core.base_handler import BaseApiHandler
+from scripts.core.translation_diagnostic_capture import chat_completion
 
 class YourFavouriteHandler(BaseApiHandler):
     """(高级)通用OAI兼容API Handler子类"""
@@ -52,7 +53,8 @@ class YourFavouriteHandler(BaseApiHandler):
                     {"role": "user", "content": prompt}
                 ],
             }
-            response = client.chat.completions.create(
+            response = chat_completion(
+                client, self.provider_name,
                 **self._apply_reasoning_to_openai_kwargs(request_kwargs)
             )
             self._record_model_response(response)

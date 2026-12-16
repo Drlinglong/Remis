@@ -23,6 +23,14 @@ class AgentTranslationPlanError(RuntimeError):
     details: dict[str, Any] = field(default_factory=dict)
 
 
+def translation_run_risk(api_provider, local_provider_ids, *, dry_run=False):
+    return {
+        "writes_output": not dry_run,
+        "sends_text_to_configured_provider": not dry_run,
+        "may_use_paid_api": not dry_run and api_provider not in local_provider_ids,
+    }
+
+
 def resolve_agent_retry_checkpoint(
     repository: Any, *, task_id: str, project_id: str,
 ) -> dict[str, Any]:
@@ -214,7 +222,7 @@ async def build_agent_translation_plan(
     summary = (
         "Read-only readiness check. No model call or localization output will be written."
         if request.dry_run
-        else "Start the existing Remis translation workflow after explicit approval."
+        else "Translate the selected project with the chosen model and save the translations in Remis."
     )
     if context_readiness["status"] == "attention_required":
         summary += " Context readiness contains review warnings."
@@ -224,7 +232,6 @@ async def build_agent_translation_plan(
         dry_run=request.dry_run,
         summary=summary,
     )
-    local_provider = request.api_provider in local_provider_ids
     return AgentPlanResponse(
         plan_id=record["plan_id"],
         status="ready" if request.dry_run else "awaiting_approval",
@@ -232,8 +239,7 @@ async def build_agent_translation_plan(
         dry_run=request.dry_run,
         requires_approval=not request.dry_run,
         risk={
-            "writes_output": not request.dry_run,
-            "may_use_paid_api": not request.dry_run and not local_provider,
+            **translation_run_risk(request.api_provider, local_provider_ids, dry_run=request.dry_run),
             "overwrites_existing_output": False,
             "exports_to_game_directory": False,
             "context_readiness_attention": context_readiness["status"] != "ready",

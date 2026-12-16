@@ -9,11 +9,13 @@ import os
 import logging
 import concurrent.futures
 import threading
+from contextvars import copy_context
 from typing import List, Dict, Any, Callable, Optional, Tuple
 from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.parallel_types import FileTask, BatchTask
 from scripts.core.services.probably_stolen_batch_policy import file_spans
 from scripts.core.provider_errors import ProviderFatalError
+from scripts.core.translation_diagnostic_texts import batch_diagnostics
 from scripts.core.glossary_manager import glossary_manager
 from scripts.utils import i18n
 from scripts.app_settings import CHUNK_SIZE, LOCAL_LLM_CHUNK_SIZE, OLLAMA_CHUNK_SIZE
@@ -186,6 +188,7 @@ class ParallelProcessor:
             abort_event = threading.Event()
             future_to_batch = {
                 executor.submit(
+                    copy_context().run,
                     self._process_single_batch_guarded,
                     batch,
                     translation_function,
@@ -347,7 +350,8 @@ class ParallelProcessor:
             raise ProcessingCancelledError("Translation cancelled by user.")
         batch_task.should_cancel = lambda: abort_event.is_set() or bool(should_cancel and should_cancel())
         try:
-            return self._process_single_batch(batch_task, translation_function)
+            with batch_diagnostics(batch_task):
+                return self._process_single_batch(batch_task, translation_function)
         except ProviderFatalError:
             abort_event.set()
             raise
@@ -366,6 +370,7 @@ class ParallelProcessor:
         should_cancel: Optional[Callable[[], bool]] = None,
     ) -> concurrent.futures.Future:
         return executor.submit(
+            copy_context().run,
             self._process_single_batch_guarded,
             batch_task,
             translation_function,

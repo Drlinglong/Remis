@@ -12,6 +12,7 @@ from scripts.core.repositories.task_repository import (
     TRANSLATION_LOCK_TASK_KINDS,
     TaskRepository,
 )
+from scripts.core.translation_diagnostics import finish_task
 
 
 TRANSLATION_TASK_KINDS = set(TRANSLATION_LOCK_TASK_KINDS)
@@ -129,5 +130,6 @@ class TranslationTaskLifecycle:
             except (OSError, sqlite3.Error, ValueError, KeyError, AttributeError):
                 logging.getLogger(__name__).exception("Failed to recover translation task %s", task_id)
                 continue
+            finish_task(task_id, "interrupted")
             recovered.append(recovered_task)
         return recovered

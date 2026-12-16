@@ -1,5 +1,6 @@
 """Immediate paid trials reuse frozen prompts, the collector and apply workflow."""
 import time
+from . import translation_diagnostics as diagnostics
 from .batch_collection import collect_results
 from .batch_repository import BatchConflict
 from .batch_sources import require_current_sources
@@ -36,6 +37,18 @@ class ImmediateTrialService:
         job = batch.repository.get(job_id, "job")
         if job.get("execution_mode") != "immediate" or job.get("remote_status") != "queued":
             return
+        diagnostics.start_task(job_id)
+        with diagnostics.task_scope(job_id):
+            try:
+                status = await self._execute(job_id, job)
+            except BaseException as error:
+                diagnostics.record("events", "immediate_error", error_type=type(error).__name__)
+                diagnostics.finish_task(job_id, "interrupted")
+                raise
+            diagnostics.finish_task(job_id, status)
+
+    async def _execute(self, job_id, job):
+        batch = self.batch
         plan = batch.repository.get(job["plan_id"], "plan")
         transport = batch.transport_for(plan["settings"])
         requests = batch.artifacts.get(plan["requests_artifact"])
@@ -45,7 +58,8 @@ class ImmediateTrialService:
         for item in requests:
             batch.repository.update(job_id, {"in_flight_custom_id": item["custom_id"]})
             try:
-                body = await transport.complete(item["body"])
+                with diagnostics.batch_scope(batch_id=item["custom_id"]):
+                    body = await transport.complete(item["body"])
                 row = {"custom_id": item["custom_id"], "response": {"status_code": 200, "body": body}}
             except BatchConflict as error:
                 row = {"custom_id": item["custom_id"], "error": {"code": error.code}}
@@ -65,3 +79,11 @@ class ImmediateTrialService:
         batch.repository.update(job_id, {"remote_status": "completed", "remote_artifact": batch.artifacts.put(remote),
             "usage": remote["usage"], "collection_artifact": batch.artifacts.put(collection),
             "collection_status": "collected_with_errors" if collection["diagnostics"] else "collected"})
+        diagnostics.record("events", "collection", codes=[issue["code"] for issue in collection["diagnostics"]])
+        diagnostics.record("usage", "immediate_totals", usage=remote["usage"])
+        diagnostics.record("prompts", "translation_context", terms=terms, style=plan["settings"].get("style_guide"))
+        diagnostics.record("texts", "collected_candidates", origin="immediate",
+                           sources={entry["id"]: entry["source"] for file in snapshot["files"]
+                                    if file["selected"] for entry in file["entries"]},
+                           translations=collection["translations"])
+        return "completed_with_issues" if collection["diagnostics"] else "completed"

@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import os
 import ntpath
+from traceback import walk_tb
 from hashlib import sha256
 from pathlib import Path
 from typing import Any, Optional
 
 from scripts.app_settings import DEST_DIR, GAME_PROFILES, GAME_PROFILES_BY_ID
 from scripts.core.provider_errors import provider_failure_task_fields
+from scripts.core.translation_diagnostics import record
 from scripts.core.services.translation_recovery_service import (
     TranslationRecoveryService,
     build_recovery_descriptor,
@@ -271,11 +273,19 @@ def finalize_translation_task(
         progress["error_count"] = error_count
     if stage:
         progress["stage"] = stage
+    fields = provider_failure_task_fields(error) if error else None
+    if error is not None:
+        # Exception messages, frame locals and source lines can include request data.
+        frames = [{"file": ntpath.basename(frame.f_code.co_filename),
+                   "function": frame.f_code.co_name, "line": line}
+                  for frame, line in walk_tb(error.__traceback__)]
+        record("events", "translation_failed", error_type=type(error).__name__,
+               reason=(fields or {}).get("attention_reason_code"), frames=frames[-15:])
     task_state.update_task(
         task_id,
         status=status,
         append_log=log_message,
         progress=progress or None,
-        fields=provider_failure_task_fields(error) if error else None,
+        fields=fields,
         push=True,
     )

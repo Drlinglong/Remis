@@ -675,8 +675,7 @@ async def retry_agent_job(job_id: str, request: Optional[AgentRetryRequest] = No
         project_id=metadata["project_id"],
         requires_approval=True,
         risk={
-            "writes_output": True,
-            "may_use_paid_api": args.get("api_provider") not in LOCAL_PROVIDER_IDS,
+            **translation_plan.translation_run_risk(args.get("api_provider"), LOCAL_PROVIDER_IDS),
             "resumes_checkpoint": True,
         },
         summary=record["summary"],

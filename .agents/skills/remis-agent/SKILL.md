@@ -9,11 +9,13 @@ Advanced workflows have focused operator Skills, all backed by Remis APIs:
 
 - [Native Batch](../remis-native-batch/SKILL.md): submit and retrieve jobs across shutdown/restart.
 - [Chinese conversion](../remis-chinese-conversion/SKILL.md): deterministic simplified/traditional or regional vocabulary conversion with retained artifacts.
+- [《火星求生》游戏语言包](../../../docs/zh/developer/mars-base-patch-agent-api.md): Agent-only packaging of historical translations, converted official Chinese and verified model results into an independent Mod. Check availability first. Packaging does not authorize paid work, installation, or publication.
 
 Load the relevant Skill only when the user requests that advanced workflow.
-Native Batch and Chinese conversion have no GUI. Unfinished model review, terminology
-coverage, base-patch and immediate trials are disabled by default; do not propose them
-for ordinary translation or enable developer flags on the user's behalf.
+Native Batch and Chinese conversion are available through the Agent API. The model
+review, terminology coverage, Surviving Mars game language pack, and legacy
+immediate translation endpoints require developer opt-in. Use the ordinary
+translation workflow for player requests and leave developer flags alone.
 Check live capabilities before loading or invoking any experimental workflow.
 See [experimental API policy](../../../docs/zh/developer/advanced-agent-policy.md)
 only when the user explicitly requests developer experimentation.
@@ -96,6 +98,16 @@ API fields or terms such as archive identity, baseline, or custom into the
 initial explanation. Expand into implementation details when the user asks,
 or when their question explicitly concerns development. Keep approval scope,
 costs, data-loss risks and uncertainty clear in either style.
+
+Run requested read-only inspection, validation and previews without interrupting
+the player. For a decision involving fees, external transfer, export, deployment,
+replacement or publication, state the concrete effect. Name the recipient and
+content for external transfer, the destination and affected files for a write,
+and the Steam account, item and visibility for an upload. Mention possible
+provider charges and respect any limit the player supplied. Use one confirmation
+to cover related effects when all of them are visible. A clear instruction for
+the same scope already supplies authorization. Use the API's authorization
+fields to record it; ask only about missing decisions or a material scope change.
 
 For shell translation, say: "We strongly recommend a separate project for this
 language. Switching shell languages in one project can mix up saved translations,

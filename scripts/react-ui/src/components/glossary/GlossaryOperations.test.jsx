@@ -49,10 +49,10 @@ describe('GlossaryOperations editor entry', () => {
       name: 'Add advisory AI review after deterministic checks',
     })).toBeChecked();
     expect(screen.getByRole('checkbox', {
-      name: 'I approve this model request. It may use a paid provider and will return suggestions only.',
+      name: 'I’m ready to send the flagged glossary entries to the selected provider for suggestions. The provider may charge. Suggestions are saved for review.',
     })).not.toBeChecked();
     expect(screen.getByRole('button', { name: 'Start health task' })).toBeDisabled();
-    const approval = screen.getByRole('checkbox', { name: /I approve this model request/ });
+    const approval = screen.getByRole('checkbox', { name: /send the flagged glossary entries/ });
     fireEvent.click(approval);
     expect(screen.getByRole('button', { name: 'Start health task' })).toBeEnabled();
   });
