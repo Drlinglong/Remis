@@ -28,7 +28,7 @@ PROFILES = {
     STABLE_CHANNEL: BuildProfile(
         channel=STABLE_CHANNEL,
         product_name="remis-mod-factory",
-        version="3.6.1",
+        version="3.7.0",
         identifier="com.remis.modfactory",
         app_data_folder="RemisModFactory",
         backend_port=1453,
@@ -37,7 +37,7 @@ PROFILES = {
     AGENT_PREVIEW_CHANNEL: BuildProfile(
         channel=AGENT_PREVIEW_CHANNEL,
         product_name="Remis Agent Preview",
-        version="3.2.0-agent-preview.1",
+        version="3.7.0-agent-preview.1",
         identifier="com.remis.modfactory.agent-preview",
         app_data_folder="RemisAgentPreview",
         backend_port=1454,
