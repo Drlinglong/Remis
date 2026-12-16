@@ -546,7 +546,7 @@ def pyinstaller_command(env_pyinstaller, add_data_args, web_server_script):
         f'{PYINSTALLER_AI_ARGS} '
         f'--hidden-import pypinyin --hidden-import pypinyin.seg --hidden-import pypinyin.style '
         f'--hidden-import pykakasi --hidden-import jaconv '
-        f'--hidden-import jamo --hidden-import pkg_resources.py2_warn '
+        f'--hidden-import jamo '
         f'{add_data_args} '
         f'"{web_server_script}"'
     )

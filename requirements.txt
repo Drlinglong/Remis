@@ -22,6 +22,7 @@ anthropic>=1.0.0,<2
 json-repair
 python-dotenv
 requests
+psutil
 colorama
 fastapi
 uvicorn[standard]
