@@ -56,6 +56,7 @@ const renderWithProvider = (ui) =>
 describe('AppSider', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    archiveStatusMock.mockResolvedValue({ enabled: false });
   });
 
   it('expands on hover and navigates when a nav item is clicked', () => {

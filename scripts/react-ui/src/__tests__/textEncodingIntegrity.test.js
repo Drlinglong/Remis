@@ -69,33 +69,39 @@ const mojibakeMarkers = [
   '澶勭悊澶辫触',
 ];
 
+function hasEncodingArtifact(text) {
+  return /\?{3,}/.test(text) || mojibakeMarkers.some((marker) => text.includes(marker));
+}
+
 function walk(dirPath, output = []) {
-  let entries = [];
+  let entries;
 
   try {
-    entries = readdirSync(dirPath);
+    entries = readdirSync(dirPath, { withFileTypes: true });
   } catch {
     return output;
   }
 
   for (const entry of entries) {
-    const fullPath = path.join(dirPath, entry);
-    let stats;
+    const fullPath = path.join(dirPath, entry.name);
+    let isDirectory = entry.isDirectory();
 
-    try {
-      stats = statSync(fullPath);
-    } catch {
-      continue;
+    if (entry.isSymbolicLink()) {
+      try {
+        isDirectory = statSync(fullPath).isDirectory();
+      } catch {
+        continue;
+      }
     }
 
-    if (stats.isDirectory()) {
-      if (!excludedDirs.has(entry)) {
+    if (isDirectory) {
+      if (!excludedDirs.has(entry.name)) {
         walk(fullPath, output);
       }
       continue;
     }
 
-    if (includedExtensions.has(path.extname(entry).toLowerCase())) {
+    if (includedExtensions.has(path.extname(entry.name).toLowerCase())) {
       if (fullPath === __filename) {
         continue;
       }
@@ -123,14 +129,14 @@ describe('text encoding integrity', () => {
         continue;
       }
 
+      if (!hasEncodingArtifact(text)) {
+        continue;
+      }
+
       const lines = text.split(/\r?\n/);
       lines.forEach((line, index) => {
-        const trimmed = line.trim();
-        const hasQuestionPlaceholder = /\?{3,}|\?{8,}/.test(trimmed);
-        const mojibakeMarker = mojibakeMarkers.find((marker) => line.includes(marker));
-
-        if (hasQuestionPlaceholder || mojibakeMarker) {
-          offenders.push(`${path.relative(repoRoot, filePath)}:${index + 1}:${trimmed}`);
+        if (hasEncodingArtifact(line)) {
+          offenders.push(`${path.relative(repoRoot, filePath)}:${index + 1}:${line.trim()}`);
         }
       });
     }

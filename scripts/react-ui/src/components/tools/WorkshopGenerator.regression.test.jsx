@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -84,7 +85,7 @@ function renderGenerator() {
 
 function openGenerationDialog() {
   fireEvent.click(screen.getByRole('button', { name: '模型生成' }));
-  return screen.findByRole('dialog');
+  return screen.findByRole('dialog', { name: '生成工坊描述' });
 }
 
 describe('WorkshopGenerator publishing regressions', () => {
@@ -177,9 +178,11 @@ describe('WorkshopGenerator publishing regressions', () => {
         current_description_version_id: adopted.version_id,
       },
     });
+    const pendingCandidate = Promise.withResolvers();
     scenario.generateCandidate.mockImplementation(async () => {
-      activeSetEditor(expectedEditor(generated));
-      return generated;
+      const candidate = await pendingCandidate.promise;
+      activeSetEditor(expectedEditor(candidate));
+      return candidate;
     });
 
     renderGenerator();
@@ -188,14 +191,17 @@ describe('WorkshopGenerator publishing regressions', () => {
     });
 
     const dialog = await openGenerationDialog();
-    fireEvent.click(within(await dialog).getByRole('checkbox', {
-      name: '我确认执行这次模型调用，并将结果保存为候选版本',
-    }));
-    fireEvent.click(within(await dialog).getByRole('button', { name: '确认生成' }));
+    expect(scenario.generateCandidate).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole('button', { name: '生成草稿' }));
 
-    await waitFor(() => expect(scenario.generateCandidate).toHaveBeenCalledWith(
+    expect(scenario.generateCandidate).toHaveBeenCalledWith(
       expect.objectContaining({ approved: true }),
-    ));
+    );
+    expect(dialog).toBeInTheDocument();
+
+    await act(async () => {
+      pendingCandidate.resolve(generated);
+    });
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByRole('textbox', { name: 'Steam BBCode' })).toHaveValue(adopted.bbcode);
     expect(setEditorSpy).toHaveBeenLastCalledWith(expectedEditor(adopted));
@@ -206,12 +212,13 @@ describe('WorkshopGenerator publishing regressions', () => {
     renderGenerator();
 
     const dialog = await openGenerationDialog();
-    fireEvent.click(within(await dialog).getByRole('checkbox', {
-      name: '我确认执行这次模型调用，并将结果保存为候选版本',
-    }));
-    fireEvent.click(within(await dialog).getByRole('button', { name: '确认生成' }));
+    await act(async () => {
+      fireEvent.click(within(dialog).getByRole('button', { name: '生成草稿' }));
+    });
 
-    await waitFor(() => expect(scenario.generateCandidate).toHaveBeenCalled());
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(scenario.generateCandidate).toHaveBeenCalledWith(
+      expect.objectContaining({ approved: true }),
+    );
+    expect(dialog).toBeInTheDocument();
   });
 });
