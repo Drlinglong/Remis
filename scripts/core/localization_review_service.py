@@ -3,7 +3,7 @@ import time
 import uuid
 
 from .batch_artifacts import fingerprint
-from .batch_collection import parse_result
+from .batch_collection import parse_request_result
 from .batch_repository import BatchConflict
 from .batch_sources import require_current_sources
 from .localization_review_prompts import build_review_requests
@@ -27,7 +27,7 @@ class LocalizationReviewService:
         candidates = {}
         for request in requests:
             found = [r for r in results if isinstance(r, dict) and r.get("custom_id") == request["custom_id"]]
-            parsed = parse_result(found[0] if found else {}, len(found), request["entry_ids"])
+            parsed = parse_request_result(found[0] if found else {}, len(found), request)
             if not isinstance(parsed, str):
                 candidates.update(parsed)  # Include parsed candidates even when prior tag validation failed.
         return job, plan, snapshot, candidates

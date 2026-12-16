@@ -4,14 +4,14 @@ from collections import Counter
 from dataclasses import replace
 
 from scripts.core.services import probably_stolen_batch_diagnostics as evidence
-from scripts.core.services.probably_stolen_entry_contract import entry_ids, completeness_issues
+from scripts.core.services.probably_stolen_entry_contract import entry_ids, completeness_issues, load_response
 from scripts.core.services.probably_stolen_terminology import violations
 from scripts.core.translation_output_contract import TranslationContractError
 
 
 def validate_entries(raw, task, record):
     from scripts.core.game_adapters.probably_stolen import ProbablyStolenAdapter
-    data = json.loads(raw)
+    data = load_response(raw)
     if not isinstance(data, dict) or set(data) != {"translations"} or not isinstance(data["translations"], list):
         raise TranslationContractError("Invalid translation envelope")
     rows = data["translations"]

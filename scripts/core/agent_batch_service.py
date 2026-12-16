@@ -4,7 +4,7 @@ import uuid
 
 from .batch_apply_service import BatchApplyService
 from .batch_artifacts import fingerprint
-from .batch_collection import collect_results
+from .batch_collection import COLLECTION_PARSER_VERSION, collect_results
 from .batch_prompts import build_requests, wire_payload
 from .batch_repository import BatchConflict
 from .batch_sources import freeze_sources, language_configuration, require_current_sources
@@ -176,7 +176,7 @@ class AgentBatchService:
         collection = collect_results(snapshot, self.artifacts.get(plan["requests_artifact"]),
             self.artifacts.get(job["remote_artifact"]), plan["settings"]["target_locale"], terms,
             self.artifacts.get(plan["inherited_artifact"]) if plan.get("inherited_artifact") else {})
-        collection["parser_version"] = "batch-collection/v2"
+        collection["parser_version"] = COLLECTION_PARSER_VERSION
         digest = self.artifacts.put(collection)
         history = list(job.get("collection_history", []))
         if job.get("collection_artifact") and job["collection_artifact"] != digest and job["collection_artifact"] not in history:

@@ -2,6 +2,7 @@
 
 import pytest
 
+from scripts.app_settings import GAME_PROFILES_BY_ID
 from scripts.core.base_handler import BaseApiHandler, _build_numbered_input
 from scripts.core.parallel_types import BatchTask, FileTask
 from scripts.utils.structured_parser import parse_response
@@ -174,7 +175,8 @@ def test_structured_parser_restores_legacy_tokens_from_archives():
     assert parsed.translations == ["„hi“\\nx"]
 
 
-def test_full_batch_prompt_explains_unmasked_encoding(monkeypatch):
+@pytest.mark.parametrize("game", sorted(GAME_PROFILES_BY_ID.keys() - {"probably_stolen"}))
+def test_full_batch_prompt_preserves_compact_unmasked_values_with_local_positions(monkeypatch, game):
     from scripts.core.base_handler import glossary_manager, prompt_manager
 
     class _Handler(BaseApiHandler):
@@ -186,12 +188,20 @@ def test_full_batch_prompt_explains_unmasked_encoding(monkeypatch):
 
     monkeypatch.setattr(glossary_manager, "get_glossary_for_translation", lambda: None)
     monkeypatch.setattr(prompt_manager, "get_custom_global_prompt", lambda: "")
+    monkeypatch.setattr(prompt_manager, "get_effective_prompt", lambda _: GAME_PROFILES_BY_ID[game]["prompt_template"])
+    monkeypatch.setattr(prompt_manager, "get_effective_format_prompt", lambda _: GAME_PROFILES_BY_ID[game]["format_prompt"])
     handler = _Handler("openai", provider_config_snapshot={"default_model": "m"})
-    texts = ['He said "Hello"\\nBye']
-    prompt = handler._build_prompt(BatchTask(_file_task(texts), 0, 0, 1, texts))
+    texts = ['He said "Hello"\\nBye', '#v $VAL$#! [GetName]']
+    file_task = _file_task(texts)
+    file_task.game_profile = GAME_PROFILES_BY_ID[game]
+    task = BatchTask(file_task, 3, 100, 102, texts)
+    task.context_entries = [{"key": "chapter_title", "source": "Introduction"}]
+    prompt = handler._build_prompt(task)
 
     assert "SOURCE VALUE ENCODING" in prompt
-    assert '1. "He said \\"Hello\\"\\\\nBye"' in prompt
+    block = prompt.split("--- INPUT LIST ---\n", 1)[1].split("\n--- END OF INPUT LIST ---", 1)[0]
+    assert block == '1. "He said \\"Hello\\"\\\\nBye"\n2. "#v $VAL$#! [GetName]"'
+    assert '- chapter_title: "Introduction"' in prompt
     assert "_QT_" not in prompt and "_NL_" not in prompt
 
 

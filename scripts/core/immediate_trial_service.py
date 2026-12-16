@@ -1,7 +1,7 @@
 """Immediate paid trials reuse frozen prompts, the collector and apply workflow."""
 import time
 from . import translation_diagnostics as diagnostics
-from .batch_collection import collect_results
+from .batch_collection import COLLECTION_PARSER_VERSION, collect_results
 from .batch_repository import BatchConflict
 from .batch_sources import require_current_sources
 from .openai_batch_transport import native_response_completed, usage_totals
@@ -74,8 +74,9 @@ class ImmediateTrialService:
                 break
         remote = {"results": results, "usage": usage_totals(results)}
         _, terms = batch._terms(plan["settings"], snapshot["game_id"])
-        collection = collect_results(snapshot, requests, remote, plan["settings"]["target_locale"], terms)
-        collection["parser_version"] = "batch-collection/v1"
+        inherited = batch.artifacts.get(plan["inherited_artifact"]) if plan.get("inherited_artifact") else None
+        collection = collect_results(snapshot, requests, remote, plan["settings"]["target_locale"], terms, inherited)
+        collection["parser_version"] = COLLECTION_PARSER_VERSION
         batch.repository.update(job_id, {"remote_status": "completed", "remote_artifact": batch.artifacts.put(remote),
             "usage": remote["usage"], "collection_artifact": batch.artifacts.put(collection),
             "collection_status": "collected_with_errors" if collection["diagnostics"] else "collected"})

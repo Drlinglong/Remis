@@ -7,8 +7,8 @@ from scripts.core.translation_output_contract import TranslationContractError
 
 
 def entry_ids(task):
-    # File-scoped absolute positions survive splitting without verbose hashes.
-    return [f"e{task.start_index + i}" for i in range(len(task.texts))]
+    """Use request-local IDs and restore file order before returning translations."""
+    return [str(index) for index in range(1, len(task.texts) + 1)]
 
 
 def active_ids():
@@ -26,9 +26,21 @@ def schema(ids, count_bounds=True):
             "required": ["translations"], "additionalProperties": False}
 
 
+def _unique_object(pairs):
+    # Reject ambiguous objects before a duplicate ID or text field can win silently.
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise TranslationContractError("Duplicate field in structured translation response")
+    return result
+
+
+def load_response(raw):
+    return json.loads(raw, object_pairs_hook=_unique_object)
+
+
 def validate_response(raw, ids):
     try:
-        data = json.loads(raw)
+        data = load_response(raw)
         if not isinstance(data, dict) or set(data) != {"translations"}:
             raise ValueError("envelope")
         rows = data["translations"]

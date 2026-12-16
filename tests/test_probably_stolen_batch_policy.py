@@ -186,20 +186,30 @@ def test_openai_budget_only_changes_inside_probably_stolen_attempt():
         evidence.ATTEMPT.reset(token)
 
 
-def test_real_openai_handler_records_usage_without_network(tmp_path):
+def test_real_openai_handler_uses_local_ids_and_records_usage_without_network(tmp_path, monkeypatch):
+    import scripts.core.base_handler as base
+    from scripts.app_settings import GAME_PROFILES_BY_ID
     sent = []
-    from scripts.core.services.probably_stolen_entry_contract import entry_ids
-    raw = json.dumps({"translations": [{"id": entry_ids(task(tmp_path, ["好"]))[0], "text": "Gut"}]})
+    raw = '{"translations":[{"id":"2","text":"Morgen"},{"id":"1","text":"Gut"}]}'
     data = {"choices": [{"finish_reason": "stop", "message": {"content": raw}}],
             "usage": {"prompt_tokens": 12, "completion_tokens": 9, "total_tokens": 21}}
     reply = SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=raw))],
                             usage=data["usage"], model="fixture", model_dump=lambda: data)
     item = handler(lambda *args: None)
     item.get_provider_config = lambda: {"default_model": "fixture"}
+    item._build_custom_global_prompt_part = lambda context: ""
     item.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kw: sent.append(kw) or reply)))
+    monkeypatch.setattr(base.glossary_manager, "extract_relevant_terms", lambda *args: [])
     del item._call_batch_api
-    result = translate_batch(item, task(tmp_path, ["好"]))
-    assert result.translated_texts == ["Gut"]
+    del item._build_prompt
+    batch = task(tmp_path, ["好", "早"])
+    batch.file_task.game_profile = GAME_PROFILES_BY_ID["probably_stolen"]
+    batch.start_index, batch.end_index = 100, 102
+    result = translate_batch(item, batch)
+    assert result.translated_texts == ["Gut", "Morgen"]
+    assert sent[0]["messages"][-1]["content"].endswith('[{"id":"1","text":"好"},{"id":"2","text":"早"}]')
+    properties = sent[0]["response_format"]["json_schema"]["schema"]["properties"]
+    assert properties["translations"]["items"]["properties"]["id"]["enum"] == ["1", "2"]
     assert "max_completion_tokens" not in sent[0] and "max_tokens" not in sent[0]
     record = attempts(tmp_path)[0]
     assert record["usage"]["total_tokens"] == 21 and record["finish_reason"] == "stop"
@@ -275,3 +285,24 @@ def test_compact_prompt_preserves_scopes_and_semantic_tokens(tmp_path, monkeypat
     retry_prompt = item._build_prompt(batch)
     assert batch.retry_guidance in retry_prompt
     assert [row["text"] for row in json.loads(retry_prompt.split("Source JSON strings:\n")[1])] == batch.texts
+
+
+def test_previous_cache_key_preserves_paid_results_with_custom_format(tmp_path, monkeypatch):
+    import scripts.core.base_handler as base
+    from scripts.app_settings import GAME_PROFILES_BY_ID
+
+    batch = task(tmp_path, ['Say "hi"\\n[B]'])
+    batch.file_task.game_profile = GAME_PROFILES_BY_ID["probably_stolen"]
+    batch.start_index, batch.end_index = 17, 18
+    item = handler(lambda *args: pytest.fail("must reuse the previously paid result"))
+    del item._build_prompt
+    item.get_provider_config = lambda: {"prompt_prefix": "Translate carefully"}
+    item._build_custom_global_prompt_part = lambda context: ""
+    monkeypatch.setattr(base.glossary_manager, "extract_relevant_terms", lambda *args: [])
+    monkeypatch.setattr(base.prompt_manager, "get_effective_format_prompt", lambda _: "Custom rules\n{numbered_list}")
+    prompt = item._build_prompt(batch)
+    assert prompt.count('"id":"1"') == 2
+    previous_prompt = prompt.replace('"id":"1"', '"id":"e17"')
+    evidence.save_result(batch, evidence.cache_key(item, previous_prompt), ['Sag "hallo"\\n[B]'])
+
+    assert translate_batch(item, batch).translated_texts == ['Sag "hallo"\\n[B]']

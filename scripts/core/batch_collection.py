@@ -5,6 +5,8 @@ import re
 
 from scripts.core.game_adapters.registry import get_adapter
 
+COLLECTION_PARSER_VERSION = "batch-collection/v3"
+
 
 def has_translatable_source(source, adapter_id):
     if adapter_id == "surviving_mars_csv":
@@ -33,7 +35,9 @@ def collect_results(snapshot, requests, remote, target_locale, terms=None, inher
     for custom_id in counts.keys() - expected.keys():
         diagnostics.append({"code": "unknown_custom_id", "custom_id": custom_id})
     for custom_id, request in expected.items():
-        error = parse_result(by_id.get(custom_id), counts[custom_id], request["entry_ids"])
+        error = parse_request_result(by_id.get(custom_id), counts[custom_id], request)
+        if isinstance(error, dict) and error.keys() - source.keys():
+            error = "invalid_entry_mapping"
         if isinstance(error, str):
             failed.append(custom_id)
             diagnostics.append({"code": error, "custom_id": custom_id})
@@ -62,6 +66,20 @@ def collect_results(snapshot, requests, remote, target_locale, terms=None, inher
         accepted = {}  # A foreign result set cannot be partially applied.
     complete = [file["file_id"] for file in snapshot["files"] if file["selected"] and all(entry["id"] in accepted for entry in file["entries"])]
     return {"translations": accepted, "diagnostics": diagnostics, "failed_custom_ids": failed, "complete_file_ids": complete}
+
+
+def parse_request_result(result, count, request):
+    entry_ids = request["entry_ids"]
+    if "entry_labels" not in request:
+        return parse_result(result, count, entry_ids)
+    labels = request["entry_labels"]
+    # Compare by label because artifact serialization may sort object keys.
+    if labels != {str(number): entry_id for number, entry_id in enumerate(entry_ids, 1)} or len(set(entry_ids)) != len(entry_ids):
+        return "invalid_entry_mapping"
+    parsed = parse_result(result, count, labels)
+    if isinstance(parsed, str):
+        return parsed
+    return {labels[label]: translation for label, translation in parsed.items()}
 
 
 def parse_result(result, count, entry_ids):

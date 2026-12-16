@@ -9,6 +9,7 @@ from scripts.core.translation_output_contract import (
 )
 from scripts.core.services import probably_stolen_batch_policy as policy
 from scripts.core.services import probably_stolen_batch_diagnostics as evidence
+from scripts.core.services.probably_stolen_batch_prompt import cache_prompt
 from scripts.core.services.probably_stolen_entry_contract import entry_ids, schema
 from scripts.core.services import probably_stolen_partial_results as partial
 from scripts.core.translation_diagnostics import batch_scope, record as diagnostic_event
@@ -113,7 +114,7 @@ def _translate(handler, task, depth):
             "start": task.start_index, "end": task.end_index, "paid_call": False})
         task.warnings.append({"type": "input_budget_exceeded", "diagnostic_path": path})
         return None
-    key = evidence.cache_key(handler, prompt)
+    key = evidence.cache_key(handler, cache_prompt(task, prompt))
     cached = evidence.cached_result(task, key)
     if cached is not None:
         diagnostic_event("events", "batch_cached_result_reused", start=task.start_index, end=task.end_index)

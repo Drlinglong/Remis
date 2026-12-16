@@ -302,6 +302,10 @@ async def test_retry_plan_merges_prior_successes_with_failed_request_results(bat
     assert len(first["collection"]["failed_custom_ids"]) == 1
     retry_plan = await service.retry_plan(job["id"], first["collection"]["failed_custom_ids"])
     assert retry_plan["entry_count"] == 1
+    original = service.artifacts.get(plan["requests_artifact"])[1]
+    retried_request, = service.artifacts.get(retry_plan["requests_artifact"])
+    assert retried_request["entry_labels"] == {"1": original["entry_ids"][0]}
+    assert retried_request["body"] == original["body"]
 
     retry_job = await service.start(start_request(retry_plan["id"], "retry-request"))
     retried = await service.collect(retry_job["id"])

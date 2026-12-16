@@ -67,11 +67,28 @@ def test_duplicate_and_missing_ids_do_not_discard_unambiguous_rows(tmp_path):
         calls.append(texts)
         if len(calls) == 1:
             return json.dumps({"translations": [
-                {"id": "e0", "text": "A"}, {"id": "e1", "text": "Wrong"},
-                {"id": "e1", "text": "Ambiguous"}, {"id": "outside", "text": "Ignore"}]})
+                {"id": "2", "text": "Wrong"}, {"id": "2", "text": "Ambiguous"},
+                {"id": "outside", "text": "Ignore"}, {"id": "1", "text": "A"}]})
         return response(["B", "C"])
     result = translate_batch(handler(call), task(tmp_path, ["a", "b", "c"]))
     assert result.translated_texts == ["A", "B", "C"] and calls == [["a", "b", "c"], ["b", "c"]]
+
+
+def test_numeric_legacy_and_padded_ids_are_not_coerced(tmp_path):
+    from scripts.core.services.probably_stolen_partial_results import validate_entries
+
+    raw = ('{"translations":[{"id":1,"text":"Wrong"},{"id":"e0","text":"Wrong"},'
+           '{"id":"03","text":"Wrong"},{"id":"2","text":"Right"}]}')
+    assert validate_entries(raw, task(tmp_path, ["a", "b", "c"]), {}) == [None, "Right", None]
+
+
+def test_duplicate_json_id_fields_are_not_collapsed(tmp_path):
+    from scripts.core.services.probably_stolen_partial_results import validate_entries
+    from scripts.core.translation_output_contract import TranslationContractError
+
+    raw = '{"translations":[{"id":"2","id":"1","text":"Wrong"},{"id":"2","text":"Right"}]}'
+    with pytest.raises(TranslationContractError, match="Duplicate field"):
+        validate_entries(raw, task(tmp_path, ["a", "b"]), {})
 
 
 def test_changed_prompt_does_not_reuse_partial_results(tmp_path):

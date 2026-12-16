@@ -3,6 +3,9 @@ import json
 import httpx
 import pytest
 
+from scripts.core.batch_artifacts import BatchArtifacts
+from scripts.core.batch_collection import parse_request_result
+from scripts.core.batch_prompts import build_requests
 from scripts.core.batch_repository import BatchConflict
 from scripts.core.immediate_trial_service import ImmediateTrialService
 from scripts.core.openai_batch_transport import OpenAIBatchTransport, normalize_response, responses_body
@@ -25,6 +28,42 @@ def test_responses_conversion_preserves_semantic_tokens_and_explicit_pro_mode():
     assert native["reasoning"] == {"mode": "pro", "effort": "medium"}
     assert native["text"]["format"]["type"] == "json_schema"
     assert "max_output_tokens" not in native
+
+
+def test_request_local_ids_preserve_exact_source_and_restore_persisted_ids(tmp_path):
+    source = '<em>Résumé</em> "$COUNT$" [scope.name]\nNext\\nLine'
+    entries = [
+        {"id": f"persistent-{number}", "key": f"original.key.{number}", "source": source,
+         "original_text": source + " " if number == 2 else source, "context": f"file.yml:{number} note"}
+        for number in range(1, 12)
+    ]
+    settings = {"group_size": 10, "max_group_chars": 10000, "target_locale": "zh-TW", "style_guide": ""}
+    requests = build_requests("plan", {"files": [{"selected": True, "entries": entries}]}, settings, [])
+    artifacts = BatchArtifacts(tmp_path)
+    first, second = artifacts.get(artifacts.put(requests))
+    native = responses_body(first["body"], "gpt-6-luna")
+    prompt = native["input"][1]["content"]
+    data = json.loads(prompt)
+    assert prompt == json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    model_entries = data["entries"]
+    labels = [str(number) for number in range(1, 11)]
+    assert [entry["id"] for entry in model_entries] == labels
+    assert model_entries[0] == {key: value for key, value in {**entries[0], "id": "1"}.items() if key != "original_text"}
+    assert model_entries[1] == {**entries[1], "id": "2"}
+    assert all(entry["id"] not in prompt for entry in entries)
+    schema = native["text"]["format"]["schema"]["properties"]["translations"]
+    assert schema["required"] == labels
+    assert set(schema["properties"]) == set(labels)
+    assert second["entry_labels"] == {"1": "persistent-11"}
+    assert entries[0]["original_text"] == source
+
+    translations = {label: f"translation-{label}" for label in reversed(labels)}
+    result = {"response": {"status_code": 200,
+        "body": normalize_response(response(json.dumps({"translations": translations})))}}
+    expected = {f"persistent-{label}": translation for label, translation in translations.items()}
+    assert parse_request_result(result, 1, first) == expected
+    first["entry_labels"]["1"], first["entry_labels"]["2"] = first["entry_labels"]["2"], first["entry_labels"]["1"]
+    assert parse_request_result(result, 1, first) == "invalid_entry_mapping"
 
 
 @pytest.mark.asyncio
@@ -140,6 +179,34 @@ async def test_immediate_native_trial_is_idempotent_and_retains_validation_resul
 
 
 @pytest.mark.asyncio
+async def test_immediate_retry_restores_entry_ids_and_merges_first_success(batch_environment):
+    class FailSecondCall(FakeNativeTransport):
+        async def complete(self, body):
+            self.failure = len(self.calls) == 1
+            return await super().complete(body)
+
+    service = batch_environment["service"]()
+    service.native_transport = FailSecondCall()
+    plan = await service.plan(BatchPlanRequest(project_id="project-mars", file_ids=["source-1"],
+        api_provider="openai", execution_mode="immediate", model="gpt-6-luna", target_locale="zh-TW",
+        game_language_slot="Schinese", translation_context_mode="none", group_size=1))
+    trial = ImmediateTrialService(service)
+    job = await service.start(BatchStartRequest(plan_id=plan["id"], idempotency_key="native-first", approved=True))
+    await trial.run(job["id"])
+    first = service.artifacts.get(service.get(job["id"])["collection_artifact"])
+    assert len(first["translations"]) == len(first["failed_custom_ids"]) == 1
+
+    retry = await service.retry_plan(job["id"], first["failed_custom_ids"])
+    retry_job = await service.start(BatchStartRequest(plan_id=retry["id"], idempotency_key="native-retry", approved=True))
+    await trial.run(retry_job["id"])
+    final = service.artifacts.get(service.get(retry_job["id"])["collection_artifact"])
+    source = service.artifacts.get(plan["source_artifact"])["files"][0]["entries"]
+    assert final["translations"] == {entry["id"]: "火星译文" + entry["key"] for entry in source}
+    assert final["diagnostics"] == []
+    assert final["complete_file_ids"] == ["source-1"]
+
+
+@pytest.mark.asyncio
 async def test_native_batch_retrieval_after_service_restart_preserves_ids_and_never_resubmits(batch_environment):
     service = batch_environment["service"]()
     native = FakeNativeTransport()
@@ -155,8 +222,10 @@ async def test_native_batch_retrieval_after_service_restart_preserves_ids_and_ne
     persisted = restarted.get(submitted["id"])
     assert persisted["remote_id"] == submitted["remote_id"]
     collected = await restarted.collect(submitted["id"])
-    assert len(collected["collection"]["translations"]) == 2
+    source = restarted.artifacts.get(plan["source_artifact"])["files"][0]["entries"]
+    assert collected["collection"]["translations"] == {entry["id"]: "火星译文" + entry["key"] for entry in source}
     assert not collected["collection"]["diagnostics"]
+    assert set(native.batch_payload["requests"][0]) == {"custom_id", "body"}
     replay = await restarted.start(request)
     assert replay["id"] == submitted["id"]
     assert len(native.calls) == 1
