@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 
 VENDOR = Path(__file__).resolve().parents[2] / "tools" / "remis_fpk"
@@ -51,6 +52,36 @@ def check_hashes(expected: dict, actual: dict, label: str) -> None:
         raise ValueError(f"{label} differs: {', '.join(changed)}. Review upstream and run --source PATH --update.")
 
 
+def committed_files(source: Path, revision: str) -> dict[str, str]:
+    if set(git(source, "ls-tree", "-r", "--name-only", f"{revision}:{PACKAGE}").splitlines()) != set(SHARED):
+        raise ValueError("Upstream package layout changed. Review the shared file list.")
+    # Import the pinned Git objects, independent of checkout filters and line endings.
+    return {
+        name: subprocess.check_output(
+            ["git", "-C", str(source), "show", f"{revision}:{PACKAGE}/{name}"],
+            encoding="utf-8",
+        )
+        for name in SHARED
+    }
+
+
+def verify_remote(vendor: Path, latest: bool) -> str:
+    """Fetch objects into an isolated bare repository without checking out upstream code."""
+    pinned = sync(vendor)
+    origin = "https://github.com/Drlinglong/remis-fpk.git"
+    with tempfile.TemporaryDirectory() as tmp:
+        repo = Path(tmp)
+        git(repo, "init", "--bare", "--quiet")
+        for ref in ([pinned, "refs/heads/main"] if latest else [pinned]):
+            git(repo, "fetch", "--no-tags", "--depth=1", origin, ref)
+            revision = git(repo, "rev-parse", "FETCH_HEAD")
+            if ref == pinned and revision != pinned:
+                raise ValueError("Fetched commit does not match the pin")
+            check_hashes(hashes(read_files(vendor)), hashes(committed_files(repo, revision)),
+                         f"Upstream {revision}")
+    return pinned
+
+
 def sync(vendor: Path, source: Path | None = None, update: bool = False,
          latest: bool = False) -> str:
     check_layout(vendor, local=True)
@@ -74,16 +105,7 @@ def sync(vendor: Path, source: Path | None = None, update: bool = False,
     check_layout(package)
     if git(source, "status", "--porcelain", "--", PACKAGE):
         raise ValueError("Commit standalone package changes before synchronizing")
-    if set(git(source, "ls-tree", "-r", "--name-only", f"{revision}:{PACKAGE}").splitlines()) != set(SHARED):
-        raise ValueError("Upstream package layout changed. Review the shared file list.")
-    # Import the pinned Git objects, independent of checkout filters and line endings.
-    files = {
-        name: subprocess.check_output(
-            ["git", "-C", str(source), "show", f"{revision}:{PACKAGE}/{name}"],
-            encoding="utf-8",
-        )
-        for name in SHARED
-    }
+    files = committed_files(source, revision)
     if not update:
         check_hashes(current, hashes(files), f"Upstream {revision}")
         if not latest and pinned["commit"] != revision:
@@ -99,13 +121,20 @@ def sync(vendor: Path, source: Path | None = None, update: bool = False,
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", type=Path, help="Local checkout of Drlinglong/remis-fpk")
+    sources = parser.add_mutually_exclusive_group()
+    sources.add_argument("--remote", action="store_true", help="Verify against GitHub without checkout")
+    sources.add_argument("--source", type=Path, help="Local checkout of Drlinglong/remis-fpk")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--update", action="store_true", help="Import the checked-out revision")
     modes.add_argument("--latest", action="store_true", help="Compare content, ignoring unrelated commits")
     args = parser.parse_args()
+    if args.remote and args.update:
+        parser.error("--update requires a reviewed local checkout")
     try:
-        revision = sync(VENDOR, args.source, args.update, args.latest)
+        if args.remote:
+            revision = verify_remote(VENDOR, args.latest)
+        else:
+            revision = sync(VENDOR, args.source, args.update, args.latest)
     except (ValueError, OSError, subprocess.CalledProcessError, KeyError, TypeError) as error:
         print(f"FLPK sync failed: {error}", file=sys.stderr)
         return 1

@@ -28,26 +28,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Verify bundled files and read the pinned commit
-        id: pin
-        run: |
-          python3 scripts/developer_tools/sync_remis_fpk.py
-          python3 -c 'import json; print("sha=" + json.load(open("tools/remis_fpk/upstream.json", encoding="utf-8"))["commit"])' >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v7
-        with:
-          repository: Drlinglong/remis-fpk
-          ref: ${{ steps.pin.outputs.sha }}
-          path: upstream-fpk
-          persist-credentials: false
-      - name: Compare against the exact upstream commit
-        run: python3 scripts/developer_tools/sync_remis_fpk.py --source upstream-fpk
-      - uses: actions/checkout@v7
+      - name: Verify the pinned package against GitHub
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: python3 scripts/developer_tools/sync_remis_fpk.py --remote
+      - name: Verify the pin and check for new upstream package changes
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        with:
-          repository: Drlinglong/remis-fpk
-          ref: main
-          path: latest-fpk
-          persist-credentials: false
-      - name: Detect new upstream package changes
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: python3 scripts/developer_tools/sync_remis_fpk.py --source latest-fpk --latest
+        run: python3 scripts/developer_tools/sync_remis_fpk.py --remote --latest
