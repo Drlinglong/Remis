@@ -1,0 +1,11 @@
+{
+  "commit": "c026ded9afc57d83d966a7a10755ee7ff032e979",
+  "sha256": {
+    "FORMAT.md": "8580b5ce828eb0b5912f0f1252d3451bb414915d17fc5bd94c6971801f4edfcf",
+    "LICENSE": "8486a10c4393cee1c25392769ddd3b2d6c242d6ec7928e1414efff7dfb2f07ef",
+    "__init__.py": "71958f8b965a65d1df6c349d3fac9150e8d780cf5bda0dc22a39beb069d141ab",
+    "__main__.py": "aedf711076c34c06f461ac2a3b5fa60b788a0f2b5dc40b9629df31ebe9f20f03",
+    "extraction.py": "175902d538adae2c54673b95fe55ce358301d74d7d298591c67c92ec71ea7215",
+    "reader.py": "7a2cf35fbf0ecf561dab77bf5c8263c7505856de4390efdbd09294f320334fd2"
+  }
+}
