@@ -17,7 +17,10 @@ class ArchiveError(ValueError):
 
 @dataclass(frozen=True)
 class ArchiveLimits:
-    """Resource limits applied before allocating or decompressing archive data."""
+    """Resource limits applied before allocating or decompressing archive data.
+
+    Set file_bytes to None to rely on the archive-wide and codec limits.
+    """
 
     archive_bytes: int = 128 * 1024 * 1024
     index_bytes: int = 8 * 1024 * 1024
@@ -35,7 +38,7 @@ _RAW_FILE = 0x10
 _ZSTD_FILE = 0x30
 _ZSTD_MAGIC = b"ZSTD"
 _ZSTD_FRAME_MAGIC = b"\x28\xb5\x2f\xfd"
-_BLOCK_BYTES = 1024
+_SUPPORTED_BLOCK_BYTES = frozenset((1024, 256 * 1024))
 
 
 def _is_link_or_reparse(path: Path) -> bool:
@@ -127,17 +130,19 @@ def _decode_payload(data: bytes, entry: dict[str, Any], index_end: int,
     if (size < 0 or (limits.file_bytes is not None and size > limits.file_bytes)
             or offset < index_end or offset > len(data) or size > len(data) - offset):
         raise ArchiveError(f"file payload is outside supported bounds: {entry['path']}")
-    if entry["kind"] == "raw" and size > remaining_output_bytes:
-        raise ArchiveError("total extracted bytes exceed configured limit")
-    payload = data[offset:offset + size]
     if entry["kind"] == "raw":
-        return payload
+        if size > remaining_output_bytes:
+            raise ArchiveError("total extracted bytes exceed configured limit")
+        return data[offset:offset + size]
+    if size == 0:
+        raise ArchiveError(f"only raw file payloads may be empty: {entry['path']}")
+    payload = data[offset:offset + size]
     if len(payload) < 16 or payload[:4] != _ZSTD_MAGIC:
         raise ArchiveError(f"invalid Zstandard container header: {entry['path']}")
     raw_size, block_size, chunk_table_offset = struct.unpack_from("<III", payload, 4)
     if (raw_size <= 0 or raw_size > remaining_output_bytes
             or (limits.file_bytes is not None and raw_size > limits.file_bytes)
-            or block_size != _BLOCK_BYTES):
+            or block_size not in _SUPPORTED_BLOCK_BYTES):
         raise ArchiveError(f"unsupported decompressed size or block size: {entry['path']}")
     chunk_count = (raw_size + block_size - 1) // block_size
     expected_table = 12 + 4 * chunk_count
@@ -215,7 +220,7 @@ def _load(path: Path, limits: ArchiveLimits) -> tuple[bytes, list[dict[str, Any]
         raise ArchiveError("index area extends beyond archive")
     entries = _parse_index(data, 0, root_size, index_end, limits)
     ranges = sorted((entry["offset"], entry["offset"] + entry["size"], entry["path"])
-                    for entry in entries if entry["kind"] != "directory")
+                    for entry in entries if entry["kind"] != "directory" and entry["size"] > 0)
     for previous, current in zip(ranges, ranges[1:]):
         if current[0] < previous[1]:
             raise ArchiveError(f"file payloads overlap: {previous[2]} and {current[2]}")

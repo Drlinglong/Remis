@@ -69,6 +69,11 @@ change, subject to the user's development scope.
 
 ## Repository workflow
 
+- Maintain the FLPK reader in [remis-fpk](https://github.com/Drlinglong/remis-fpk).
+  Check the latest upstream package before investigating a new archive profile.
+  Follow [the sync instructions](tools/remis_fpk/README.md#updating-the-bundled-reader)
+  to import reviewed commits. Keep Remis integration tests here.
+
 - Backend: Python FastAPI under `scripts/`.
 - Desktop frontend: React/Tauri under `scripts/react-ui/`.
 - Product website: React/Vite under `website/`. Before changing GitHub Pages,

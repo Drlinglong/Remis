@@ -1,0 +1,36 @@
+name: Remis FPK sync
+
+on:
+  pull_request:
+    paths:
+      - tools/remis_fpk/**
+      - scripts/developer_tools/sync_remis_fpk.py
+      - tests/test_sync_remis_fpk.py
+      - .github/workflows/remis-fpk.yml
+  push:
+    branches: [main]
+    paths:
+      - tools/remis_fpk/**
+      - scripts/developer_tools/sync_remis_fpk.py
+      - .github/workflows/remis-fpk.yml
+  schedule:
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Verify the pinned package against GitHub
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: python3 scripts/developer_tools/sync_remis_fpk.py --remote
+      - name: Verify the pin and check for new upstream package changes
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: python3 scripts/developer_tools/sync_remis_fpk.py --remote --latest
