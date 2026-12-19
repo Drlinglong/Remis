@@ -1,5 +1,6 @@
 """Compact Probably Stolen instructions with intact source values and glossary scopes."""
 import json
+from scripts.core.prompts.glossary import APPLICABILITY, suggestion_only
 from scripts.core.game_adapters.probably_stolen_syntax import SYNTAX_INSTRUCTIONS
 from scripts.core.services.probably_stolen_entry_contract import entry_ids
 from scripts.core.services.probably_stolen_terminology import constraints
@@ -66,11 +67,11 @@ def build_prompt(handler, task):
             item["scope"] = remarks
         if variants:
             item["variants"] = variants
-        item["match"] = term.get("match_type", "unknown")
+        if suggestion_only(term):
+            item["usage"] = "suggestion only"
         references.append(item)
     if references:
-        instructions += ("Use glossary targets when their scope matches; fuzzy matches are suggestions. "
-                         "Resolve ambiguity from context.\nGlossary: " +
+        instructions += (APPLICABILITY + "\nGlossary: " +
                          json.dumps(references, ensure_ascii=False, separators=(",", ":")) + "\n")
     if task.terminology_constraints:
         instructions += ("Required terminology: use one listed target whenever the source phrase occurs, "

@@ -80,14 +80,20 @@ SQLite 当前主要表：
 - 缩写；
 - 部分或模糊匹配。
 
-匹配结果由 `create_dynamic_glossary_prompt()` 注入翻译提示词。当前提示词已经表达：
+检索按批次召回候选，精确命中也可能只是拼接文本中的子串。内部保留 `match_type` 和
+`confidence` 用于筛选、排序和去重。不得把检索标签（如 `[EXACT]`）或分数作为义项
+适用性的证据传给模型。
 
-- 备注是适用条件；
-- 上下文与备注冲突时不要强制采用词典目标；
-- 无备注的多义词仍优先看上下文；
-- 语音和模糊匹配只是参考。
+普通批译和单条翻译通过 `create_dynamic_glossary_prompt()` 注入，深空当铺专用批译使用
+紧凑 JSON。两者共用 `scripts/core/prompts/glossary.py` 的适用规则。
 
-这与产品决定一致。`docs/zh/developer/translation_quality_benchmark.md` 的 `silo`／
+- 同批同词也须逐处结合源文、项目语境和备注判断。备注限定范围，无备注仍需消歧。
+- 义项适用时高度优先采用项目译法并保持专名一致。不适用时按本处含义翻译。
+- 部分、模糊和语音命中仅作建议。保留变体和备注。深空当铺显式配置的
+  `literal_targets` 仍由独立规则校验，普通命中不能产生这种硬约束。
+
+`tests/core/test_glossary_applicability.py` 检查模型可见提示和同批异义输入。
+`docs/zh/developer/translation_quality_benchmark.md` 的 `silo`／
 `missile silo` 最小对照是当前关键质量门禁。
 
 词典保存成功只代表数据库写入成功。翻译是否遵循词典需由提示词注入测试和真实模型

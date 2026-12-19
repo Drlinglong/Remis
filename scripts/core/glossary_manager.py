@@ -1449,48 +1449,9 @@ class GlossaryManager:
         }
 
     def create_dynamic_glossary_prompt(self, relevant_terms: List[Dict], source_lang: str, target_lang: str) -> str:
-        if not relevant_terms:
-            return ""
-        prompt_lines = [
-            "🔍 CONTEXT-AWARE GLOSSARY INSTRUCTIONS - HIGH PRIORITY 🔍",
-            "The following entries are terminology candidates for this batch.",
-            "Remarks define when a glossary translation applies; they are applicability conditions, not optional notes.",
-            "",
-            "Glossary Reference:"
-        ]
-        for term in relevant_terms:
-            source = term['translations'][source_lang]
-            target = term['translations'][target_lang]
-            metadata = term.get('metadata', {})
-            remarks = metadata.get('remarks', '')
-            variants = term.get('variants', {}).get(source_lang, [])
-            match_type = term.get('match_type', 'unknown')
-            confidence = term.get('confidence', 1.0)
-            
-            match_info = f"[{match_type.upper()}]"
-            if confidence < 1.0:
-                 match_info += f" (confidence: {confidence:.1f})"
-            
-            prompt_lines.append(f"• {match_info} '{source}' → '{target}'")
-            if variants:
-                variant_list = ", ".join([f"'{v}'" for v in variants])
-                prompt_lines.append(f"  Variants: {variant_list}")
-            if remarks:
-                 prompt_lines.append(f"  Remarks: {remarks}")
-                 prompt_lines.append(
-                     "  Scope: use the target translation only when the source context matches these Remarks."
-                 )
+        from scripts.core.prompts.glossary import render_glossary
 
-        prompt_lines.extend([
-            "",
-            "Translation Requirements:",
-            "1. When an entry has Remarks, use its target translation only when the source context matches those Remarks.",
-            "2. If the context conflicts with the Remarks, choose the contextually correct translation instead of forcing the glossary target.",
-            "3. When Remarks are absent, use exact unambiguous matches consistently; for polysemy or ambiguity, prefer the surrounding source context.",
-            "4. Treat phonetic or fuzzy matches as references, not mandatory replacements.",
-            "5. Do not add explanations to the translation output; preserve the required response format."
-        ])
-        return "\n".join(prompt_lines)
+        return render_glossary(relevant_terms, source_lang, target_lang)
 
     def _check_partial_match(self, source_term: str, text: str, source_lang: str) -> Optional[Dict]:
         if len(source_term) > 3 and source_term.lower() in text:
