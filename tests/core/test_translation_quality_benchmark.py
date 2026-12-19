@@ -2,6 +2,7 @@ import json
 import sys
 from pathlib import Path
 
+from tests.glossary_prompt_assertions import preferred_count
 from scripts.app_settings import PROJECT_ROOT, config_manager
 from scripts.core.prompt_manager import prompt_manager
 from scripts.developer_tools.evaluate_translation_quality import (
@@ -169,14 +170,14 @@ def test_contextual_glossary_case_uses_production_injection_and_restores_state()
     try:
         prompt = build_translation_prompt(case, handler, task)
 
-        assert "'France' → '法兰西'" in prompt
-        assert "'Texas' → '得克萨斯'" in prompt
-        assert "'silo' → '发射井'" in prompt
-        assert "'prestige goods' → '名贵商品'" in prompt
+        assert preferred_count(prompt, "France", "法兰西")
+        assert preferred_count(prompt, "Texas", "得克萨斯")
+        assert preferred_count(prompt, "silo", "发射井")
+        assert preferred_count(prompt, "prestige goods", "名贵商品")
         assert "仅用于军事领域" in prompt
         assert "不应拆分或译为‘威望良好’" in prompt
-        assert "Remarks define when a glossary translation applies" in prompt
-        assert "only when the source context matches those Remarks" in prompt
+        assert "Applies when:" in prompt
+        assert "Otherwise: Do not use this target." in prompt
         assert "must be translated strictly according to the glossary" not in prompt
         assert glossary_manager.in_memory_glossary is previous
     finally:

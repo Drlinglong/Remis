@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 import pytest
 
+from tests.glossary_prompt_assertions import preferred_count
 from scripts.core.db_migrations import migrate_main_database
 from scripts.core.repositories.model_arena_repository import ModelArenaRepository
 from scripts.core.services.model_arena_service import ModelArenaService
@@ -260,8 +261,8 @@ def test_anonymous_vote_complete_reveal_and_safe_export(arena_client):
         draft["contestants"][1]["config_snapshot"],
     ]
     assert sum(handler.calls for handler in handlers) == 2
-    assert all("'Argentum-9' → '秘银-9'" in handler.prompts[0] for handler in handlers)
-    assert all("'Court' → '宫廷'" in handler.prompts[0] for handler in handlers)
+    assert all(preferred_count(handler.prompts[0], "Argentum-9", "秘银-9") for handler in handlers)
+    assert all(preferred_count(handler.prompts[0], "Court", "宫廷") for handler in handlers)
 
     judging = client.get(f"/api/model-arena/runs/{run_id}").json()
     assert judging["status"] == "voting", [

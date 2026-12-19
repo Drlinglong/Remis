@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from tests.glossary_prompt_assertions import preferred_count
 from scripts.core.api_handler import get_handler
 from scripts.developer_tools.evaluate_key_context_factorial import (
     ARMS,
@@ -39,6 +40,6 @@ def test_shared_lexical_control_is_identical_and_visible_to_every_arm():
         for arm_id in ("A", "B", "C", "D", "E")
     }
 
-    assert all("'American' → '美利坚'" in prompt for prompt in prompts.values())
-    assert all("'British' → '不列颠'" in prompt for prompt in prompts.values())
-    assert len({prompt.count("'American' → '美利坚'") for prompt in prompts.values()}) == 1
+    assert all(preferred_count(prompt, "American", "美利坚") for prompt in prompts.values())
+    assert all(preferred_count(prompt, "British", "不列颠") for prompt in prompts.values())
+    assert len({preferred_count(prompt, "American", "美利坚") for prompt in prompts.values()}) == 1

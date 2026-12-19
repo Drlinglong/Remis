@@ -1,4 +1,5 @@
 """Offline checks of model-visible instructions, without provider initialization."""
+import json
 import logging
 from types import SimpleNamespace
 
@@ -69,7 +70,9 @@ def test_weak_hits_remain_suggestions(local, monkeypatch, game, kind):
     terms[0].update(match_type=kind, confidence=0.7)
     monkeypatch.setattr(base.glossary_manager, "extract_relevant_terms", lambda *args: terms)
     prompt = build(local, game, [SEA])
-    assert "suggestion only" in prompt and "港口" in prompt
+    assert "suggestion only" in prompt.replace("_", " ") and "港口" in prompt
+    assert prompt.index("Maritime facilities only") < prompt.index("港口")
+    assert "only then prefer" not in prompt.lower().replace("_", " ")
     assert "confidence" not in prompt and terms[0]["confidence"] == 0.7
 
 
@@ -85,5 +88,30 @@ def test_variant_keeps_project_name_without_remarks(local, game):
     assert terms[0]["match_type"] == "variant"
     prompt = build(local, game, [text])
     assert "流光航运" in prompt and "proper names" in prompt
-    assert "without remarks" in prompt and "suggestion only" not in prompt
+    assert "without remarks" in prompt and "suggestion only" not in prompt.replace("_", " ")
     assert "[VARIANT]" not in prompt and "confidence" not in prompt
+
+
+@pytest.mark.parametrize("game", ["single", "victoria3", "probably_stolen"])
+def test_condition_precedes_its_own_target_in_mixed_batch(local, game):
+    texts = [SEA, NET, NAME]
+    prompt = build(local, game, [" ".join(texts)] if game == "single" else texts)
+    assert "'port' →" not in prompt
+    assert prompt.count("港口") == 1
+    if game == "probably_stolen":
+        entries = json.loads(prompt.split("\nGlossary: ")[1].splitlines()[0])
+        by_source = {item["source"]: item for item in entries}
+        scoped = by_source["port"]
+        assert list(scoped) == ["source", "applies_when", "only_then_prefer", "otherwise"]
+        assert scoped["applies_when"] == "Maritime facilities only"
+        assert scoped["only_then_prefer"] == "港口"
+        assert "Do not use this target" in scoped["otherwise"]
+        assert by_source["Lumenwake"]["prefer_for_this_sense"] == "流光航运"
+    else:
+        assert (
+            "• Source: 'port'\n"
+            "  Applies when: Maritime facilities only\n"
+            "  Only then prefer: '港口'\n"
+            "  Otherwise: Do not use this target. Translate by sense."
+        ) in prompt
+        assert "Prefer for this sense: '流光航运'" in prompt

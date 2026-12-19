@@ -1,6 +1,6 @@
 """Compact Probably Stolen instructions with intact source values and glossary scopes."""
 import json
-from scripts.core.prompts.glossary import APPLICABILITY, suggestion_only
+from scripts.core.prompts.glossary import APPLICABILITY, glossary_entry
 from scripts.core.game_adapters.probably_stolen_syntax import SYNTAX_INSTRUCTIONS
 from scripts.core.services.probably_stolen_entry_contract import entry_ids
 from scripts.core.services.probably_stolen_terminology import constraints
@@ -57,19 +57,7 @@ def build_prompt(handler, task):
     instructions += handler._build_custom_global_prompt_part(file.mod_context, custom_prompt=custom_prompt)
     terms = glossary_manager.extract_relevant_terms(task.texts, source["code"], target["code"])
     task.terminology_constraints = constraints(terms, source["code"], target["code"])
-    references = []
-    for term in terms:
-        translations = term.get("translations", {})
-        item = {"source": translations.get(source["code"]), "target": translations.get(target["code"])}
-        remarks = term.get("metadata", {}).get("remarks")
-        variants = term.get("variants", {}).get(source["code"])
-        if remarks:
-            item["scope"] = remarks
-        if variants:
-            item["variants"] = variants
-        if suggestion_only(term):
-            item["usage"] = "suggestion only"
-        references.append(item)
+    references = [glossary_entry(term, source["code"], target["code"]) for term in terms]
     if references:
         instructions += (APPLICABILITY + "\nGlossary: " +
                          json.dumps(references, ensure_ascii=False, separators=(",", ":")) + "\n")
