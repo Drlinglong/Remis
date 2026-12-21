@@ -29,7 +29,7 @@ def _handler(model, *, reasoning_effort=None, custom_parameters=None):
         chat=SimpleNamespace(completions=completions)
     )
     reasoning_models = {}
-    if model in {"gpt-6-astra", "gpt-6-sol", "gpt-6-luna"}:
+    if model in {"gpt-6-astra", "gpt-6-sol", "gpt-6-luna", "gpt-6.2-sol"}:
         reasoning_models[model] = {
             "presets": {
                 "none": {"reasoning_effort": "none"},
@@ -54,6 +54,26 @@ def _handler(model, *, reasoning_effort=None, custom_parameters=None):
     handler.get_provider_config = lambda: config
     handler._record_model_response = lambda response: None
     return handler, completions
+
+
+@pytest.mark.parametrize("structured", [False, True])
+@pytest.mark.parametrize("budget", [None, 8192])
+def test_translation_only_sends_explicit_output_budget(structured, budget):
+    custom = {} if budget is None else {"max_completion_tokens": budget}
+    handler, completions = _handler(
+        "gpt-6.2-sol", reasoning_effort="medium", custom_parameters=custom,
+    )
+    if structured:
+        handler._call_schema_batch_api(handler.client, "Translate", 40)
+    else:
+        handler._call_api(handler.client, "Translate")
+
+    request = completions.kwargs
+    extra = request.get("extra_body", {})
+    assert extra["reasoning_effort"] == "medium"
+    limits = {"max_completion_tokens", "max_tokens", "max_output_tokens"}
+    actual = [(key, body[key]) for body in (request, extra) for key in limits if key in body]
+    assert actual == list(custom.items())
 
 
 @pytest.mark.parametrize("chat", [False, True])

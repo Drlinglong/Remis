@@ -1,6 +1,6 @@
 # scripts/core/openai_handler.py
 from openai import OpenAI
-from scripts.core.services.probably_stolen_batch_diagnostics import completion_budget, apply_request_budget
+from scripts.core.services.probably_stolen_batch_diagnostics import apply_request_budget
 
 from scripts.app_settings import get_api_key
 from scripts.core.base_handler import BaseApiHandler
@@ -59,7 +59,6 @@ class OpenAIHandler(BaseApiHandler):
                     {"role": "system", "content": "You are a professional translator for game mods."},
                     {"role": "user", "content": prompt}
                 ],
-                "max_completion_tokens": completion_budget(4000),
             }
             response = chat_completion(
                 client, self.provider_name,
@@ -79,7 +78,6 @@ class OpenAIHandler(BaseApiHandler):
                 {"role": "system", "content": BATCH_ENVELOPE_SYSTEM_PROMPT},
                 {"role": "user", "content": prompt},
             ],
-            "max_completion_tokens": completion_budget(4000),
             "response_format": translation_response_format(expected_count),
         }
         response = chat_completion(

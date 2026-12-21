@@ -9,11 +9,6 @@ ATTEMPT = ContextVar("probably_stolen_attempt", default=None)
 RAW_LIMIT = 16384
 
 
-def completion_budget(default):
-    attempt = ATTEMPT.get()
-    return attempt["output_budget"] if attempt is not None and attempt.get("output_budget") else default
-
-
 def apply_request_budget(request):
     attempt = ATTEMPT.get()
     if attempt is not None and attempt.get("omit_output_limit"):
