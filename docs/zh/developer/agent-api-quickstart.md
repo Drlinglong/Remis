@@ -92,3 +92,5 @@ Project Zomboid 支持 JSON 字符串映射及受限的字面量 Lua 表 TXT。R
 Agent API 对支持部署的游戏仍提供审批门控的导出，并为适用任务提供协作式取消；取消不是立即杀死进程。暂停仍不支持，因为当前 runner 没有安全的协作式暂停点。
 
 服务运行时可在 `http://127.0.0.1:1453/docs` 查看交互式 API 文档。
+
+维护者明确委托 Agent 抽检指定完成任务时，参见[已完成项目抽检](completed-project-audit.md)。
