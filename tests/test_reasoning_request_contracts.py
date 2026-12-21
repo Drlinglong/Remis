@@ -8,6 +8,7 @@ from unittest.mock import MagicMock
 
 import httpx
 import pytest
+from google import genai
 from openai import OpenAI
 
 from scripts.app_settings import API_PROVIDERS
@@ -160,7 +161,10 @@ def test_anthropic_effort_reaches_both_request_paths(model, preset):
             assert "temperature" not in body
 
 
-@pytest.mark.parametrize("model,level", [("gemini-3.6-flash", "minimal"), ("gemini-3.7-flash", "low"), ("gemini-3.8-flash", "high")])
+@pytest.mark.parametrize("model,level", [
+    ("gemini-3.6-flash", "minimal"),
+    ("gemini-3.8-flash", "high"),
+])
 def test_gemini_messages_use_frozen_model_and_matching_thinking_config(model, level):
     handler = make_handler("gemini", model, level)
     handler.client = MagicMock()
@@ -171,8 +175,25 @@ def test_gemini_messages_use_frozen_model_and_matching_thinking_config(model, le
     assert request["config"].thinking_config.thinking_level.lower() == level
 
 
-def test_gemini_37_no_longer_sends_unsupported_minimal():
-    config = make_handler("gemini", "gemini-3.7-flash", "minimal").get_provider_config()
+@pytest.mark.parametrize("level", ["minimal", "low", "medium", "high", "xhigh"])
+def test_gemini_helium_serializes_each_thinking_level(level):
+    def respond(request):
+        assert request.url.path.endswith("/gemini-helium:generateContent")
+        config = json.loads(request.content)["generationConfig"]["thinkingConfig"]
+        if level == "xhigh":
+            assert config == {"thinkingLevel": "XHIGH"}
+        else:
+            assert (config.get("thinkingLevel") or config["thinking_level"]) == level.upper()
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": "done"}]}}]})
+
+    handler = make_handler("gemini", "gemini-helium", level)
+    with httpx.Client(transport=httpx.MockTransport(respond)) as transport:
+        with genai.Client(api_key="offline-test-value", http_options={"httpx_client": transport}) as client:
+            assert handler._call_api(client, "Translate") == "done"
+
+
+def test_gemini_38_does_not_send_unsupported_minimal():
+    config = make_handler("gemini", "gemini-3.8-flash", "minimal").get_provider_config()
     resolution = resolve_reasoning_parameters(config)
     assert "minimal" not in resolution.available_presets
     assert resolution.parameters == {"thinking_config": {"thinking_level": "medium"}}
@@ -315,7 +336,8 @@ def test_help_model_construction_retains_native_reasoning(provider_id, model, ke
 @pytest.mark.parametrize("provider_id,model", [
     ("modelscope", "deepseek-ai/DeepSeek-V4.1-Flash"),
     ("modelscope", "deepseek-ai/DeepSeek-V4-Pro-0813"),
-    ("nvidia", "deepseek-ai/deepseek-v4.1-flash"),
+    ("modelscope", "deepseek-ai/DeepSeek-V4.1-Flash-1214"),
+    ("openrouter", "deepseek/deepseek-v4.1-flash-1214"),
 ])
 def test_migrated_gateway_models_do_not_inherit_old_reasoning_contracts(provider_id, model):
     captured = []

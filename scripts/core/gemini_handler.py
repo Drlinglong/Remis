@@ -5,6 +5,7 @@ from google import genai
 from google.genai import types
 
 from scripts.core.base_handler import BaseApiHandler
+from scripts.core.gemini_request_config import gemini_sdk_config
 from scripts.core.translation_diagnostic_capture import provider_request
 from scripts.core.translation_diagnostics import record
 from scripts.core.translation_output_contract import (
@@ -15,6 +16,8 @@ class GeminiHandler(BaseApiHandler):
     """Gemini API Handler子类"""
 
     def _generate_content(self, client: Any, **kwargs):
+        if kwargs.get("config"):
+            kwargs["config"] = types.GenerateContentConfig(**gemini_sdk_config(kwargs["config"]))
         try:
             return self._send_generate_content(client, kwargs, http_options={'timeout': 300})
         except TypeError as exc:
@@ -61,7 +64,7 @@ class GeminiHandler(BaseApiHandler):
                 client,
                 model=model_name,
                 contents=prompt,
-                config=types.GenerateContentConfig(**generation_config) if generation_config else None,
+                config=generation_config or None,
             )
             self._record_model_response(response)
             return self._response_text(response)
@@ -93,7 +96,7 @@ class GeminiHandler(BaseApiHandler):
             client,
             model=provider_config.get("default_model", "gemini-3.8-flash"),
             contents=prompt,
-            config=types.GenerateContentConfig(**config),
+            config=config,
         )
         self._record_model_response(response)
         return self._response_text(response)
@@ -133,9 +136,7 @@ class GeminiHandler(BaseApiHandler):
                 self.client,
                 model=model_name,
                 contents=full_prompt,
-                config=types.GenerateContentConfig(
-                    **{"temperature": temperature, **self._reasoning_request_parameters()}
-                ),
+                config={"temperature": temperature, **self._reasoning_request_parameters()},
             )
             self._record_model_response(response)
             return response.text.strip()

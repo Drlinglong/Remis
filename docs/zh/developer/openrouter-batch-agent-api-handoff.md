@@ -102,6 +102,7 @@ source_column是CSV源列选择，默认Text；选择Translation时缺译文阻�
 官方游戏完整CSV有20列，不能直接交给五列adapter；先通过获授权的准备流程导入适配形状，
 保留完整原件与语境证据。当前不为全游戏创建翻译项目。
 模型目录只核验所选`:batch`端点；参数支持/限额/费用仍需真实试验。
+可在计划中传入 `google/gemini-helium:batch`。Remis 核对该 Batch 路由，提交时按 OpenRouter 的要求使用基础 ID `google/gemini-helium`。
 Pro模型保留`-pro`基础slug并发送`mode: pro`；不加虚构的输出token上限。
 计划24小时过期。`cost_estimate=null`明确表示输出/思考尚未校准；不是免费或预算上限。
 模型目录价格被快照保存，费用在usage中返回；暂无美元硬限额或自动分批控费。

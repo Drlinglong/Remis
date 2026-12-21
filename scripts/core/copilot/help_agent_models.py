@@ -22,8 +22,23 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from scripts.app_settings import API_PROVIDERS, config_manager, get_api_key
 from scripts.core.copilot.settings import pydantic_reasoning_settings
 from scripts.core.chat_request_policy import prepare_model_settings
+from scripts.core.gemini_request_config import gemini_sdk_config
 from scripts.core.local_providers import DISCOVERABLE_LOCAL_PROVIDERS
 from scripts.core.services.provider_runtime import ProviderRuntimeSnapshot
+
+
+class _CopilotGoogleModel(GoogleModel):
+    async def _build_content_and_config(self, messages, model_settings, model_request_parameters):
+        contents, config = await super()._build_content_and_config(
+            messages, model_settings, model_request_parameters
+        )
+        return contents, gemini_sdk_config(config)
+
+    async def count_tokens(self, messages, model_settings, model_request_parameters):
+        # Gemini's countTokens endpoint has no generationConfig.
+        settings = dict(model_settings or {})
+        settings.pop("google_thinking_config", None)
+        return await super().count_tokens(messages, settings, model_request_parameters)
 
 
 def supports_pydantic_help_agent(provider: str) -> bool:
@@ -84,7 +99,7 @@ def _model(provider: str, base_url: str, model_name: str, api_key: str):
             model_name, provider=AnthropicProvider(api_key=api_key, base_url=base_url or None)
         ), AnthropicModelSettings
     if provider == "gemini":
-        return GoogleModel(
+        return _CopilotGoogleModel(
             model_name, provider=GoogleProvider(api_key=api_key)
         ), GoogleModelSettings
     if provider == "ollama":

@@ -14,17 +14,17 @@ from scripts.core.reasoning_policy import (
 
 
 CATALOG_ADDITIONS = {
-    'gemini': ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'],
+    'gemini': ['gemini-4-hydrogen', 'gemini-4-neon', 'gemini-4-carbon', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-helium'],
     'anthropic': ['claude-fable-5-2'],
     'openai': ['gpt-6.2-sol', 'gpt-6.3-astra', 'gpt-6.2-astra', 'gpt-6.1-terra'],
     'meta': ['muse-wonder-1.0', 'muse-spark-1.1', 'muse-ember-1.0', 'muse-ember-1.1'],
     'qwen': ['qwen4-35b-a3b', 'qwen4-max', 'qwen3.7-plus'],
-    'openrouter': ['qwen/qwen3.8-max-0902', 'openai/gpt-6.2-sol', 'openai/gpt-6.3-astra', 'openai/gpt-6.2-astra', 'openai/gpt-6.1-terra', 'google/gemini-4-hydrogen', 'google/gemini-4-neon', 'google/gemini-4-carbon', 'anthropic/claude-fable-5.2', 'qwen/qwen4-35b-a3b', 'minimax/minimax-m4', 'z-ai/glm-5.4', 'moonshotai/kimi-k3.1-pro', 'x-ai/grok-4.7'],
+    'openrouter': ['qwen/qwen3.8-max-0902', 'openai/gpt-6.2-sol', 'openai/gpt-6.3-astra', 'openai/gpt-6.2-astra', 'openai/gpt-6.1-terra', 'google/gemini-4-hydrogen', 'google/gemini-4-neon', 'google/gemini-4-carbon', 'anthropic/claude-fable-5.2', 'qwen/qwen4-35b-a3b', 'minimax/minimax-m4', 'z-ai/glm-5.4', 'moonshotai/kimi-k3.1-pro', 'x-ai/grok-4.7', 'google/gemini-helium', 'deepseek/deepseek-v4.1-flash-1214'],
     'siliconflow': ['deepseek-ai/DeepSeek-V4.1-Flash'],
     'kimi': ['kimi-k3.1-pro', 'kimi-k3.1-pro-highspeed'],
     'minimax': ['MiniMax-M4', 'MiniMax-M3.1-Flash'],
     'zhipu': ['glm-5.4', 'glm-5.3', 'glm-5.3-flashx'],
-    'modelscope': ['deepseek-ai/DeepSeek-V4-Pro', 'deepseek-ai/DeepSeek-V4.1-Flash-1017'],
+    'modelscope': ['deepseek-ai/DeepSeek-V4-Pro', 'deepseek-ai/DeepSeek-V4.1-Flash-1017', 'deepseek-ai/DeepSeek-V4.1-Flash-1214'],
     'nvidia': ['minimaxai/minimax-m3.1-flash', 'moonshotai/kimi-k3.1-pro'],
 }
 
@@ -59,7 +59,7 @@ def test_approved_provider_catalogs_and_defaults_are_locked():
     expected = {
         "gemini": (
             "gemini-3.8-flash",
-            ["gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash"],
+            ["gemini-3.8-flash", "gemini-3.6-flash"],
         ),
         "anthropic": (
             "claude-sonnet-5",
@@ -124,14 +124,13 @@ def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidenc
                 "openai/gpt-5.6-luna",
                 "google/gemini-3.8-flash",
                 "google/gemini-3.7-flash",
-                "qwen/qwen3.8-max",
                 "meta/muse-spark-1.2",
                 "meta/muse-spark-1.3",
             ],
         ),
         "nvidia": (
             "minimaxai/minimax-m3.1-flash",
-            ["deepseek-ai/deepseek-v4.1-flash"],
+            [],
         ),
     }
 
@@ -148,7 +147,7 @@ def test_curated_aggregator_catalogs_require_endpoint_specific_reasoning_evidenc
                 assert capability["presets"]["high"] == {
                     "enable_thinking": True, "reasoning_effort": "high",
                 }
-            elif provider_id == "openrouter" and model != "qwen/qwen3.8-max":
+            elif provider_id == "openrouter":
                 assert capability["source_url"] == "https://openrouter.ai/api/v1/models"
                 assert capability["presets"]["high"] == {"reasoning": {"effort": "high"}}
             else:

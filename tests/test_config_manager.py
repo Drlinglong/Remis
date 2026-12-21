@@ -6,8 +6,45 @@ import json
 import os
 import pytest
 import tempfile
+from pathlib import Path
 
 from scripts.core.config_manager import ConfigManager
+
+
+def test_migrates_saved_cloud_models_on_upgrade_without_rewriting_on_read(tmp_path):
+    catalog = Path(__file__).resolve().parents[1] / "data" / "config"
+    manager = ConfigManager(str(catalog), str(tmp_path))
+    config_path = tmp_path / "config.json"
+    saved = {
+        "provider_config": {
+            "gemini": {"selected_model": "gemini-3.7-flash"},
+            "openrouter": {
+                "selected_model": "qwen/qwen3.8-max",
+                "models": ["qwen/qwen3.8-max", "qwen/qwen3.8-max-0902", "custom/model"],
+            },
+            "kimi": {"selected_model": "kimi-k2.7-code"},
+            "nvidia": {
+                "selected_model": "deepseek-ai/deepseek-v4.1-flash",
+                "api_url": "https://custom.example/v1",
+            },
+        },
+        "copilot_settings": {"provider": "openrouter", "model": "google/gemini-3.7-flash"},
+    }
+    config_path.write_text(json.dumps(saved), encoding="utf-8")
+    overrides = manager.get_value("provider_config")
+    assert overrides["gemini"]["selected_model"] == "gemini-3.8-flash"
+    assert overrides["openrouter"]["selected_model"] == "qwen/qwen3.8-max-0902"
+    assert overrides["openrouter"]["models"] == ["qwen/qwen3.8-max-0902", "custom/model"]
+    assert overrides["kimi"]["selected_model"] == "kimi-k3.1-pro"
+    assert overrides["nvidia"] == saved["provider_config"]["nvidia"]
+    assert manager.get_value("copilot_settings")["model"] == "google/gemini-3.8-flash"
+    assert json.loads(config_path.read_text(encoding="utf-8")) == saved
+
+    # Grandfathered Kimi users may deliberately reselect the legacy route.
+    overrides["kimi"]["selected_model"] = "kimi-k2.7-code"
+    manager.set_value("provider_config", overrides)
+    assert manager.get_value("provider_config")["kimi"]["selected_model"] == "kimi-k2.7-code"
+    assert manager.get_value("copilot_settings")["model"] == "google/gemini-3.8-flash"
 
 
 @pytest.fixture

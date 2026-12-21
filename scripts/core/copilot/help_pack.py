@@ -78,6 +78,11 @@ HELP_SKILLS: dict[str, dict[str, Any]] = {
         "description": "人工修改译文、保存条目、格式验证和校对工作区。",
         "resources": ("zh/user-guides/proofreading.md",),
     },
+    "vic3_preview": {
+        "title": "Victoria 3 试读与界面预览",
+        "description": "在校对页试读变量和词条引用，或在工具页预览 Victoria 3 原版和 Mod 界面。",
+        "resources": ("zh/user-guides/vic3-preview.md",),
+    },
     "agent_workshop": {
         "title": "智能工坊",
         "description": "扫描和修复格式、变量、标签等批量问题。",

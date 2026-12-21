@@ -21,6 +21,7 @@ from scripts.core.services.provider_runtime import ProviderRuntimeSnapshot
     ("anthropic", "claude-haiku-5-5", "AnthropicProvider"),
     ("anthropic", "claude-sonnet-5-5", "AnthropicProvider"),
     ("gemini", "gemini-3.8-flash", "GoogleProvider"),
+    ("gemini", "gemini-helium", "GoogleProvider"),
 ])
 @pytest.mark.asyncio
 async def test_help_copilot_high_effort_reaches_native_request(monkeypatch, provider_id, model, provider_class):
@@ -62,7 +63,10 @@ async def test_help_copilot_high_effort_reaches_native_request(monkeypatch, prov
             api_key="offline-test-value", secret_ref=None,
         )
         native_model, settings, _ = help_agent_models.build_help_model(
-            provider_id, model, {"reasoning_builtin_enabled": True, "reasoning_preset": "high"},
+            provider_id, model, {
+                "reasoning_builtin_enabled": True,
+                "reasoning_preset": "xhigh" if model == "gemini-helium" else "high",
+            },
             provider_runtime=runtime,
         )
         result = await Agent(native_model, model_settings=settings).run("Translate")
@@ -77,6 +81,8 @@ async def test_help_copilot_high_effort_reaches_native_request(monkeypatch, prov
         assert body["output_config"]["effort"] == "high"
         assert "temperature" not in body
     else:
-        # The Google SDK emits the protobuf field name and uppercase enum.
         thinking = body["generationConfig"]["thinkingConfig"]
-        assert thinking.get("thinking_level", thinking.get("thinkingLevel", "")).lower() == "high"
+        if model == "gemini-helium":
+            assert thinking == {"thinkingLevel": "XHIGH"}
+        else:
+            assert thinking.get("thinking_level", thinking.get("thinkingLevel", "")).lower() == "high"

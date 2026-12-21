@@ -6,6 +6,17 @@ from scripts.config import prompts
 
 logger = logging.getLogger(__name__)
 
+_MODEL_MIGRATION_KEY = "cloud_model_catalog_2026_12_21_migrated"
+_CATALOG_MODEL_REPLACEMENTS = {
+    "gemini": {"gemini-3.7-flash": "gemini-3.8-flash"},
+    "openrouter": {"qwen/qwen3.8-max": "qwen/qwen3.8-max-0902"},
+    "nvidia": {"deepseek-ai/deepseek-v4.1-flash": None},
+}
+_SAVED_MODEL_REPLACEMENTS = {
+    "kimi": {"kimi-k2.7-code": "kimi-k3.1-pro"},
+    "openrouter": {"google/gemini-3.7-flash": "google/gemini-3.8-flash"},
+}
+
 class ConfigManager:
     """
     Manages loading and providing access to externalized configurations.
@@ -100,12 +111,46 @@ class ConfigManager:
         """Loads the generic user configuration."""
         try:
             if not os.path.exists(self.user_config_path):
-                return {}
+                return {_MODEL_MIGRATION_KEY: True}
             with open(self.user_config_path, 'r', encoding='utf-8') as f:
-                return json.load(f)
+                config = json.load(f)
+            self._migrate_saved_cloud_models(config)
+            return config
         except Exception as e:
             logger.error(f"Failed to load user config: {e}")
             return {}
+
+    def _migrate_saved_cloud_models(self, config: Dict[str, Any]) -> None:
+        """Resolve old selections in memory and persist them on the next settings write."""
+        if config.get(_MODEL_MIGRATION_KEY):
+            return
+        overrides = config.get("provider_config")
+        overrides = overrides if isinstance(overrides, dict) else {}
+        copilot = config.get("copilot_settings")
+        for provider_id in _CATALOG_MODEL_REPLACEMENTS.keys() | _SAVED_MODEL_REPLACEMENTS.keys():
+            provider = self.api_providers.get(provider_id)
+            if not provider:
+                continue
+            override = overrides.get(provider_id)
+            override = override if isinstance(override, dict) else {}
+            base_url = str(provider.get("base_url") or "").rstrip("/")
+            if str(override.get("api_url") or base_url).rstrip("/") != base_url:
+                continue
+
+            catalog_replacements = _CATALOG_MODEL_REPLACEMENTS.get(provider_id, {})
+            selected_replacements = catalog_replacements | _SAVED_MODEL_REPLACEMENTS.get(provider_id, {})
+            selected = override.get("selected_model")
+            if isinstance(selected, str) and selected in selected_replacements:
+                override["selected_model"] = selected_replacements[selected] or provider["default_model"]
+            models = override.get("models")
+            if catalog_replacements and isinstance(models, list) and all(isinstance(model, str) for model in models):
+                models = (catalog_replacements.get(model, model) for model in models)
+                override["models"] = list(dict.fromkeys(model for model in models if model is not None))
+            if isinstance(copilot, dict) and copilot.get("provider") == provider_id:
+                model = copilot.get("model")
+                if isinstance(model, str) and model in selected_replacements:
+                    copilot["model"] = selected_replacements[model] or provider["default_model"]
+        config[_MODEL_MIGRATION_KEY] = True
 
     def _save_user_config(self, config: Dict[str, Any]) -> None:
         """Saves the generic user configuration."""

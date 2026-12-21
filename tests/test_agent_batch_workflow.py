@@ -218,6 +218,20 @@ def start_request(plan_id, key="request-1"):
 
 
 @pytest.mark.asyncio
+async def test_openrouter_helium_plan_verifies_batch_variant_and_submits_base_id(batch_environment):
+    service = batch_environment["service"]()
+    request = plan_request().model_copy(update={"model": "google/gemini-helium:batch"})
+    plan = await service.plan(request)
+    transport = batch_environment["transport"]
+    assert transport.catalog_calls == ["google/gemini-helium:batch"]
+    assert plan["paid_calls"] == 0
+
+    await service.start(start_request(plan["id"]))
+    assert transport.submissions[0]["model"] == "google/gemini-helium"
+    assert transport.submissions[0]["endpoint"] == "/v1/chat/completions"
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("source_language", ["en", "english", "l_english", "simp_chinese"])
 async def test_plan_submit_restart_collect_and_apply_registers_zh_tw_with_schinese_slot(batch_environment, source_language):
     batch_environment["manager"].project["source_language"] = source_language
