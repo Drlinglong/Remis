@@ -4,6 +4,7 @@ import hashlib
 import json
 
 from scripts.core.archive_operation import archive_operation
+from scripts.core.services.source_snapshot_service import normalize_source_key
 
 
 def create_shell_identity_table(connection):
@@ -64,4 +65,19 @@ def verified_shell_entries(manager, project_id, shell_config):
         raise ValueError("Existing custom archive has no verified shell-language identity")
     if saved != expected:
         raise ValueError("The existing archive belongs to a different shell-language configuration")
-    return manager.get_entries(project_id=project_id, language="custom")
+    rows = manager.connection.execute("""
+        SELECT source.entry_key, source.source_text, source.file_path, translation.translated_text
+        FROM source_entries AS source
+        LEFT JOIN translated_entries AS translation
+            ON translation.source_entry_id = source.source_entry_id AND translation.language_code = 'custom'
+        WHERE source.version_id = ?
+    """, (baseline["id"],))
+    return [
+        {
+            "key": normalize_source_key(row["entry_key"]) or "",
+            "original": row["source_text"],
+            "translation": row["translated_text"],
+            "file_path": row["file_path"] or "",
+        }
+        for row in rows
+    ]

@@ -85,6 +85,8 @@ flowchart TD
 
 维多利亚 3 套壳增量需在预览和计划中都传入 `target_lang_codes: ["custom"]` 和相同的 `custom_lang_config`。增量复用要求归档已记录相同的目标语言名和套壳键。旧归档会保留，开始增量复用前需建立已验证的基线。
 
+维护者可为具备产物证据的旧套壳归档建立已验证基线。用 `POST /api/agent/projects/{project_id}/baseline/shell/preview` 提交 `legacy_version_id`、实际语言和游戏槽的 `custom_lang_config`，以及该次结果的所有 `translation_file_ids`。这些文件必须已登记在同一项目和输出目录，该目录的 Workshop 记录必须能绑定旧版号和任务。预览核对存档中的源文、输出条目的键和可复用数量，同时统计磁盘与归档之间的译文差异。确认磁盘产物和套壳语言后，向同路径的 `adopt` 提交原参数、`expected_fingerprint` 和 `approved: true`。Remis 复制一份有语言身份的基线，保留旧归档和磁盘译文。然后用同一套壳配置预览增量。
+
 Project Zomboid 支持 JSON 字符串映射及受限的字面量 Lua 表 TXT。RimWorld 支持 Keyed、DefInjected、Strings、规则目录明确列出的 Def 可翻译字段和 `rulesStrings`。这表示适配器能识别这些格式，不代表覆盖 Mod 的所有文件；未知字段及依赖运行时的内容会产生诊断或交由人工复核。源文件只读；每个目标语言生成独立包，导出预览只列出现有本地产物供手动安装。预览的 `validation_scope` 是 `artifact_presence_only`，不代表游戏运行时已验证。对于以明确批准方式调用的 Paradox 导出请求，这三款游戏均返回 `409 unsupported_game_deployment`。Surviving Mars 沿用现有 ModItemLocTable CSV 初次翻译、增量更新和校对流程；另可用 translation-package options/plan/export API 把已有 CSV 译文生成本地独立轻量包，须审批且不会自动安装、发布或复制原 Mod 资产。硬编码 `Untranslated(...)` 文本不在 CSV 覆盖范围内，包的 `runtime_verified` 为 false。
 
 详细响应字段见 [Agent API 技术参考](../../../.agents/skills/remis-agent/references/api-workflow.md)，玩家说明见[多游戏本地化指南](../user-guides/multi-game-localization.md)。

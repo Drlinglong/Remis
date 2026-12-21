@@ -41,6 +41,13 @@ def build_capabilities(*, api_version, version, games, languages, providers, she
             "guide": "docs/zh/user-guides/translation-collections.md"},
         "baseline_sync": {"supported": True, "endpoint": "/api/agent/jobs/{job_id}/baseline/sync",
             "requires_approval": True, "max_keys": 100, "validation_refreshed": False},
+        "legacy_shell_baseline": {
+            "supported": True,
+            "preview_endpoint": "/api/agent/projects/{project_id}/baseline/shell/preview",
+            "adopt_endpoint": "/api/agent/projects/{project_id}/baseline/shell/adopt",
+            "adopt_requires_approval": True,
+            "paid_calls": False,
+        },
         **advanced_capabilities(),
         "actions": policy({
             "preview_incremental_translation": {"supported": True, "requires_approval": False,

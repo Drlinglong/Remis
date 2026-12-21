@@ -8,8 +8,10 @@ from pydantic import BaseModel, Field
 
 from scripts.core.archive_manager import archive_manager
 from scripts.core.loc_parser import parse_loc_file
+from scripts.core.services.legacy_shell_baseline_evidence import read_legacy_shell_evidence
 from scripts.shared import task_state
 from scripts.shared.services import project_manager
+from scripts.schemas.agent_language import AgentCustomLangConfig
 
 router = APIRouter(prefix="/api/agent", tags=["agent-baseline"])
 
@@ -23,6 +25,68 @@ class BaselineSyncRequest(BaseModel):
 
 class BaselineAssociationRequest(BaseModel):
     approved: bool = False
+
+
+class LegacyShellBaselineRequest(BaseModel):
+    legacy_version_id: int = Field(gt=0)
+    custom_lang_config: AgentCustomLangConfig
+    translation_file_ids: list[str] = Field(min_length=1, max_length=2000)
+
+
+class LegacyShellBaselineAdoptRequest(LegacyShellBaselineRequest):
+    approved: bool = False
+    expected_fingerprint: str = Field(pattern=r"^[0-9a-f]{64}$")
+
+
+@router.post("/projects/{project_id}/baseline/shell/preview")
+async def preview_legacy_shell_baseline(project_id: str, request: LegacyShellBaselineRequest):
+    return await _legacy_shell_baseline(project_id, request)
+
+
+@router.post("/projects/{project_id}/baseline/shell/adopt")
+async def adopt_legacy_shell_baseline(project_id: str, request: LegacyShellBaselineAdoptRequest):
+    if not request.approved:
+        raise _error(409, "approval_required", "Approval is required to adopt the verified shell baseline.")
+    return await _legacy_shell_baseline(project_id, request, request.expected_fingerprint)
+
+
+async def _legacy_shell_baseline(project_id, request, expected_fingerprint=None):
+    from scripts.core.services.legacy_shell_baseline_archive_service import (
+        apply_legacy_shell_baseline,
+        plan_legacy_shell_baseline,
+    )
+
+    project = await project_manager.get_project(project_id)
+    if not project:
+        raise _error(404, "project_not_found", "Project not found.")
+    shell = request.custom_lang_config.model_dump()
+    registered_files = await project_manager.get_project_files(project_id)
+    try:
+        originals, translations, provenance = read_legacy_shell_evidence(
+            project, registered_files, request.legacy_version_id, shell, request.translation_file_ids,
+        )
+        args = (archive_manager, project_id, request.legacy_version_id, shell, originals, translations)
+        result = (plan_legacy_shell_baseline(*args) if expected_fingerprint is None
+                  else apply_legacy_shell_baseline(*args, expected_fingerprint=expected_fingerprint))
+    except ValueError as exc:
+        raise _error(409, "shell_baseline_evidence_conflict", str(exc)) from exc
+    except OSError as exc:
+        raise _error(409, "shell_baseline_evidence_unavailable", "A registered baseline file is missing or unreadable.") from exc
+    if expected_fingerprint is not None and result["status"] == "applied":
+        from scripts.routers.agent import agent_registry
+        agent_registry.record_event(
+            "legacy_shell_baseline_adopted",
+            project_id=project_id,
+            legacy_version_id=request.legacy_version_id,
+            version_id=result["version_id"],
+            fingerprint=result["fingerprint"],
+            run_id=provenance["run_id"],
+        )
+    return {
+        **result, **provenance, "custom_lang_config": shell, "paid_calls": False,
+        "writes_archive": expected_fingerprint is not None and result["status"] == "applied",
+        "allowed_actions": ["adopt_shell_baseline"] if expected_fingerprint is None else ["preview_incremental_translation"],
+    }
 
 
 @router.post("/projects/{project_id}/baseline/associate")
