@@ -2211,7 +2211,7 @@
     "translation_limit_auto": "Automatycznie (zalecane)",
     "translation_batch_size": "Wpisów na partię",
     "translation_batch_size_desc": "Dotyczy tylko tego przebiegu tłumaczenia. Opcja „Auto” używa bieżących ustawień domyślnych dostawcy.",
-    "translation_batch_size_tooltip": "Kontroluje liczbę wpisów tekstowych wysyłanych do AI w każdej partii. Mniejsze partie są stabilniejsze; większe są zazwyczaj szybsze. Dotyczy tylko tego przebiegu tłumaczenia. Jeśli nie masz wyraźnego wąskiego gardła w tłumaczeniu lub nie wiesz dokładnie, co robisz, wybierz opcję „Auto”.",
+    "translation_batch_size_tooltip": "Tryb automatyczny dostosowuje partie do dostawcy i długości tekstu. Wartość ręczna ogranicza liczbę wpisów na żądanie. Długie teksty tworzą mniejsze partie. Zmniejsz limit, jeśli tłumaczenia są ucinane.",
     "translation_concurrency_desc": "Dotyczy tylko tego przebiegu tłumaczenia. Opcja „Auto” korzysta z bieżącej wbudowanej strategii.",
     "translation_concurrency_tooltip": "Kontroluje liczbę partii tłumaczeniowych wysyłanych do AI w tym samym czasie. Niższe wartości są bezpieczniejsze dla modeli lokalnych. Dotyczy tylko tego przebiegu tłumaczenia. Jeśli nie masz wyraźnego wąskiego gardła w tłumaczeniu lub nie wiesz dokładnie, co robisz, wybierz opcję „Auto”. W przypadku wybrania „Auto” modele lokalne i tak automatycznie przełączają się na niższą współbieżność.",
     "translation_rpm_desc": "Dotyczy tylko tego przebiegu tłumaczenia. Domyślne ustawienie zachowuje bieżące tempo systemu.",

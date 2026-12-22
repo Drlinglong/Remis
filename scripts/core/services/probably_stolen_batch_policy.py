@@ -43,8 +43,3 @@ def checkpoint_policy():
             "source_tokens": SOURCE_TOKENS, "prompt_tokens": PROMPT_TOKENS,
             "estimator": "mixed-cjk-1.35-other-3.2-v1", "output_tokens": OUTPUT_TOKENS,
             "syntax_version": SYNTAX_VERSION}
-
-
-def file_spans(file_task, override, normal_count):
-    limit = override or (MAX_ENTRIES if enabled(file_task.game_profile) else normal_count)
-    return spans(file_task.texts_to_translate, limit, file_task.game_profile)

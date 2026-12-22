@@ -62,7 +62,7 @@ def test_count_and_token_limits_preserve_order_and_tokens(tmp_path):
     assert policy.spans(texts, 40, {"id": "victoria3"}) == [(i, min(i + 40, 300)) for i in range(0, 300, 40)]
     assert get_chunk_size_for_provider("openai", game_profile={"id": "probably_stolen"}) == 60
     assert policy.spans(["短"] * 121, 120, {"id": "probably_stolen"}) == [(0, 60), (60, 120), (120, 121)]
-    assert get_chunk_size_for_provider("openai", game_profile={"id": "victoria3"}) == 40
+    assert get_chunk_size_for_provider("openai", game_profile={"id": "victoria3"}) == 96
     assert get_chunk_size_for_provider("openai", 12, {"id": "probably_stolen"}) == 12
     assert get_chunk_size_for_provider("openai", 120, {"id": "probably_stolen"}) == 60
 

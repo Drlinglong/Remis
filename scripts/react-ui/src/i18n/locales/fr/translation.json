@@ -2214,7 +2214,7 @@
     "translation_limit_auto": "Auto (Recommandé)",
     "translation_batch_size": "Entrées par lot",
     "translation_batch_size_desc": "S'applique uniquement à cette exécution de traduction. « Auto » utilise le paramètre par défaut du fournisseur actuel.",
-    "translation_batch_size_tooltip": "Contrôle le nombre d'entrées de texte envoyées à l'IA dans chaque lot. Les lots plus petits sont plus stables ; les lots plus grands sont généralement plus rapides. S'applique uniquement à cette exécution de traduction. À moins d'avoir un goulot d'étranglement de traduction évident ou de savoir exactement ce que vous faites, « Auto » est le bon choix.",
+    "translation_batch_size_tooltip": "Le mode automatique adapte les lots au fournisseur et à la longueur du texte. La valeur choisie limite le nombre d’entrées par requête. Les textes longs forment des lots plus petits. Réduisez la limite si les traductions sont tronquées.",
     "translation_concurrency_desc": "S'applique uniquement à cette exécution de traduction. « Auto » suit la stratégie intégrée actuelle.",
     "translation_concurrency_tooltip": "Contrôle le nombre de lots de traduction envoyés à l'IA en même temps. Les valeurs plus basses sont plus sûres pour les modèles locaux. S'applique uniquement à cette exécution de traduction. À moins d'avoir un goulot d'étranglement de traduction évident ou de savoir exactement ce que vous faites, « Auto » est le bon choix. Lorsque « Auto » est utilisé, les modèles locaux repassent automatiquement à une simultanéité plus faible.",
     "translation_rpm_desc": "S'applique uniquement à cette exécution de traduction. Le réglage par défaut conserve le rythme actuel du système.",

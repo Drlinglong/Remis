@@ -2258,7 +2258,7 @@
     "translation_limit_auto": "Auto (Recommended)",
     "translation_batch_size": "Entries Per Batch",
     "translation_batch_size_desc": "Only applies to this translation run. Auto uses the current provider default.",
-    "translation_batch_size_tooltip": "Controls how many text entries are sent to the AI in each batch. Smaller batches are steadier; larger batches are usually faster. Only applies to this translation run. Unless you have a clear translation bottleneck or really know what you are doing, Auto is the right choice.",
+    "translation_batch_size_tooltip": "Auto adjusts batch size to the provider and source length. A manual value caps the number of entries per request. Long texts can form smaller batches. Lower the cap if translations are cut short.",
     "translation_concurrency_desc": "Only applies to this translation run. Auto follows the current built-in strategy.",
     "translation_concurrency_tooltip": "Controls how many translation batches are sent to the AI at the same time. Lower values are safer for local models. Only applies to this translation run. Unless you have a clear translation bottleneck or really know what you are doing, Auto is the right choice. When Auto is used, local models still fall back to lower concurrency automatically.",
     "translation_rpm_desc": "Only applies to this translation run. The default keeps the current system pacing.",

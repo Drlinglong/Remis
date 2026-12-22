@@ -1,4 +1,5 @@
 import React from 'react';
+import { translationBatchOptions } from '../../utils/translationBatchOptions';
 import {
   Alert,
   Accordion,
@@ -69,14 +70,6 @@ export default function ConfigStep({
   const selectedGameProfile = resolveGameProfile(config.game_profiles, selectedProject?.game_id);
   const providerId = form.values.api_provider;
   const isLocalProvider = providerId !== 'text-generation-webui' && LOCAL_PROVIDERS.includes(providerId);
-  const translationBatchOptions = [
-    { value: '', label: t('translation_page.translation_limit_auto', { defaultValue: 'Auto (Recommended)' }) },
-    { value: '5', label: '5' },
-    { value: '10', label: '10' },
-    { value: '20', label: '20' },
-    { value: '40', label: '40' },
-    { value: '60', label: '60' },
-  ];
   const translationConcurrencyOptions = [
     { value: '', label: t('translation_page.translation_limit_auto', { defaultValue: 'Auto (Recommended)' }) },
     { value: '1', label: '1' },
@@ -314,10 +307,10 @@ export default function ConfigStep({
                   {renderNativeSelect({
                     label: renderInfoLabel(
                       t('translation_page.translation_batch_size', { defaultValue: '每批翻译条数' }),
-                      t('translation_page.translation_batch_size_tooltip', { defaultValue: '控制每次送给 AI 的文本条目数量。只对本次翻译生效。较小更稳，较大通常更快。' }),
+                      t('translation_page.translation_batch_size_tooltip'),
                     ),
                     value: form.values.translation_batch_size_limit,
-                    options: translationBatchOptions,
+                    options: translationBatchOptions(t),
                     onChange: (event) => form.setFieldValue('translation_batch_size_limit', event.currentTarget.value),
                   })}
                 </Box>

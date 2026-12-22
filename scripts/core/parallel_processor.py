@@ -11,14 +11,12 @@ import concurrent.futures
 import threading
 from contextvars import copy_context
 from typing import List, Dict, Any, Callable, Optional, Tuple
-from scripts.core.local_providers import LOCAL_OPENAI_PROVIDERS
 from scripts.core.parallel_types import FileTask, BatchTask
-from scripts.core.services.probably_stolen_batch_policy import file_spans
+from scripts.core.services.translation_batch_policy import file_spans
 from scripts.core.provider_errors import ProviderFatalError
 from scripts.core.translation_diagnostic_texts import batch_diagnostics
 from scripts.core.glossary_manager import glossary_manager
 from scripts.utils import i18n
-from scripts.app_settings import CHUNK_SIZE, LOCAL_LLM_CHUNK_SIZE, OLLAMA_CHUNK_SIZE
 
 
 class ProcessingCancelledError(RuntimeError):
@@ -26,8 +24,6 @@ class ProcessingCancelledError(RuntimeError):
 
 
 class ParallelProcessor:
-    LOCAL_PROVIDERS = LOCAL_OPENAI_PROVIDERS | {"ollama"}
-
     """批次级全局并行处理器 - 实现真正的批次级并行调度"""
 
     def __init__(
@@ -73,7 +69,7 @@ class ParallelProcessor:
             if not file_task.texts_to_translate:
                 continue
 
-            ranges = file_spans(file_task, self.chunk_size_override, self._resolve_chunk_size(file_task.provider_name))
+            ranges = file_spans(file_task, self.chunk_size_override)
             texts = file_task.texts_to_translate
             translation_indices = self._translation_entry_indices(file_task, len(texts))
             for i, end in ranges:
@@ -254,15 +250,6 @@ class ParallelProcessor:
             )
 
         return batch_results, all_warnings
-
-    def _resolve_chunk_size(self, provider_name: str) -> int:
-        if self.chunk_size_override:
-            return self.chunk_size_override
-        if provider_name == "ollama":
-            return OLLAMA_CHUNK_SIZE
-        if provider_name in self.LOCAL_PROVIDERS:
-            return LOCAL_LLM_CHUNK_SIZE
-        return CHUNK_SIZE
 
     def _notify_batch_progress(
         self,
@@ -508,7 +495,7 @@ class ParallelProcessor:
                 # Handle empty file immediately
                 return True, (file_task, [], [], False)
                 
-            ranges = file_spans(file_task, self.chunk_size_override, self._resolve_chunk_size(file_task.provider_name))
+            ranges = file_spans(file_task, self.chunk_size_override)
             texts = file_task.texts_to_translate
             file_identity = file_task.file_path or file_task.filename
             translation_indices = self._translation_entry_indices(file_task, len(texts))

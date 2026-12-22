@@ -1,4 +1,5 @@
 import React, { useCallback } from 'react';
+import { translationBatchOptions } from '../../utils/translationBatchOptions';
 import { SimpleGrid, Select, Group, Text, Tooltip, ThemeIcon } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
 import { useTranslation } from 'react-i18next';
@@ -26,10 +27,6 @@ export const PerformanceControlPanel = ({
     const { t } = useTranslation();
 
     // Default configurations
-    const defaultBatchSizeOptions = [
-        { value: '', label: t('translation_page.translation_limit_auto', { defaultValue: 'Auto (Recommended)' }) },
-        ...['5', '10', '20', '40', '60'].map((value) => ({ value, label: value })),
-    ];
     const defaultConcurrencyOptions = ['1', '2', '5', '10', '20', '50'].map((value) => ({ value, label: value }));
     const defaultRpmOptions = ['5', '10', '20', '30', '50', '100'].map((value) => ({ value, label: value }));
 
@@ -55,9 +52,11 @@ export const PerformanceControlPanel = ({
                 <Select
                     label={renderInfoLabel(
                         t('translation_page.translation_limit'),
-                        t('translation_page.translation_limit_tooltip', { defaultValue: '限制单次请求发送的条目数量（Chunk 大小）。如果模型经常截断，请尝试降低此值。' })
+                        batchSizeOpts
+                            ? t('translation_page.translation_limit_tooltip', { defaultValue: '限制单次请求发送的条目数量（Chunk 大小）。如果模型经常截断，请尝试降低此值。' })
+                            : t('translation_page.translation_batch_size_tooltip')
                     )}
-                    data={batchSizeOpts || defaultBatchSizeOptions}
+                    data={batchSizeOpts || translationBatchOptions(t)}
                     value={batchSize}
                     onChange={onChangeBatchSize}
                 />

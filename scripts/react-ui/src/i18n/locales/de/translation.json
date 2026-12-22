@@ -2214,7 +2214,7 @@
     "translation_limit_auto": "Auto (Empfohlen)",
     "translation_batch_size": "Einträge pro Batch",
     "translation_batch_size_desc": "Gilt nur für diesen Übersetzungslauf. Auto verwendet den aktuellen Standard des Anbieters.",
-    "translation_batch_size_tooltip": "Steuert, wie viele Texteinträge in jedem Batch an die KI gesendet werden. Kleinere Batches sind stabiler; größere Batches sind in der Regel schneller. Gilt nur für diesen Übersetzungslauf. Sofern Sie keinen eindeutigen Übersetzungs-Engpass haben oder genau wissen, was Sie tun, ist 'Auto' die richtige Wahl.",
+    "translation_batch_size_tooltip": "Die Automatik passt die Stapelgröße an Anbieter und Textlänge an. Der gewählte Höchstwert begrenzt die Einträge pro Anfrage. Lange Texte ergeben kleinere Stapel. Senke den Wert bei abgeschnittenen Übersetzungen.",
     "translation_concurrency_desc": "Gilt nur für diesen Übersetzungslauf. 'Auto' folgt der aktuellen integrierten Strategie.",
     "translation_concurrency_tooltip": "Steuert, wie viele Übersetzungs-Batches gleichzeitig an die KI gesendet werden. Niedrigere Werte sind sicherer für lokale Modelle. Gilt nur für diesen Übersetzungslauf. Sofern Sie keinen eindeutigen Übersetzungs-Engpass haben oder genau wissen, was Sie tun, ist 'Auto' die richtige Wahl. Wenn 'Auto' verwendet wird, fallen lokale Modelle automatisch auf eine niedrigere Parallelität zurück.",
     "translation_rpm_desc": "Gilt nur für diesen Übersetzungslauf. Die Standardeinstellung behält die aktuelle Systemgeschwindigkeit bei.",

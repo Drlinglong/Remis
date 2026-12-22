@@ -95,6 +95,10 @@ describe('ConfigStep advanced disclosure', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Advanced Options' }));
 
     expect(promptField.closest('[data-collapsed]')).toBeNull();
+    const batch = screen.getByRole('option', { name: '96' }).closest('select');
+    expect(batch.value).toBe('');
+    fireEvent.change(batch, { target: { value: '120' } });
+    expect(form.setFieldValue).toHaveBeenCalledWith('translation_batch_size_limit', '120');
     expect(screen.queryByRole('switch', {
       name: /translation_config\.reference_reuse/,
     })).toBeNull();

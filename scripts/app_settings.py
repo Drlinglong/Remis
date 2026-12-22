@@ -105,7 +105,7 @@ PROJECT_INFO = {
 }
 
 # --- 核心配置 ----------------------------------------------------
-CHUNK_SIZE = 40
+CHUNK_SIZE = 96  # Maximum entries in an automatic cloud translation batch.
 MAX_RETRIES = 2
 
 # --- Ollama 特定配置 ---------------------------------------------

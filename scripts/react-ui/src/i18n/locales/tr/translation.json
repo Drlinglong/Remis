@@ -2211,7 +2211,7 @@
     "translation_limit_auto": "Otomatik (Önerilen)",
     "translation_batch_size": "Grup Başına Giriş Sayısı",
     "translation_batch_size_desc": "Sadece bu çeviri çalışması için geçerlidir. Otomatik, mevcut sağlayıcı varsayılanını kullanır.",
-    "translation_batch_size_tooltip": "Her grupta yapay zekaya kaç metin girişinin gönderileceğini kontrol eder. Küçük gruplar daha kararlıdır; büyük gruplar genellikle daha hızlıdır. Sadece bu çeviri çalışması için geçerlidir. Net bir çeviri darboğazınız yoksa veya ne yaptığınızı gerçekten bilmiyorsanız, Otomatik doğru seçimdir.",
+    "translation_batch_size_tooltip": "Otomatik mod, grup boyutunu sağlayıcıya ve metin uzunluğuna göre ayarlar. Elle seçilen değer istek başına en fazla girdi sayısıdır. Uzun metinlerde gruplar küçülür. Çeviriler kesiliyorsa sınırı düşürün.",
     "translation_concurrency_desc": "Sadece bu çeviri çalışması için geçerlidir. Otomatik, mevcut yerleşik stratejiyi takip eder.",
     "translation_concurrency_tooltip": "Aynı anda yapay zekaya kaç çeviri grubunun gönderileceğini kontrol eder. Düşük değerler yerel modeller için daha güvenlidir. Sadece bu çeviri çalışması için geçerlidir. Net bir çeviri darboğazınız yoksa veya ne yaptığınızı gerçekten bilmiyorsanız, Otomatik doğru seçimdir. Otomatik kullanıldığında, yerel modeller otomatik olarak daha düşük eşzamanlılığa geri döner.",
     "translation_rpm_desc": "Sadece bu çeviri çalışması için geçerlidir. Varsayılan, mevcut sistem hızını korur.",

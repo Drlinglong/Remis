@@ -2384,7 +2384,7 @@
     "translation_limit_auto": "自动（推荐）",
     "translation_batch_size": "每批翻译条数",
     "translation_batch_size_desc": "仅对本次翻译生效。自动会沿用当前 provider 的默认策略。",
-    "translation_batch_size_tooltip": "控制每次发送给 AI 的文本条目数量。较小的批次更稳，较大的批次通常更快。仅对本次翻译生效。除非遇到明确的翻译瓶颈，或者你真的清楚自己在做什么，否则使用 Auto 即可。",
+    "translation_batch_size_tooltip": "自动档根据服务商和原文长度组批。手动选择的数字是每批最多发送的条数，长文本会提前分批。如果译文经常被截断，请调低上限。",
     "translation_concurrency_desc": "仅对本次翻译生效。自动会沿用当前内置策略。",
     "translation_concurrency_tooltip": "控制同时向 AI 发送多少个翻译批次。本地模型建议设低一些，避免显存或通道压力。仅对本次翻译生效。除非遇到明确的翻译瓶颈，或者你真的清楚自己在做什么，否则使用 Auto 即可。使用 Auto 时，本地模型仍会自动降低并发。",
     "translation_rpm_desc": "仅对本次翻译生效。默认值会保持当前系统节奏。",
