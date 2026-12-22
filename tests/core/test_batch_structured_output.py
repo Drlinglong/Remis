@@ -123,10 +123,10 @@ def test_gemini_batch_uses_native_json_schema_config():
     handler = _bare(GeminiHandler, "gemini")
     part = SimpleNamespace(text=ENVELOPE)
     response = SimpleNamespace(candidates=[SimpleNamespace(content=SimpleNamespace(parts=[part]))], text=ENVELOPE)
-    handler._generate_content = Mock(return_value=response)
+    handler._send_generate_content = Mock(return_value=response)
 
     assert handler._call_batch_api(object(), "translate", 2) == ENVELOPE
-    config = handler._generate_content.call_args.kwargs["config"]
+    config = handler._send_generate_content.call_args.args[1]["config"]
     assert config.response_mime_type == "application/json"
     assert config.response_json_schema == translation_batch_schema(2)
     assert "translations array" in config.system_instruction
@@ -228,3 +228,43 @@ def test_koboldcpp_stays_prompt_only():
 
     assert handler._call_batch_api(client, "translate", 1) == '["a"]'
     assert "response_format" not in create.call_args.kwargs
+
+
+@pytest.mark.parametrize("provider", ["openai", "lm_studio", "vllm", "basalt", "ollama", "gemini", "anthropic"])
+def test_translation_runner_sends_pair_schema_and_aligns_native_results(provider, monkeypatch):
+    monkeypatch.setattr("scripts.utils.rate_limiter.rate_limiter.wait", lambda: None)
+    monkeypatch.setattr("scripts.core.services.legacy_batch_runner.MAX_RETRIES", 1)
+    raw = '{"translations":[[2,"second"],[1,"first"]]}'
+    task = SimpleNamespace(
+        batch_index=0, texts=["A", "B"], warnings=[],
+        file_task=SimpleNamespace(target_lang={"code": "en"}, game_profile={}),
+    )
+    cls = {"openai": OpenAIHandler, "gemini": GeminiHandler, "anthropic": AnthropicHandler}
+    handler = _bare(cls.get(provider, LocalLLMHandler), provider)
+    handler._build_prompt = Mock(return_value="Translate the numbered entries")
+    handler.protocol = "ollama" if provider == "ollama" else "openai"
+    handler.base_url = "http://localhost:1234/v1"
+    handler.client, create = _chat_client(raw)
+    if provider == "gemini":
+        part = SimpleNamespace(text=raw)
+        candidate = SimpleNamespace(content=SimpleNamespace(parts=[part]))
+        handler._send_generate_content = Mock(return_value=SimpleNamespace(candidates=[candidate], text=raw))
+    elif provider == "ollama":
+        response = MagicMock(status_code=200)
+        response.json.return_value = {"response": raw}
+        post = Mock(return_value=response)
+        monkeypatch.setattr("scripts.core.local_handler.requests.post", post)
+    elif provider == "anthropic":
+        handler.client = MagicMock()
+        handler.client.post.return_value.json.return_value = {"content": [{"type": "text", "text": raw}]}
+
+    assert handler.translate_batch(task).translated_texts == ["first", "second"]
+    if provider == "gemini":
+        schema = handler._send_generate_content.call_args.args[1]["config"].response_json_schema
+    elif provider == "ollama":
+        schema = post.call_args.kwargs["json"]["format"]
+    elif provider == "anthropic":
+        schema = handler.client.post.call_args.kwargs["json"]["output_config"]["format"]["schema"]
+    else:
+        schema = create.call_args.kwargs["response_format"]["json_schema"]["schema"]
+    assert schema["properties"]["translations"]["items"]["type"] == "array"

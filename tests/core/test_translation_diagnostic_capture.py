@@ -68,7 +68,7 @@ def test_regular_translation_records_scoped_retries_and_actual_file_value(tmp_pa
         requests.append(request)
         if len(requests) == 1:
             return _response('{"translations": []}')
-        return _response('{"translations": ["Translated  $TOKEN$ #P text#!\\\\n"]}')
+        return _response('{"translations": [[1,"Translated  $TOKEN$ #P text#!\\\\n"]]}')
 
     handler = _handler(create)
 
@@ -95,6 +95,7 @@ def test_regular_translation_records_scoped_retries_and_actual_file_value(tmp_pa
     task_state.create_task(task_id, status="queued", fields={"kind": "initial_translation"})
     assert translate(task_id).endswith("entries_l_french.yml")
     assert len(requests) == 2
+    assert "integer ID" in requests[0]["messages"][1]["content"]
     assert "$TOKEN$ #P text#!" in requests[0]["messages"][1]["content"]
     assert requests[0] == requests[1]
 

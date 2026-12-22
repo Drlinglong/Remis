@@ -1,15 +1,34 @@
 # OpenRouter 结构化翻译要求
 
 2026-10-09 起，OpenRouter 批量翻译和批量修复必须显式请求 JSON Schema，
-不能只依赖提示词中的“返回 JSON”。响应为 `{"translations":["译文"]}`，
-数组必须与输入条数一致、元素必须为字符串、对象不允许额外字段。
+不能只依赖提示词中的“返回 JSON”。普通初次和增量翻译采用二元数组协议，
+例如 `{"translations":[[1,"译文甲"],[2,"译文乙"]]}`。批量修复保留原有的
+`{"translations":["译文"]}`。两者都要求条数一致，且顶层对象只允许一个 `translations` 字段。
+
+## 普通初译与增量翻译
+
+普通批次按实际发送的原文从 1 重新编号。只读上下文不占编号。模型可以打乱返回顺序，
+本地按编号恢复原顺序，然后沿用现有的引号、换行规范化和文件索引映射。
+编号与原文同时传输，游戏变量、格式和语义标记完整保留。
+
+二元数组的 Schema 复用同一份元素定义。程序逐项检查第一项为整数、第二项为字符串，
+拒绝布尔值、字符串编号、重复、缺失和越界编号。非空原文收到空白译文也会触发重试。
+编号出错时整批进入已有重试流程，
+不按位置猜测译文归属。合法编号仍可能配上错误译文，后续格式检查和语义审校仍然必要。
+
+原生 Schema 要求完整对象。仅使用提示词的接口也接受完整二元数组列表和单层 Markdown
+代码围栏，随后执行相同的编号检查。自定义格式提示会保留，运行时的输出协议优先。
+已完成的断点沿用原有译文列表，编号只存在于本次请求中。Probably Stolen、Agent 原生
+Batch、翻译试验和 Model Arena 保留各自的输出协议。
+
+## OpenRouter 请求与验证
 
 `BaseApiHandler._call_batch_api` 为批次提供独立的输出契约入口；其他供应商
 继续使用各自适配器。OpenRouter 覆盖该入口，请求 `strict=true`、
 `require_parameters=true`、`allow_fallbacks=false`，保留已有推理设置及路由限制。
 已有 `generate_structured_with_messages` 同样禁止供应商自动回退。
 
-批量翻译先用原生 JSON 和条数校验，再进入既有的占位符还原流程；不依靠
+批量翻译先用原生 JSON、编号和条数校验，再进入既有的输出规范化流程；不依靠
 JSON 修复把违反契约的输出算作成功。批量翻译不启用 response-healing。
 不兼容端点应返回错误，禁止删掉 schema 后改成纯文本重发。
 
@@ -32,12 +51,12 @@ Aventine 新评测必须把该输出契约作为新版本记录；不能覆盖�
 | OpenAI | `response_format` json_schema，`strict=true` | `json_schema_with_capability_fallback` |
 | Gemini | `response_mime_type=application/json` + `response_json_schema` | 同上 |
 | Anthropic | `output_config.format`（json_schema；数组条数在本地校验） | 同上 |
-| LM Studio / vLLM | `response_format` json_schema | 同上 |
+| LM Studio / vLLM / Basalt | `response_format` json_schema | 同上 |
 | Ollama（原生） | `format` 字段传入 JSON Schema | 同上 |
 
 能力表见 `scripts/core/provider_structured_output.py`。只有当请求本身因输出格式字段被拒
 （400/404/415/422/501 且错误信息提到 schema/format，或 SDK 不支持该字段）时，该 handler
-才会放弃 schema 并改用提示词 JSON 重发一次，之后在本实例内保持提示词模式。契约违例、
+才会放弃 schema 并改用提示词 JSON 重发一次，之后在本实例内对同一输出协议保持提示词模式。契约违例、
 限流、超时和 5xx 绝不触发降级；OpenRouter 仍然不降级。其余供应商（DeepSeek、Grok、
 Qwen、Kimi、KoboldCpp 等）继续使用提示词 JSON 加本地校验。
 

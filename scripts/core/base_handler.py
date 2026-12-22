@@ -15,7 +15,7 @@ from scripts.utils.text_clean import normalize_model_output
 from scripts.core.translation_input_encoding import (
     SOURCE_VALUE_ENCODING_NOTE, decode_single_text_response, encode_source_value,
 )
-from scripts.core.translation_output_contract import call_batch_with_contract
+from scripts.core.translation_output_contract import batch_format_template, call_batch_with_contract
 from scripts.core.translation_diagnostics import record
 from scripts.utils.localization_commands import build_command_prompt_part
 from scripts.core.prompt_manager import prompt_manager
@@ -53,7 +53,7 @@ def _build_language_policy_part(target_lang: str, hints: list[str | None]) -> st
         "\nTARGET-LANGUAGE MORPHOLOGY POLICY:\n"
         f"{language_policy}\n"
         "Apply this policy only to entries carrying matching semantic metadata. "
-        "Do not echo the metadata or change the value-only JSON output contract.\n"
+        "Do not echo the metadata or change the required JSON output contract.\n"
     )
 
 
@@ -352,22 +352,14 @@ class BaseApiHandler(ABC):
             target_lang["code"]
         )
 
+        format_template = batch_format_template(effective_format_prompt or FALLBACK_FORMAT_PROMPT)
         record(
             "prompts", "translation_policy", template=prompt_template,
-            format_template=effective_format_prompt or FALLBACK_FORMAT_PROMPT,
+            format_template=format_template,
             glossary=glossary_prompt_part, punctuation=punctuation_prompt,
         )
         
-        if effective_format_prompt:
-             format_prompt_part = effective_format_prompt.format(
-                chunk_size=len(chunk),
-                numbered_list=numbered_list
-            )
-        else:
-            format_prompt_part = FALLBACK_FORMAT_PROMPT.format(
-                chunk_size=len(chunk),
-                numbered_list=numbered_list
-            )
+        format_prompt_part = format_template.format(chunk_size=len(chunk), numbered_list=numbered_list)
 
         punctuation_prompt_part = f"\nPUNCTUATION CONVERSION:\n{punctuation_prompt}\n" if punctuation_prompt else ""
         language_policy_part = _build_language_policy_part(

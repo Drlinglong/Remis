@@ -57,7 +57,7 @@ def test_unsupported_endpoint_is_not_downgraded():
 
 
 def test_real_batch_workflow_dispatches_strict_contract(monkeypatch):
-    handler, client, completion = handler_for('{"translations":["translated"]}')
+    handler, client, completion = handler_for('{"translations":[[1,"translated"]]}')
     handler.client = client
     handler.logger = logging.getLogger("structured-batch-test")
     handler._build_prompt = Mock(return_value="Translate the supplied entry")
@@ -68,6 +68,7 @@ def test_real_batch_workflow_dispatches_strict_contract(monkeypatch):
     assert handler.translate_batch(task).translated_texts == ["translated"]
     schema = completion.call_args.kwargs["response_format"]["json_schema"]["schema"]
     assert schema["properties"]["translations"]["minItems"] == 1
+    assert schema["properties"]["translations"]["items"]["type"] == "array"
 
 
 def test_other_provider_batch_hook_retains_existing_behavior():

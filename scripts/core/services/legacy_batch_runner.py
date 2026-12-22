@@ -3,16 +3,23 @@ import time
 from scripts.app_settings import MAX_RETRIES
 from scripts.core.parallel_types import BatchTask
 from scripts.core.translation_diagnostics import batch_scope, record
+from scripts.core.translation_output_contract import (
+    TranslationContractError, indexed_translation, parse_indexed_response,
+)
+from scripts.utils.text_clean import normalize_model_output
 from scripts.utils import i18n
 from scripts.core.provider_errors import classify_provider_fatal_error, provider_failure_task_fields, raise_safe_provider_fatal_error
 
+
+@indexed_translation()
 def translate_batch(self, task: BatchTask) -> BatchTask:
     """
     【核心工作流】处理单个批次的翻译任务，包含重试逻辑。
     """
     prompt = self._build_prompt(task)
     batch_num = task.batch_index + 1
-    start_time = time.time() # <--- 添加时间记录
+    start_time = time.time()
+    preserve = (task.file_task.game_profile or {}).get("format_adapter_id") == "surviving_mars_csv"
 
     for attempt in range(MAX_RETRIES):
         try:
@@ -22,28 +29,20 @@ def translate_batch(self, task: BatchTask) -> BatchTask:
 
             with batch_scope(attempt=attempt + 1):
                 raw_response = self._call_batch_api(self.client, prompt, len(task.texts))
-                translated_texts = self._parse_response(
-                    raw_response,
-                    task.texts,
-                    task.file_task.target_lang["code"],
-                    task.file_task.game_profile,
-                )
+                ordered = parse_indexed_response(raw_response, len(task.texts))
+                if any(not text.strip() and source.strip() for source, text in zip(task.texts, ordered)):
+                    record("events", "batch_validation_failed", phase="output_envelope", code="empty_translation")
+                    raise TranslationContractError("Empty translation for non-empty source")
+                translated_texts = [
+                    normalize_model_output(text, task.file_task.target_lang["code"], preserve_newlines=preserve)
+                    for text in ordered
+                ]
 
-            # Check for success: must not be None, must not be the original list, and length must match.
-            if translated_texts is not None and translated_texts is not task.texts and len(translated_texts) == len(task.texts):
-                task.translated_texts = translated_texts
-                elapsed_time = time.time() - start_time # <--- 计算耗时
-                record("events", "batch_validation_passed", attempt=attempt + 1, entry_count=len(translated_texts))
-                self.logger.info(i18n.t("batch_success", batch_num=batch_num, attempt=attempt + 1, elapsed_time=elapsed_time)) # <--- 传递参数
-                return task
-            else:
-                record("events", "batch_validation_failed", attempt=attempt + 1,
-                       expected_count=len(task.texts), actual_count=len(translated_texts or []))
-                self.logger.warning(
-                    f"Response parsing failed for batch {batch_num} on attempt {attempt + 1}. "
-                    f"Expected {len(task.texts)} items, got {len(translated_texts) if translated_texts else 0}."
-                )
-                raise ValueError("Response parsing failed, triggering retry.")
+            task.translated_texts = translated_texts
+            record("events", "batch_validation_passed", attempt=attempt + 1, entry_count=len(translated_texts))
+            self.logger.info(i18n.t("batch_success", batch_num=batch_num, attempt=attempt + 1,
+                                    elapsed_time=time.time() - start_time))
+            return task
 
         except Exception as e:
             upstream_error_text = str(e)

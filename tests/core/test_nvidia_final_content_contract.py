@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -7,10 +7,8 @@ from scripts.core.nvidia_handler import NvidiaHandler
 
 
 def _handler():
-    handler = object.__new__(NvidiaHandler)
-    handler.logger = Mock()
-    handler.get_provider_config = lambda: {"default_model": "test-model"}
-    return handler
+    with patch.object(NvidiaHandler, "initialize_client", return_value=None):
+        return NvidiaHandler("nvidia", provider_config_snapshot={"default_model": "test-model"})
 
 
 def _client(*, content, reasoning_content=None):

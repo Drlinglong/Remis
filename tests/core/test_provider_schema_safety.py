@@ -58,7 +58,7 @@ def _offline_client(statuses, captured):
             "id": "offline", "object": "chat.completion", "created": 0,
             "model": captured[-1]["model"],
             "choices": [{"index": 0, "finish_reason": "stop", "message": {
-                "role": "assistant", "content": '{"translations":["translated"]}',
+                "role": "assistant", "content": '{"translations":[[1,"translated"]]}',
             }}],
         })
 

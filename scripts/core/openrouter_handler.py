@@ -9,7 +9,7 @@ from scripts.core.translation_diagnostic_capture import chat_completion
 from scripts.core.provider_errors import raise_safe_provider_request_error
 from scripts.core.strict_json_schema import strict_json_schema
 from scripts.core.translation_output_contract import (
-    BATCH_ENVELOPE_SYSTEM_PROMPT, translation_response_format, validate_translation_response,
+    BATCH_ENVELOPE_SYSTEM_PROMPT, translation_response_format, validate_native_envelope,
 )
 
 
@@ -90,7 +90,7 @@ class OpenRouterHandler(OpenAIHandler):
         )
         self._record_model_response(response)
         raw = response.choices[0].message.content or ""
-        validate_translation_response(raw, expected_count)
+        validate_native_envelope(raw, expected_count)
         return raw
 
     def generate_with_messages(
