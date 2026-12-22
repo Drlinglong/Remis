@@ -13,6 +13,7 @@ from scripts.core.archive_operation import archive_operation
 from scripts.core.archive_result_persistence import source_entry_rows
 from scripts.core.archive_shell_identity import create_shell_identity_table, shell_snapshot_hash
 from scripts.core.archive_translation_updates import update_archive_translations
+from scripts.core.repositories.archive_identity_lookup import has_project_owner
 
 class ArchiveManager:
     """
@@ -228,31 +229,23 @@ class ArchiveManager:
 
         cursor = self.connection.cursor()
         try:
-            mod_id = None
+            mod_id = self.get_mod_id_by_remote_id(remote_file_id) if remote_file_id else None
+            if mod_id is not None:
+                return mod_id
 
-            if remote_file_id:
-                cursor.execute("SELECT mod_id FROM mod_identities WHERE remote_file_id = ?", (remote_file_id,))
-                row = cursor.fetchone()
+            mod_name = mod_name.strip()
+            row = cursor.execute("SELECT mod_id FROM mods WHERE name = ?", (mod_name,)).fetchone()
+            if row and not (remote_file_id and has_project_owner(cursor, row["mod_id"])):
+                mod_id = row["mod_id"]
+            else:
                 if row:
-                    mod_id = row['mod_id']
-
-            if mod_id is None:
-                cursor.execute("SELECT mod_id FROM mods WHERE name = ?", (mod_name.strip(),))
-                row = cursor.fetchone()
-                if row:
-                    mod_id = row['mod_id']
-
-            if mod_id is None:
-                cursor.execute("INSERT OR IGNORE INTO mods (name) VALUES (?)", (mod_name,))
-                cursor.execute("SELECT mod_id FROM mods WHERE name = ?", (mod_name,))
-                row = cursor.fetchone()
-                if not row:
-                    raise Exception("Failed to retrieve mod_id after insertion.")
-                mod_id = row['mod_id']
+                    mod_name = f"{mod_name} [{remote_file_id}]"
+                cursor.execute("INSERT INTO mods (name) VALUES (?)", (mod_name,))
+                mod_id = cursor.lastrowid
 
             if remote_file_id:
                 cursor.execute(
-                    "INSERT OR IGNORE INTO mod_identities (mod_id, remote_file_id) VALUES (?, ?)",
+                    "INSERT INTO mod_identities (mod_id, remote_file_id) VALUES (?, ?)",
                     (mod_id, remote_file_id),
                 )
 
@@ -288,7 +281,7 @@ class ArchiveManager:
         if not mod_id and mod_name:
             cursor.execute("SELECT mod_id FROM mods WHERE name = ?", (mod_name.strip(),))
             row = cursor.fetchone()
-            if row:
+            if row and not (project_id and has_project_owner(cursor, row["mod_id"])):
                 mod_id = row['mod_id']
                 if project_id:
                     cursor.execute(
@@ -298,8 +291,8 @@ class ArchiveManager:
                     self.connection.commit()
                 logging.info(f"[Archive] Found mod_id {mod_id} by exact name: '{mod_name}'")
                 
-        # 3. Fuzzy match fallback by name (trimmed, case-insensitive)
-        if not mod_id and mod_name:
+        # Name-only browsing may use fuzzy matches, project baselines may not.
+        if not project_id and not mod_id and mod_name:
             cursor.execute("SELECT mod_id, name FROM mods WHERE name LIKE ?", (f"%{mod_name.strip()}%",))
             rows = cursor.fetchall()
             if rows:

@@ -250,7 +250,7 @@ async def run_incremental_update(
 
         archive_started_at = perf_counter()
         all_entries, baseline_info = incremental_archive_service.get_language_entries_and_baseline(
-            project_id=project_id,
+            project_id=project_id, project_name=project_name,
             language_code=target_lang_code,
             **({"shell_config": target_lang_info} if target_lang_code == "custom" else {}),
         )

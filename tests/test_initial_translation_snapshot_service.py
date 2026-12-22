@@ -92,7 +92,7 @@ def test_create_source_snapshot_uses_resolved_archive_name(monkeypatch):
     calls = []
 
     class FakeArchiveManager:
-        def get_or_create_mod_entry(self, mod_name, remote_file_id):
+        def resolve_mod_entry(self, mod_name, remote_file_id):
             calls.append(("mod", mod_name, remote_file_id))
             return 42
 
@@ -115,7 +115,7 @@ def test_create_source_snapshot_uses_resolved_archive_name(monkeypatch):
 
     assert (mod_id, version_id) == (42, 7)
     assert calls == [
-        ("mod", "Project Name", "local_LocalFolder"),
+        ("mod", "Project Name", "project-1"),
         ("version", 42, [{"filename": "source.yml"}]),
     ]
     assert progress_events[0] == ((0, 1, "", "Creating Backup"), {"total_batches": 3})

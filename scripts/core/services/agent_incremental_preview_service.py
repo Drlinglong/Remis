@@ -219,6 +219,8 @@ async def build_incremental_preview(
         archived = archive_service.get_language_entries(
             project_id, code, **({"shell_config": shell} if shell else {}),
         )
+        if not archived and project.get("name"):
+            archive_service.check_missing_baseline(project_id, project["name"])
         fingerprint_baselines[code] = sorted(
             (dict(entry) for entry in archived),
             key=lambda entry: (

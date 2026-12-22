@@ -3,11 +3,24 @@ from typing import Any, Dict, List, Optional, Tuple
 from scripts.core.archive_manager import archive_manager
 from scripts.core.archive_result_persistence import ArchivePersistenceError
 from scripts.core.archive_shell_identity import verified_shell_entries
+from scripts.core.repositories.archive_identity_lookup import project_archive_identity
 
 
 class IncrementalArchiveService:
     def __init__(self, am=None):
         self.archive_manager = am or archive_manager
+
+    def check_missing_baseline(self, project_id: str, project_name: str) -> None:
+        """Neither a read-only preview nor a resumed job may silently adopt a named archive."""
+        linked, exact, conflict = project_archive_identity(self.archive_manager, project_id, project_name)
+        if linked or not exact:
+            return
+        if conflict:
+            raise ValueError("The same-name archive belongs to another project. Verify the project ID.")
+        raise ValueError(
+            "A same-name archive is not linked to this project. Verify ownership, then select the "
+            "project again in Incremental Translation or use /baseline/associate before retrying."
+        )
 
     def get_language_entries(self, project_id: str, language_code: str, *, shell_config=None) -> List[Dict[str, Any]]:
         entries = (
@@ -23,14 +36,17 @@ class IncrementalArchiveService:
         return self.archive_manager.get_latest_version(project_id=project_id, language=language_code)
 
     def get_language_entries_and_baseline(
-        self, *, project_id: str, language_code: str, shell_config=None,
+        self, *, project_id: str, language_code: str, shell_config=None, project_name: str = "",
     ) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
         if language_code == "custom":
             entries = self.get_language_entries(
                 project_id=project_id, language_code=language_code, shell_config=shell_config,
             )
             return entries, self.get_language_baseline(project_id=project_id, language_code=language_code)
-        return self.archive_manager.get_entries_and_baseline(project_id=project_id, language=language_code)
+        entries, baseline = self.archive_manager.get_entries_and_baseline(project_id=project_id, language=language_code)
+        if not baseline and project_name:
+            self.check_missing_baseline(project_id, project_name)
+        return entries, baseline
 
     def archive_language_result(
         self,

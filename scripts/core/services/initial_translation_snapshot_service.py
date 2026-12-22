@@ -204,7 +204,7 @@ def create_source_snapshot(
     archive_mod_name = resolve_archive_mod_name(mod_name, project_id)
     mod_id = (
         archive_manager.resolve_mod_entry(archive_mod_name, remote_file_id=project_id)
-        if shell_config is not None and project_id
+        if project_id
         else archive_manager.get_or_create_mod_entry(archive_mod_name, f"local_{mod_name}")
     )
     if not mod_id:
