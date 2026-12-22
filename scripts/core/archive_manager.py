@@ -521,6 +521,16 @@ class ArchiveManager:
             return 0
 
     @archive_operation
+    def get_entries_and_baseline(
+        self, *, project_id: str, language: str,
+    ) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        """Load entries from the same project version reported as the baseline."""
+        baseline = self.get_latest_version(project_id=project_id, language=language)
+        if not baseline:
+            return [], None
+        return self._get_version_entries(self.connection.cursor(), baseline["id"], language), baseline
+
+    @archive_operation
     def get_entries(self, mod_name: str = None, project_id: str = None, file_path: str = None, language: str = "zh-CN", limit: int = None) -> List[Dict[str, Any]]:
         """
         Retrieves merged source and translation entries. 
@@ -529,7 +539,6 @@ class ArchiveManager:
         if not self.connection: return []
         cursor = self.connection.cursor()
 
-        # 1. Get Mod ID
         mod_id = None
         if project_id:
             mod_id = self.get_mod_id_by_remote_id(project_id)
@@ -542,17 +551,15 @@ class ArchiveManager:
         
         if not mod_id: return []
 
-        # 2. Get Latest Version ID
         ver_row = self._get_latest_version_row(cursor, mod_id, language=language, require_translations=True)
         if not ver_row:
             ver_row = self._get_latest_version_row(cursor, mod_id, require_translations=False)
         if not ver_row: return []
-        version_id = ver_row['version_id']
+        return self._get_version_entries(cursor, ver_row['version_id'], language, file_path, limit)
 
-        # 3. Fetch Source Entries for CURRENT Version
+    def _get_version_entries(self, cursor, version_id, language, file_path=None, limit=None):
         if file_path:
-            normalized_file_path = self._normalize_archive_file_path(file_path)
-            path_candidates = self._build_file_path_candidates(normalized_file_path)
+            path_candidates = self._build_file_path_candidates(self._normalize_archive_file_path(file_path))
             query = (
                 "SELECT source_entry_id, entry_key, source_text, file_path FROM source_entries "
                 f"WHERE version_id = ? AND {self._build_file_path_where_clause(path_candidates)}"
@@ -571,8 +578,6 @@ class ArchiveManager:
         if not source_rows:
             return []
 
-        # 4. Deep Search for Translations (Optimized: Using version_id directly instead of join mod_id)
-        # This is much faster as it uses the index on source_entries(version_id)
         deep_query = '''
             SELECT s.entry_key, t.translated_text
             FROM translated_entries t
@@ -581,8 +586,6 @@ class ArchiveManager:
         '''
         deep_params = [version_id, language]
         if file_path:
-            normalized_file_path = self._normalize_archive_file_path(file_path)
-            path_candidates = self._build_file_path_candidates(normalized_file_path)
             deep_query += f" AND {self._build_file_path_where_clause(path_candidates, table_alias='s')}"
             deep_params.extend(path_candidates)
         
@@ -594,25 +597,21 @@ class ArchiveManager:
         translation_map = {}
         for row in trans_rows:
             ek = row['entry_key']
-            # Normalize for map lookup (strip colon)
             if ek.endswith(":"):
                 ek = ek[:-1].strip()
             translation_map[ek] = row['translated_text']
 
         results = []
         for s_row in source_rows:
-            key = s_row['entry_key']
-            # Normalize the source key too
-            lookup_key = key
+            lookup_key = s_row['entry_key']
             if lookup_key.endswith(":"):
                 lookup_key = lookup_key[:-1].strip()
                 
             original = s_row['source_text']
-            # Try to get translation from the global map using normalized key
             translation = translation_map.get(lookup_key, None)
             
             results.append({
-                "key": lookup_key, # Return normalized key
+                "key": lookup_key,
                 "original": original if original is not None else "",
                 "translation": translation,
                 "file_path": s_row["file_path"] or ""

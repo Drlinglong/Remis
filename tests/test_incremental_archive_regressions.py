@@ -123,12 +123,33 @@ def test_get_entries_prefers_most_recent_translation_baseline(temp_archive_db):
         """,
         (sparse_version_id,),
     )
+    temp_archive_db.connection.executemany(
+        "UPDATE source_versions SET created_at = ? WHERE version_id = ?",
+        [("2026-01-01 00:00:00", full_version_id), ("2026-01-02 00:00:00", sparse_version_id)],
+    )
     temp_archive_db.connection.commit()
 
     entries = temp_archive_db.get_entries(project_id="archive-mod-project", language="en")
 
     assert [entry["key"] for entry in entries] == ["sample.one", "sample.two"]
     assert [entry["translation"] for entry in entries] == ["A", "B"]
+
+    combined_entries, baseline = temp_archive_db.get_entries_and_baseline(
+        project_id="archive-mod-project", language="en",
+    )
+    assert combined_entries == entries
+    assert baseline["id"] == full_version_id
+    assert baseline["last_translation_at"] == "2026-03-26 09:47:00"
+    assert baseline["translated_count"] == 2
+
+    untranslated_entries, source_baseline = temp_archive_db.get_entries_and_baseline(
+        project_id="archive-mod-project", language="fr",
+    )
+    assert [(entry["key"], entry["translation"]) for entry in untranslated_entries] == [("sample.three", None)]
+    assert source_baseline == {
+        "id": sparse_version_id, "created_at": "2026-01-02 00:00:00",
+        "last_translation_at": None, "translated_count": None, "language": "fr",
+    }
 
 
 def test_diff_service_matches_unique_key_fallbacks():

@@ -189,6 +189,7 @@ def test_openai_budget_only_changes_inside_probably_stolen_attempt():
 def test_real_openai_handler_uses_local_ids_and_records_usage_without_network(tmp_path, monkeypatch):
     import scripts.core.base_handler as base
     from scripts.app_settings import GAME_PROFILES_BY_ID
+    from scripts.core.prompt_manager import config_manager
     sent = []
     raw = '{"translations":[{"id":"2","text":"Morgen"},{"id":"1","text":"Gut"}]}'
     data = {"choices": [{"finish_reason": "stop", "message": {"content": raw}}],
@@ -197,7 +198,7 @@ def test_real_openai_handler_uses_local_ids_and_records_usage_without_network(tm
                             usage=data["usage"], model="fixture", model_dump=lambda: data)
     item = handler(lambda *args: None)
     item.get_provider_config = lambda: {"default_model": "fixture"}
-    item._build_custom_global_prompt_part = lambda context: ""
+    monkeypatch.setattr(config_manager, "_load_user_config", lambda: {})
     item.client = SimpleNamespace(chat=SimpleNamespace(completions=SimpleNamespace(create=lambda **kw: sent.append(kw) or reply)))
     monkeypatch.setattr(base.glossary_manager, "extract_relevant_terms", lambda *args: [])
     del item._call_batch_api
@@ -269,10 +270,11 @@ def test_other_games_dispatch_to_unchanged_legacy_runner(tmp_path, monkeypatch):
 def test_compact_prompt_preserves_scopes_and_semantic_tokens(tmp_path, monkeypatch):
     import scripts.core.base_handler as base
     from scripts.app_settings import GAME_PROFILES_BY_ID
+    from scripts.core.prompt_manager import config_manager
     item = object.__new__(OpenAIHandler)
     item.model_id = "fixture"
     item.get_provider_config = lambda: {}
-    item._build_custom_global_prompt_part = lambda context: ""
+    monkeypatch.setattr(config_manager, "_load_user_config", lambda: {})
     batch = task(tmp_path, ["<b>$NAME$</b> {0} [Scope.Test]\\n你好"])
     batch.file_task.game_profile = GAME_PROFILES_BY_ID["probably_stolen"]
     terms = [{"translations": {"zh-CN": "电源", "de": "Netzteil"}, "metadata": {"remarks": "computer hardware only"}}] * 3
@@ -290,6 +292,7 @@ def test_compact_prompt_preserves_scopes_and_semantic_tokens(tmp_path, monkeypat
 def test_previous_cache_key_preserves_paid_results_with_custom_format(tmp_path, monkeypatch):
     import scripts.core.base_handler as base
     from scripts.app_settings import GAME_PROFILES_BY_ID
+    from scripts.core.prompt_manager import config_manager
 
     batch = task(tmp_path, ['Say "hi"\\n[B]'])
     batch.file_task.game_profile = GAME_PROFILES_BY_ID["probably_stolen"]
@@ -297,10 +300,17 @@ def test_previous_cache_key_preserves_paid_results_with_custom_format(tmp_path, 
     item = handler(lambda *args: pytest.fail("must reuse the previously paid result"))
     del item._build_prompt
     item.get_provider_config = lambda: {"prompt_prefix": "Translate carefully"}
-    item._build_custom_global_prompt_part = lambda context: ""
     monkeypatch.setattr(base.glossary_manager, "extract_relevant_terms", lambda *args: [])
-    monkeypatch.setattr(base.prompt_manager, "get_effective_format_prompt", lambda _: "Custom rules\n{numbered_list}")
+    config = {"format_prompt_overrides": {"probably_stolen": "Custom rules\n{numbered_list}"}}
+    reads = []
+
+    def load_config():
+        reads.append(1)
+        return config
+
+    monkeypatch.setattr(config_manager, "_load_user_config", load_config)
     prompt = item._build_prompt(batch)
+    assert len(reads) == 1
     assert prompt.count('"id":"1"') == 2
     previous_prompt = prompt.replace('"id":"1"', '"id":"e17"')
     evidence.save_result(batch, evidence.cache_key(item, previous_prompt), ['Sag "hallo"\\n[B]'])

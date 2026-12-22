@@ -45,16 +45,15 @@ def build_prompt(handler, task):
     syntax_instructions = instructions
     if getattr(task, "retry_guidance", None):
         instructions += task.retry_guidance + "\n"
-    configured = prompt_manager.get_effective_prompt(profile["id"])
+    configured, custom_format, custom_prompt = prompt_manager.get_batch_prompts(profile["id"])
     if configured and configured != profile.get("prompt_template"):
         instructions += configured.format(source_lang_name=source["name"], target_lang_name=target["name"]) + "\n"
-    custom_format = prompt_manager.get_effective_format_prompt(profile["id"])
     payload = _source_json(task.texts, entry_ids(task))
     if custom_format and custom_format != profile.get("format_prompt"):
         instructions += custom_format.format(chunk_size=len(task.texts), numbered_list=payload) + "\n"
     if file.mod_context:
         instructions += "Mod context: " + file.mod_context + "\n"
-    instructions += handler._build_custom_global_prompt_part(file.mod_context)
+    instructions += handler._build_custom_global_prompt_part(file.mod_context, custom_prompt=custom_prompt)
     terms = glossary_manager.extract_relevant_terms(task.texts, source["code"], target["code"])
     task.terminology_constraints = constraints(terms, source["code"], target["code"])
     references = []

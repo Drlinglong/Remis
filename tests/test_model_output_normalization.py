@@ -177,7 +177,8 @@ def test_structured_parser_restores_legacy_tokens_from_archives():
 
 @pytest.mark.parametrize("game", sorted(GAME_PROFILES_BY_ID.keys() - {"probably_stolen"}))
 def test_full_batch_prompt_preserves_compact_unmasked_values_with_local_positions(monkeypatch, game):
-    from scripts.core.base_handler import glossary_manager, prompt_manager
+    from scripts.core.base_handler import glossary_manager
+    from scripts.core.prompt_manager import config_manager
 
     class _Handler(BaseApiHandler):
         def initialize_client(self):
@@ -187,9 +188,7 @@ def test_full_batch_prompt_preserves_compact_unmasked_values_with_local_position
             return ""
 
     monkeypatch.setattr(glossary_manager, "get_glossary_for_translation", lambda: None)
-    monkeypatch.setattr(prompt_manager, "get_custom_global_prompt", lambda: "")
-    monkeypatch.setattr(prompt_manager, "get_effective_prompt", lambda _: GAME_PROFILES_BY_ID[game]["prompt_template"])
-    monkeypatch.setattr(prompt_manager, "get_effective_format_prompt", lambda _: GAME_PROFILES_BY_ID[game]["format_prompt"])
+    monkeypatch.setattr(config_manager, "_load_user_config", lambda: {})
     handler = _Handler("openai", provider_config_snapshot={"default_model": "m"})
     texts = ['He said "Hello"\\nBye', '#v $VAL$#! [GetName]']
     file_task = _file_task(texts)

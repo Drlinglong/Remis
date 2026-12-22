@@ -167,6 +167,11 @@ class ConfigManager:
         config = self._load_user_config()
         return config.get(key, default)
 
+    def get_values(self, defaults: Dict[str, Any]) -> Dict[str, Any]:
+        """Retrieve selected settings from one read of the user configuration."""
+        config = self._load_user_config()
+        return {key: config.get(key, default) for key, default in defaults.items()}
+
     def set_value(self, key: str, value: Any) -> None:
         """Sets a value in the user configuration and persists it."""
         config = self._load_user_config()

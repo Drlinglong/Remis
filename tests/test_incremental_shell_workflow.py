@@ -222,8 +222,7 @@ async def test_incremental_output_and_task_report_stay_consistent(tmp_path, monk
         return_value={"name": "Fixture", "source_path": str(source)}))
     monkeypatch.setattr(update_translate.project_manager, "add_translation_path", AsyncMock())
     monkeypatch.setattr(update_translate.project_manager, "log_history_event", AsyncMock())
-    monkeypatch.setattr(IncrementalArchiveService, "get_language_entries", lambda *a, **kw: [])
-    monkeypatch.setattr(IncrementalArchiveService, "get_language_baseline", lambda *a, **kw: None)
+    monkeypatch.setattr(IncrementalArchiveService, "get_language_entries_and_baseline", lambda *a, **kw: ([], None))
     persist = Mock(return_value=7)
     monkeypatch.setattr(IncrementalArchiveService, "archive_language_result", persist)
 

@@ -29,6 +29,13 @@ def _get_override(overrides, game_id: str, storage_key: str):
     return None
 
 
+def _resolve_prompt(overrides, game_id, storage_key, profile, template_key):
+    override = _get_override(overrides, game_id, storage_key)
+    if override is not None:
+        return override
+    return profile.get(template_key, "") if profile else ""
+
+
 class PromptManager:
     """
     Manages system prompts and custom prompts.
@@ -70,26 +77,27 @@ class PromptManager:
         """Returns the effective prompt for a game (override or default)."""
         overrides = config_manager.get_value("prompt_overrides", {})
         profile, storage_key = _profile_and_storage_key(game_id)
-        override = _get_override(overrides, game_id, storage_key)
-        if override is not None:
-            return override
-        return profile.get("prompt_template", "") if profile else ""
+        return _resolve_prompt(overrides, game_id, storage_key, profile, "prompt_template")
 
     @staticmethod
     def get_effective_format_prompt(game_id: str) -> str:
         """Returns the effective format prompt for a game (override or default)."""
         overrides = config_manager.get_value("format_prompt_overrides", {})
         profile, storage_key = _profile_and_storage_key(game_id)
-        override = _get_override(overrides, game_id, storage_key)
-        if override is not None:
-            return override
-        if not profile:
-            return ""
-        
-        # If no profile-specific format prompt, check fallback? 
-        # Actually base_handler defines fallback logic. 
-        # Here we just return what's in profile or empty.
-        return profile.get("format_prompt", "")
+        return _resolve_prompt(overrides, game_id, storage_key, profile, "format_prompt")
+
+    @staticmethod
+    def get_batch_prompts(game_id: str) -> tuple[str, str, str]:
+        """Resolve the system, format, and custom global prompts for one batch."""
+        settings = config_manager.get_values({
+            "prompt_overrides": {}, "format_prompt_overrides": {}, "custom_global_prompt": "",
+        })
+        profile, storage_key = _profile_and_storage_key(game_id)
+        return (
+            _resolve_prompt(settings["prompt_overrides"], game_id, storage_key, profile, "prompt_template"),
+            _resolve_prompt(settings["format_prompt_overrides"], game_id, storage_key, profile, "format_prompt"),
+            settings["custom_global_prompt"] or "",
+        )
 
     @staticmethod
     def get_custom_global_prompt() -> str:

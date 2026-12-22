@@ -188,14 +188,20 @@ def test_custom_global_prompt_reaches_production_prompt_without_replacing_task_c
 ):
     raw_case = load_fixture()["translation_cases"][0]
     case = resolve_case(raw_case)
-    handler = get_handler("lm_studio", model_name="benchmark-test-model")
+    handler = get_handler("lm_studio", model_name="benchmark-test-model", provider_config_snapshot={})
     task = make_task(case, "lm_studio")
     task.file_task.mod_context = "ISSUE_161_TASK_CONTEXT"
     stored_settings = {}
+    reads = []
+
+    def load_config():
+        reads.append(1)
+        return stored_settings.copy()
+
     monkeypatch.setattr(
         config_manager,
-        "get_value",
-        lambda key, default=None: stored_settings.get(key, default),
+        "_load_user_config",
+        load_config,
     )
     monkeypatch.setattr(
         config_manager,
@@ -206,13 +212,21 @@ def test_custom_global_prompt_reaches_production_prompt_without_replacing_task_c
 
     prompt = handler._build_prompt(task)
 
+    assert len(reads) == 1
     assert "ISSUE_161_TASK_CONTEXT" in prompt
     assert "ISSUE_161_GLOBAL_PROMPT" in prompt
 
-    task.file_task.mod_context = "ISSUE_161_GLOBAL_PROMPT"
+    prompt_manager.save_custom_global_prompt("Updated custom prompt")
+    updated_prompt = handler._build_prompt(task)
+    assert len(reads) == 2
+    assert "ISSUE_161_GLOBAL_PROMPT" not in updated_prompt
+    assert "Updated custom prompt" in updated_prompt
+
+    task.file_task.mod_context = "Updated custom prompt"
     deduplicated_prompt = handler._build_prompt(task)
 
-    assert deduplicated_prompt.count("ISSUE_161_GLOBAL_PROMPT") == 1
+    assert len(reads) == 3
+    assert deduplicated_prompt.count("Updated custom prompt") == 1
 
 
 def test_contextual_glossary_scoring_rewards_following_and_disambiguation():

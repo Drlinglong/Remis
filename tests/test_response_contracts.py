@@ -1,7 +1,5 @@
-import pytest
-from fastapi import HTTPException
+from fastapi.testclient import TestClient
 
-from scripts.routers.translation import start_translation
 from scripts.web_server import app
 
 
@@ -53,9 +51,16 @@ def test_zip_upload_is_marked_as_legacy_while_project_translation_is_current():
     assert paths["/api/translate/start"]["post"].get("deprecated") is not True
 
 
-@pytest.mark.asyncio
-async def test_archived_zip_upload_is_not_callable_in_the_desktop_product():
-    with pytest.raises(HTTPException) as exc_info:
-        await start_translation(None, None, "victoria3", "en", "zh-CN", "gemini", "")
-
-    assert exc_info.value.status_code == 410
+def test_retired_zip_upload_redirects_users_to_local_projects_before_unpacking():
+    response = TestClient(app).post(
+        "/api/translate",
+        files={"file": ("demo.zip", b"not a zip", "application/zip")},
+        data={
+            "game_profile_id": "victoria3",
+            "source_lang_code": "en",
+            "target_lang_codes": "zh-CN",
+            "api_provider": "gemini",
+        },
+    )
+    assert response.status_code == 410
+    assert "local folder" in response.json()["detail"]

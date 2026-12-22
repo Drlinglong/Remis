@@ -27,13 +27,12 @@ def test_batch_prompt_keeps_unmasked_source_encoding_with_command_reference(monk
             game_profile={"id": "stellaris"}, mod_context="Fixture", semantic_hints=[],
         ),
     )
-    monkeypatch.setattr(base_handler.prompt_manager, "get_effective_prompt", lambda _: "Translate.")
-    monkeypatch.setattr(base_handler.prompt_manager, "get_effective_format_prompt", lambda _: "{numbered_list}")
+    monkeypatch.setattr(base_handler.prompt_manager, "get_batch_prompts", lambda _: ("Translate.", "{numbered_list}", ""))
     monkeypatch.setattr(base_handler.glossary_manager, "get_glossary_for_translation", lambda: None)
     monkeypatch.setattr(base_handler, "generate_punctuation_prompt", lambda *_: "")
     handler = SimpleNamespace(
         logger=logging.getLogger("integration-prompt-test"),
-        _build_custom_global_prompt_part=lambda _: "",
+        _build_custom_global_prompt_part=lambda _, *, custom_prompt: "",
         _build_source_context_prompt=lambda _: "",
         _build_context_release_prompt=lambda _: "",
         _apply_model_prompt_adapter=lambda prompt: prompt,

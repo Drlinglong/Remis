@@ -5,10 +5,8 @@ import traceback
 from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile, File, Form, WebSocket
 from starlette.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
-from scripts.shared.state import tasks
 from scripts.shared.task_admission import rollback_unstarted_task
-from scripts.shared.services import project_manager, glossary_manager, archive_manager
+from scripts.shared.services import project_manager, glossary_manager
 from scripts.shared import task_state
 from scripts.schemas.translation import (
     InitialTranslationRequest,
@@ -19,8 +17,6 @@ from scripts.schemas.translation import (
 )
 from scripts.schemas.reference import ReferenceReusePreviewRequest
 from scripts.app_settings import (
-    API_PROVIDERS,
-    DEST_DIR,
     GAME_ID_ALIASES,
     GAME_PROFILES,
     GAME_PROFILES_BY_ID,
@@ -36,19 +32,11 @@ from scripts.core.services.initial_translation_start_service import (
 )
 from scripts.core.services.translation_task_runtime import (
     finalize_translation_task as finalize_task,
-    get_output_directories as _get_output_directories,
     prepare_initial_recovery,
     resolve_task_output_directories,
 )
 from scripts.core.services.translation_workflow_outcome import (
     finalize_successful_v2_translation as _finalize_v2_success,
-    history_completion_description as _history_completion_description,
-    record_context_metadata as _record_context_metadata,
-    workflow_outcome_values as _workflow_outcome_values,
-)
-from scripts.core.services.translation_upload_service import (
-    TranslationArchiveUploadError,
-    install_translation_archive,
 )
 from scripts.core.services import legacy_translation_start_service
 from scripts.workflows import initial_translate
@@ -157,96 +145,6 @@ async def preview_reference_reuse(request: ReferenceReusePreviewRequest):
         )
     except (OSError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-
-
-def run_translation_workflow(task_id: str, mod_name: str, game_profile_id: str, source_lang_code: str, target_lang_codes: List[str], api_provider: str, mod_context: str, project_id: Optional[str] = None, provider_runtime=None):
-    """
-    A wrapper for the core translation logic to be run in the background.
-    """
-    i18n.load_language('en_US')
-
-    task_state.update_task(
-        task_id,
-        status="processing",
-        append_log="Initializing translation workflow...",
-        push=True,
-    )
-
-    if project_id:
-        try:
-            _run_async(project_manager.log_history_event(
-                project_id=project_id,
-                action_type='translation_workflow',
-                description="Translation task started"
-            ))
-        except Exception as e:
-            logging.error(f"Failed to log activity: {e}")
-
-    try:
-        game_profile = GAME_PROFILES.get(game_profile_id)
-        source_lang = next((lang for lang in LANGUAGES.values() if lang["code"] == source_lang_code), None)
-        target_languages = _resolve_target_languages(target_lang_codes)
-
-        if not all([game_profile, source_lang, target_languages]):
-            raise ValueError("Failed to resolve game profile, source language, or target languages.")
-
-        outcome = initial_translate.run(
-            mod_name=mod_name,
-            game_profile=game_profile,
-            source_lang=source_lang,
-            target_languages=target_languages,
-            selected_provider=api_provider,
-            mod_context=mod_context,
-            provider_runtime=provider_runtime,
-            project_id=project_id,
-            use_resume=False,
-        )
-
-        task_state.update_task(
-            task_id,
-            fields={
-                "output_dirs": _get_output_directories(
-                    mod_name,
-                    target_languages,
-                    project_id,
-                    game_profile,
-                )
-            },
-            push=False,
-        )
-        status, message, issue_count = _workflow_outcome_values(outcome)
-        finalize_task(task_id, status, message, "Completed", issue_count)
-        if project_id:
-            try:
-                _run_async(project_manager.log_history_event(
-                    project_id=project_id,
-                    action_type='translation_workflow',
-                    description=_history_completion_description(status)
-                ))
-            except Exception as e:
-                logging.error(f"Failed to log completion activity: {e}")
-
-    except Exception as e:
-        tb_str = traceback.format_exc()
-        user_error = f"Translation workflow failed: {e}"
-        logging.error(f"Task {task_id} failed: {user_error}\n{tb_str}")
-        finalize_task(task_id, "failed", user_error, "Failed", error=e)
-        task_state.append_task_event(
-            task_id,
-            tb_str,
-            audience="diagnostic",
-            level="error",
-            event_type="traceback",
-        )
-        if project_id:
-            try:
-                _run_async(project_manager.log_history_event(
-                    project_id=project_id,
-                    action_type='translation_workflow',
-                    description="Translation workflow failed"
-                ))
-            except Exception as e:
-                logging.error(f"Failed to log failure activity: {e}")
 
 
 def _resolve_game_profile(game_profile_id: str, game_version: Optional[str] = None):
@@ -571,8 +469,7 @@ async def start_translation_project(request: InitialTranslationRequest, backgrou
     description=(
         "Archived compatibility endpoint for ZIP-based uploads. The current Remis "
         "desktop workflow selects a managed project folder and uses "
-        "POST /api/translate/start. This endpoint is retained as a possible basis "
-        "for a future cloud upload workflow and is not part of the current product flow."
+        "POST /api/translate/start. This endpoint is not part of the current product flow."
     ),
 )
 async def start_translation(
@@ -584,7 +481,7 @@ async def start_translation(
     api_provider: str = Form(...),
     mod_context: str = Form("")
 ):
-    """Run the archived ZIP-upload flow; desktop clients use start_translation_project."""
+    """Reject retired ZIP uploads; desktop clients use start_translation_project."""
     raise HTTPException(
         status_code=410,
         detail=(
@@ -593,62 +490,6 @@ async def start_translation(
         ),
     )
 
-
-async def _archived_start_translation(
-    background_tasks: BackgroundTasks,
-    file: UploadFile,
-    game_profile_id: str,
-    source_lang_code: str,
-    target_lang_codes: str,
-    api_provider: str,
-    mod_context: str,
-):
-    """Preserve the inactive ZIP workflow for possible future cloud adaptation."""
-    provider_runtime = resolve_runtime_or_400(api_provider)
-    try:
-        installed = install_translation_archive(file.file, file.filename, SOURCE_DIR)
-    except TranslationArchiveUploadError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from exc
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"File processing failed: {e}")
-
-    try:
-        # Normalize languages using strict schema
-        from scripts.schemas.common import LanguageCode
-        source_lang_code = LanguageCode.from_str(source_lang_code).value
-        target_codes = [LanguageCode.from_str(code.strip()).value for code in target_lang_codes.split(',')]
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    task_id = str(uuid.uuid4())
-    mod_name = installed.mod_name
-    source_path = installed.source_path
-    task_state.create_task(
-        task_id,
-        status="starting",
-        fields={
-            "kind": "initial_translation", "title": "Uploaded Mod translation",
-            "source_route": "/translation",
-            **provider_task_fields(provider_runtime),
-        },
-        log_message=f"Mod '{mod_name}' uploaded and extracted.",
-    )
-
-    with rollback_unstarted_task(task_id):
-        background_tasks.add_task(
-            run_translation_workflow,
-            task_id,
-            mod_name,
-            game_profile_id,
-            source_lang_code,
-            target_codes,
-            api_provider,
-            mod_context,
-            project_id=None,
-            **({"provider_runtime": provider_runtime} if provider_runtime else {}),
-        )
-
-    return {"task_id": task_id, "message": "Translation task started."}
 
 @router.post(
     "/api/translate_v2",

@@ -249,14 +249,10 @@ async def run_incremental_update(
             }, lang_index, total_target_langs, target_lang_code))
 
         archive_started_at = perf_counter()
-        all_entries = incremental_archive_service.get_language_entries(
+        all_entries, baseline_info = incremental_archive_service.get_language_entries_and_baseline(
             project_id=project_id,
             language_code=target_lang_code,
             **({"shell_config": target_lang_info} if target_lang_code == "custom" else {}),
-        )
-        baseline_info = incremental_archive_service.get_language_baseline(
-            project_id=project_id,
-            language_code=target_lang_code,
         )
         lang_telemetry["archive_fetch_ms"] = round((perf_counter() - archive_started_at) * 1000, 1)
         logger.info(f"Pre-fetched {len(all_entries)} archive entries for {project_name}.")

@@ -163,9 +163,19 @@ async def test_output_failure_preserves_archive_across_restart_and_retry(
 
         submissions.clear()
         monkeypatch.setattr(incremental_build_service, "rebuild_and_write_file", real_write)
+        baselines = {code: service.get_language_baseline("archive-retry", code) for code in languages}
+        select_version = Mock(wraps=archive._get_latest_version_row)
+        monkeypatch.setattr(archive, "_get_latest_version_row", select_version)
         second = await update_translate.run_incremental_update(**args)
         assert second["status"] == "success"
         assert not second["warnings"]
+        assert [call.kwargs["language"] for call in select_version.call_args_list
+                if call.kwargs.get("require_translations")] == list(languages)
+        assert [item["archive_baseline"] for item in second["telemetry"]["languages"]] == [
+            {"language": code, "version_id": baseline["id"], "created_at": baseline["created_at"],
+             "last_translation_at": baseline["last_translation_at"], "translated_count": baseline["translated_count"]}
+            for code, baseline in baselines.items()
+        ]
         assert Counter(submissions) == Counter((code, text) for code in languages if code not in attempted for text in texts)
         outputs = [p.read_text(encoding="utf-8-sig") for p in Path(second["output_dir"]).rglob("*.yml")]
         assert len(outputs) == file_count * len(languages)

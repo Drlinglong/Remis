@@ -264,9 +264,11 @@ class BaseApiHandler(ABC):
         kwargs["extra_body"] = {**existing_extra_body, **parameters}
         return kwargs
 
-    def _build_custom_global_prompt_part(self, existing_context: str = "") -> str:
+    def _build_custom_global_prompt_part(self, existing_context: str = "", *, custom_prompt: str | None = None) -> str:
         """Build persistent user instructions once, without duplicating UI defaults."""
-        custom_prompt = (prompt_manager.get_custom_global_prompt() or "").strip()
+        if custom_prompt is None:
+            custom_prompt = prompt_manager.get_custom_global_prompt() or ""
+        custom_prompt = custom_prompt.strip()
         if not custom_prompt or custom_prompt in (existing_context or ""):
             return ""
 
@@ -311,11 +313,8 @@ class BaseApiHandler(ABC):
 
         effective_target_lang_name = target_lang.get("custom_name", target_lang["name"]) if target_lang.get("is_shell") else target_lang["name"]
 
-        # Use PromptManager to get the effective prompt (handling overrides)
-        prompt_template = prompt_manager.get_effective_prompt(game_profile["id"])
-        if not prompt_template:
-            # Fallback if for some reason it's missing (shouldn't happen if game_profile is valid)
-            prompt_template = game_profile.get("prompt_template", "")
+        prompt_template, effective_format_prompt, custom_prompt = prompt_manager.get_batch_prompts(game_profile["id"])
+        prompt_template = prompt_template or game_profile.get("prompt_template", "")
 
         base_prompt = prompt_template.format(
             source_lang_name=source_lang["name"],
@@ -325,7 +324,7 @@ class BaseApiHandler(ABC):
             f"CRITICAL CONTEXT: The mod you are translating is '{mod_context}'. "
             "Use this information to ensure all translations are thematically appropriate.\n"
         )
-        custom_global_prompt_part = self._build_custom_global_prompt_part(mod_context)
+        custom_global_prompt_part = self._build_custom_global_prompt_part(mod_context, custom_prompt=custom_prompt)
 
         glossary_prompt_part = ""
         # [DEBUG] Check glossary state before extraction
@@ -353,7 +352,6 @@ class BaseApiHandler(ABC):
             target_lang["code"]
         )
 
-        effective_format_prompt = prompt_manager.get_effective_format_prompt(game_profile["id"])
         record(
             "prompts", "translation_policy", template=prompt_template,
             format_template=effective_format_prompt or FALLBACK_FORMAT_PROMPT,

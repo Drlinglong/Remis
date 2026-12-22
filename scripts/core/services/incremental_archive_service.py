@@ -1,4 +1,4 @@
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from scripts.core.archive_manager import archive_manager
 from scripts.core.archive_result_persistence import ArchivePersistenceError
@@ -21,6 +21,16 @@ class IncrementalArchiveService:
 
     def get_language_baseline(self, project_id: str, language_code: str) -> Optional[Dict[str, Any]]:
         return self.archive_manager.get_latest_version(project_id=project_id, language=language_code)
+
+    def get_language_entries_and_baseline(
+        self, *, project_id: str, language_code: str, shell_config=None,
+    ) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+        if language_code == "custom":
+            entries = self.get_language_entries(
+                project_id=project_id, language_code=language_code, shell_config=shell_config,
+            )
+            return entries, self.get_language_baseline(project_id=project_id, language_code=language_code)
+        return self.archive_manager.get_entries_and_baseline(project_id=project_id, language=language_code)
 
     def archive_language_result(
         self,
