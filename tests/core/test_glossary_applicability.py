@@ -20,7 +20,8 @@ def local(monkeypatch):
     handler.logger = logging.getLogger(__name__)
     handler.model_id = "offline"
     handler.get_provider_config = lambda: {}
-    handler._build_custom_global_prompt_part = lambda context: ""
+    handler._build_custom_global_prompt_part = lambda context, custom_prompt=None: ""
+    monkeypatch.setattr(base.prompt_manager, "get_batch_prompts", lambda game: ("", "", ""))
     monkeypatch.setattr(base.prompt_manager, "get_effective_prompt", lambda game: "")
     monkeypatch.setattr(base.prompt_manager, "get_effective_format_prompt", lambda game: "")
     entries = [

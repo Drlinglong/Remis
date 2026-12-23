@@ -6,7 +6,7 @@
     "complexity": 20
   },
   "module_line_exceptions": {
-    "scripts/core/glossary_manager.py": 1586,
+    "scripts/core/glossary_manager.py": 1519,
     "scripts/core/project_manager.py": 1050,
     "scripts/core/services/model_arena_execution_service.py": 1163,
     "scripts/core/services/model_arena_service.py": 949,

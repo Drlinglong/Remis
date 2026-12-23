@@ -17,6 +17,7 @@ from scripts import app_settings
 from scripts.utils import i18n
 from scripts.utils.phonetics_engine import PhoneticsEngine
 from scripts.core.db_manager import DatabaseConnectionManager
+from scripts.core.glossary_fuzzy import BatchFuzzyMatcher
 from scripts.core.db_models import Glossary, GlossaryEntry, Project, ProjectGlossaryBinding
 from scripts.core.repositories.project_glossary_repository import ensure_bound_project_glossary
 from scripts.core.glossary_health_service import (
@@ -1386,6 +1387,7 @@ class GlossaryManager:
         if not glossary:
             return matches
             
+        fuzzy = None if self.fuzzy_matching_mode == "strict" else BatchFuzzyMatcher(text, source_lang)
         text_fingerprint = ""
         is_cjk = source_lang in ['zh-CN', 'zh-TW', 'ja', 'ko']
         if is_cjk:
@@ -1429,10 +1431,10 @@ class GlossaryManager:
                          matches.append(self._make_match(entry, source_term, target_term, 'abbreviation', 0.85))
                          break
             
-            # 5. Partial Match
-            partial_match = self._check_partial_match(source_term, text, source_lang)
-            if partial_match:
-                 matches.append(self._make_match(entry, source_term, target_term, partial_match.get('match_type', 'partial'), partial_match['confidence']))
+            # The substring case already returned an exact match above.
+            confidence = fuzzy.confidence(source_term) if fuzzy else None
+            if confidence is not None:
+                matches.append(self._make_match(entry, source_term, target_term, 'fuzzy', confidence))
 
         return self._deduplicate_matches(matches)
 
@@ -1452,75 +1454,6 @@ class GlossaryManager:
         from scripts.core.prompts.glossary import render_glossary
 
         return render_glossary(relevant_terms, source_lang, target_lang)
-
-    def _check_partial_match(self, source_term: str, text: str, source_lang: str) -> Optional[Dict]:
-        if len(source_term) > 3 and source_term.lower() in text:
-            match_ratio = len(source_term) / len(text)
-            if match_ratio > 0.3:
-                return {'confidence': 0.7 + (match_ratio * 0.2)}
-        fuzzy_match = self._check_fuzzy_match(source_term, text, source_lang)
-        if fuzzy_match:
-            return fuzzy_match
-        return None
-
-    def _check_fuzzy_match(self, source_term: str, text: str, source_lang: str) -> Optional[Dict]:
-        if self.fuzzy_matching_mode == 'strict':
-            return None
-        text_tokens = self._tokenize_text(text, source_lang)
-        source_tokens = self._tokenize_text(source_term, source_lang)
-        if len(source_tokens) == 1:
-            return self._check_single_word_fuzzy_match(source_term, text, source_lang)
-        return self._check_multi_word_fuzzy_match(source_tokens, text_tokens, source_lang)
-
-    def _check_single_word_fuzzy_match(self, source_term: str, text: str, source_lang: str) -> Optional[Dict]:
-        if self._is_similar_word(source_term, text):
-            distance = self._levenshtein_distance(source_term, text)
-            max_distance = max(1, len(source_term) // 4)
-            confidence = 0.6 - (distance / max_distance) * 0.3
-            return {'confidence': confidence, 'match_type': 'fuzzy'}
-        return None
-
-    def _check_multi_word_fuzzy_match(self, source_tokens: List[str], text_tokens: List[str], source_lang: str) -> Optional[Dict]:
-        matched_tokens = 0
-        total_source_tokens = len(source_tokens)
-        for source_token in source_tokens:
-            if len(source_token) < 2: continue
-            for text_token in text_tokens:
-                if len(text_token) < 2: continue
-                if source_token == text_token or self._is_similar_word(source_token, text_token):
-                    matched_tokens += 1
-                    break
-        if matched_tokens > 0:
-            match_ratio = matched_tokens / total_source_tokens
-            if match_ratio > 0.5:
-                confidence = 0.3 + (match_ratio * 0.3)
-                return {'confidence': confidence, 'match_type': 'fuzzy'}
-        return None
-
-    def _tokenize_text(self, text: str, lang: str) -> List[str]:
-        if lang in ['zh-CN', 'zh-TW', 'ja', 'ko']:
-            return list(text)
-        return re.findall(r'\w+', text.lower())
-
-    def _is_similar_word(self, word1: str, word2: str) -> bool:
-        if len(word1) < 3 or len(word2) < 3: return False
-        distance = self._levenshtein_distance(word1, word2)
-        max_distance = max(1, len(word1) // 4)
-        return distance <= max_distance
-
-    def _levenshtein_distance(self, s1: str, s2: str) -> int:
-        if len(s1) < len(s2): return self._levenshtein_distance(s2, s1)
-        if len(s2) == 0: return len(s1)
-        previous_row = list(range(len(s2) + 1))
-        for i, c1 in enumerate(s1):
-            current_row = [i + 1]
-            for j, c2 in enumerate(s2):
-                insertions = previous_row[j + 1] + 1
-                deletions = current_row[j] + 1
-                substitutions = previous_row[j] + (c1 != c2)
-                current_row.append(min(insertions, deletions, substitutions))
-            previous_row = current_row
-        return previous_row[-1]
 
     def _is_abbreviation_in_text(self, abbreviation: str, text: str, source_lang: str) -> bool:
         if source_lang in ['en', 'fr', 'de', 'es']:
