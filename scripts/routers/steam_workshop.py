@@ -19,7 +19,7 @@ from scripts.schemas.steam_workshop import (
     CreateCoverVersionRequest,
     CreateDescriptionVersionRequest,
     CreateWorkspaceRequest,
-    GenerateDescriptionRequest,
+    GenerateBoundDescriptionRequest,
     SelectVersionRequest,
     UpdateWorkspaceRequest,
 )
@@ -131,7 +131,7 @@ def create_description_version(
 )
 def generate_description(
     workspace_id: str,
-    request: GenerateDescriptionRequest,
+    request: GenerateBoundDescriptionRequest,
 ):
     if not request.approved:
         raise HTTPException(
@@ -140,19 +140,25 @@ def generate_description(
         )
     try:
         workspace = steam_workshop_service.get_workspace(workspace_id)
-        workshop_item_id = (
-            request.workshop_item_id or workspace.get("workshop_item_id")
-        )
-        if not workshop_item_id:
-            raise ValueError("A Workshop ID is required for model generation")
     except Exception as exc:
         raise _http_error(exc) from exc
 
+    bound_id = workspace.get("workshop_item_id")
+    workshop_item_id = request.workshop_item_id or bound_id
+    expected_id = request.expected_workshop_item_id
+    if expected_id and (expected_id != bound_id or expected_id != workshop_item_id):
+        raise HTTPException(
+            status_code=409,
+            detail="The Workshop binding changed. Review the current item and confirm again.",
+        )
+
     try:
+        if not workshop_item_id:
+            raise ValueError("A Workshop ID is required for model generation")
         return generate_description_candidate(
             workspace=workspace,
             workshop_item_id=workshop_item_id,
-            request=request.model_dump(),
+            request=request.model_dump(exclude={"expected_workshop_item_id"}),
             workshop_service=steam_workshop_service,
             generation_service=description_generation_service,
         )

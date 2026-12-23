@@ -12,7 +12,7 @@ import {
 
 const EMPTY_EDITOR = { bbcode: '', language: 'zh', parentVersionId: null };
 
-export const useDescriptionWorkspace = ({ projectId, requestedWorkspaceId }) => {
+export const useDescriptionWorkspace = ({ projectId, requestedWorkspaceId, refreshBinding }) => {
   const [workspaces, setWorkspaces] = useState([]);
   const [workspace, setWorkspace] = useState(null);
   const [versions, setVersions] = useState([]);
@@ -165,12 +165,13 @@ export const useDescriptionWorkspace = ({ projectId, requestedWorkspaceId }) => 
       });
       return version;
     } catch (generateError) {
+      if (generateError.response?.status === 409) await (refreshBinding ?? refresh)();
       setError(generateError.response?.data?.detail || i18n.t('steam_workshop.model_generation_failed'));
       return null;
     } finally {
       setIsGenerating(false);
     }
-  }, [workspace]);
+  }, [refresh, refreshBinding, workspace]);
 
   const currentVersionId = workspace?.current_description_version_id || null;
   const currentVersion = useMemo(

@@ -155,6 +155,8 @@ export default function SteamWorkshopWorkspace({ activeSection, workspaceId }) {
               <Suspense fallback={<EditorFallback />}>
                 {section === 'description' && (
                   <WorkshopGenerator
+                    boundWorkshopItemId={workspace.workshop_item_id ?? null}
+                    refreshBinding={detail.refresh}
                     projectId={workspace.project_id}
                     projectName={detail.projectName}
                     workspaceId={workspace.workspace_id}

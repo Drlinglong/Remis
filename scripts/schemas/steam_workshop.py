@@ -77,3 +77,7 @@ class GenerateDescriptionRequest(BaseModel):
     provider: str = Field(min_length=1, max_length=80)
     model: str = Field(min_length=1, max_length=200)
     approved: bool = False
+
+
+class GenerateBoundDescriptionRequest(GenerateDescriptionRequest):
+    expected_workshop_item_id: str | None = Field(default=None, min_length=1, max_length=160)

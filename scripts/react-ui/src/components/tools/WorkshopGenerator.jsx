@@ -36,6 +36,8 @@ const WorkshopGenerator = ({
   projectName = '',
   workspaceId = null,
   manageWorkspace = true,
+  boundWorkshopItemId,
+  refreshBinding,
 }) => {
   const { t } = useTranslation();
   const [createOpen, setCreateOpen] = useState(false);
@@ -56,7 +58,9 @@ const WorkshopGenerator = ({
   } = useDescriptionWorkspace({
     projectId,
     requestedWorkspaceId: workspaceId,
+    refreshBinding,
   });
+  const workshopItemId = boundWorkshopItemId === undefined ? workspace?.workshop_item_id : boundWorkshopItemId;
 
   const adoptedVersion = versions.find(
     (version) => version.version_id === workspace?.current_description_version_id,
@@ -181,9 +185,10 @@ const WorkshopGenerator = ({
         {workspace && (
           <>
             <DescriptionGenerationPanel
+              key={workspace.workspace_id}
               isGenerating={isGenerating}
               onGenerate={handleGenerate}
-              workshopItemId={workspace.workshop_item_id}
+              workshopItemId={workshopItemId}
             />
 
             <Grid gutter="lg">

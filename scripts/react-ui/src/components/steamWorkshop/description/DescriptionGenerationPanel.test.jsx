@@ -71,8 +71,40 @@ describe('DescriptionGenerationPanel', () => {
 
     expect(onGenerate).toHaveBeenCalledWith(expect.objectContaining({
       approved: true,
+      expected_workshop_item_id: '3538617386',
       model: 'google/gemma-4-31b-qat',
       provider: 'lm_studio',
+    }));
+  });
+
+  it('requires a fresh confirmation when the Workshop binding changes', async () => {
+    const onGenerate = vi.fn().mockResolvedValue(null);
+    const panel = (workshopItemId) => (
+      <MantineProvider>
+        <DescriptionGenerationPanel
+          isGenerating={false}
+          onGenerate={onGenerate}
+          workshopItemId={workshopItemId}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(panel('111'));
+    const open = screen.getByRole('button', { name: '模型生成' });
+    await waitFor(() => expect(open).toBeEnabled());
+    fireEvent.click(open);
+    expect(await screen.findByRole('dialog')).toHaveTextContent('111');
+
+    rerender(panel('222'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(onGenerate).not.toHaveBeenCalled();
+
+    fireEvent.click(open);
+    expect(await screen.findByRole('dialog')).toHaveTextContent('222');
+    fireEvent.click(screen.getByRole('button', { name: '生成草稿' }));
+    expect(onGenerate).toHaveBeenCalledOnce();
+    expect(onGenerate).toHaveBeenCalledWith(expect.objectContaining({
+      approved: true,
+      expected_workshop_item_id: '222',
     }));
   });
 

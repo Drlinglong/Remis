@@ -20,7 +20,8 @@ export function DescriptionGenerationPanel({
   workshopItemId,
 }) {
   const { t } = useTranslation();
-  const [opened, setOpened] = useState(false);
+  const [confirmedItemId, setConfirmedItemId] = useState(null);
+  if (confirmedItemId && confirmedItemId !== workshopItemId) setConfirmedItemId(null);
   const [language, setLanguage] = useState('zh-CN');
   // Initialize once so language changes and unrelated renders never overwrite
   // a template the user has already edited.
@@ -54,11 +55,13 @@ export function DescriptionGenerationPanel({
     );
   }, [language, languageOptions]);
 
-  const closeModal = () => setOpened(false);
+  const closeModal = () => setConfirmedItemId(null);
 
   const handleGenerate = async () => {
+    if (!confirmedItemId || confirmedItemId !== workshopItemId) return;
     const created = await onGenerate({
       approved: true,
+      expected_workshop_item_id: confirmedItemId,
       language,
       model,
       provider,
@@ -106,7 +109,7 @@ export function DescriptionGenerationPanel({
           leftSection={<IconSparkles size={16} />}
           loading={isConfigLoading || isGenerating}
           disabled={!canOpenGeneration}
-          onClick={() => setOpened(true)}
+          onClick={() => setConfirmedItemId(workshopItemId)}
         >
           {t('steam_workshop.model_generate')}
         </Button>
@@ -135,7 +138,7 @@ export function DescriptionGenerationPanel({
       />
 
       <Modal
-        opened={opened}
+        opened={Boolean(confirmedItemId && confirmedItemId === workshopItemId)}
         onClose={closeModal}
         data-remis-surface="elevated"
         title={t('steam_workshop.confirm_model_generation')}
@@ -144,7 +147,7 @@ export function DescriptionGenerationPanel({
         <Stack data-remis-surface="elevated">
           <Alert color="yellow" title={t('steam_workshop.model_call_summary')}>
             <Stack gap="xs">
-              <Text size="sm"><strong>{t('steam_workshop.workshop_id_label')}</strong>{workshopItemId}</Text>
+              <Text size="sm"><strong>{t('steam_workshop.workshop_id_label')}</strong>{confirmedItemId}</Text>
               <Text size="sm"><strong>{t('steam_workshop.api_provider_label')}</strong>{selectedProvider?.label || provider || t('steam_workshop.not_selected')}</Text>
               <Text size="sm"><strong>{t('steam_workshop.model_label')}</strong>{model || t('steam_workshop.not_selected')}</Text>
               <Text size="sm"><strong>{t('steam_workshop.description_language_label')}</strong>{selectedLanguage?.label || t('steam_workshop.not_selected')}</Text>

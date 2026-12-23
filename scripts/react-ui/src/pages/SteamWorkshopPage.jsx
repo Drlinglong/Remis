@@ -48,7 +48,7 @@ export default function SteamWorkshopPage() {
         className={layoutStyles.glassCard}
       >
         {workspaceId ? (
-          <SteamWorkshopWorkspace activeSection={section} workspaceId={workspaceId} />
+          <SteamWorkshopWorkspace key={workspaceId} activeSection={section} workspaceId={workspaceId} />
         ) : (
           <SteamWorkshopOverview />
         )}

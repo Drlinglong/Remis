@@ -688,6 +688,7 @@ def test_model_generation_requires_approval_and_saves_candidate(
         generated_description,
     )
     payload["approved"] = True
+    payload["expected_workshop_item_id"] = "3538617386"
     created = client.post(endpoint, json=payload)
 
     assert created.status_code == 201, created.text
@@ -718,6 +719,38 @@ def test_model_generation_requires_approval_and_saves_candidate(
         f"/api/steam-workshop/workspaces/{workspace['workspace_id']}"
     ).json()
     assert current["current_description_version_id"] is None
+
+
+@pytest.mark.parametrize("current_id", ["222", None])
+def test_description_generation_rejects_stale_workshop_confirmation(
+    workshop_client,
+    monkeypatch,
+    current_id,
+):
+    client, _service, _db_path = workshop_client
+    workspace = _workspace(client, workshop_item_id="111")
+    workspace_path = f"/api/steam-workshop/workspaces/{workspace['workspace_id']}"
+    assert client.patch(workspace_path, json={"workshop_item_id": current_id}).status_code == 200
+
+    def unexpected_generation(**_kwargs):
+        pytest.fail("A stale confirmation must not reach the model")
+
+    monkeypatch.setattr(
+        steam_workshop_router.description_generation_service, "generate", unexpected_generation,
+    )
+    response = client.post(
+        f"{workspace_path}/generate-description",
+        json={
+            "approved": True,
+            "expected_workshop_item_id": "111",
+            "target_language_name": "简体中文",
+            "language": "zh-CN",
+            "provider": "lm_studio",
+            "model": "google/gemma-4-31b-qat",
+        },
+    )
+    assert response.status_code == 409, response.text
+    assert task_state.get_repository().list_tasks() == []
 
 
 def test_model_generation_failure_persists_failed_task(

@@ -6,6 +6,7 @@ import * as service from './descriptionService';
 vi.mock('./descriptionService', () => ({
   createDescriptionVersion: vi.fn(),
   createPublishingWorkspace: vi.fn(),
+  generateDescriptionCandidate: vi.fn(),
   getPublishingWorkspace: vi.fn(),
   listDescriptionVersions: vi.fn(),
   listPublishingWorkspaces: vi.fn(),
@@ -98,5 +99,29 @@ describe('useDescriptionWorkspace', () => {
 
     expect(service.selectDescriptionVersion).toHaveBeenCalledWith('workspace-1', 'version-1');
     expect(result.current.workspace.current_description_version_id).toBe('version-1');
+  });
+
+  it('refreshes the owning binding after a stale approval without retrying generation', async () => {
+    const detail = 'The Workshop binding changed. Review the current item and confirm again.';
+    service.generateDescriptionCandidate.mockRejectedValueOnce({ response: { status: 409, data: { detail } } });
+    const refreshBinding = vi.fn().mockResolvedValue(undefined);
+    const { result } = renderHook(() => useDescriptionWorkspace({
+      projectId: 'project-1',
+      requestedWorkspaceId: 'workspace-1',
+      refreshBinding,
+    }));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    await act(async () => {
+      expect(await result.current.generateCandidate({
+        approved: true,
+        expected_workshop_item_id: '111',
+      })).toBeNull();
+    });
+
+    expect(refreshBinding).toHaveBeenCalledOnce();
+    expect(service.generateDescriptionCandidate).toHaveBeenCalledOnce();
+    expect(result.current.error).toBe(detail);
+    expect(result.current.isGenerating).toBe(false);
   });
 });
