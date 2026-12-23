@@ -2,7 +2,6 @@
 import sqlite3
 import os
 import logging
-import hashlib
 from threading import RLock
 from typing import Dict, List, Optional, Tuple, Any
 import json
@@ -12,6 +11,7 @@ from scripts.app_settings import PROJECT_ROOT, MODS_CACHE_DB_PATH
 from scripts.core.archive_operation import archive_operation
 from scripts.core.archive_result_persistence import source_entry_rows
 from scripts.core.archive_shell_identity import create_shell_identity_table, shell_snapshot_hash
+from scripts.core.archive_snapshot_identity import source_snapshot_hash
 from scripts.core.archive_translation_updates import update_archive_translations
 from scripts.core.repositories.archive_identity_lookup import has_project_owner
 
@@ -360,14 +360,7 @@ class ArchiveManager:
         """阶段二: 计算哈希，如果不存在则创建源版本快照"""
         if not self.connection: return None
 
-        hasher = hashlib.sha256()
-        sorted_files = sorted(all_files_data, key=lambda x: x['filename'])
-        for file_data in sorted_files:
-            for text in file_data.get('archive_texts', file_data.get('texts_to_translate', [])):
-                hasher.update(text.encode('utf-8'))
-            for recovered in file_data.get('recovered_entries', []):
-                hasher.update(f"\0recovered:{recovered.get('key_part')}:{recovered.get('code')}".encode('utf-8'))
-        snapshot_hash = hasher.hexdigest()
+        snapshot_hash = source_snapshot_hash(all_files_data, self._normalize_archive_file_path)
         if shell_config is not None:
             snapshot_hash = shell_snapshot_hash(snapshot_hash, shell_config)
         cursor = self.connection.cursor()
