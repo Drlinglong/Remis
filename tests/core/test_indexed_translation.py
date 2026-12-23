@@ -250,6 +250,21 @@ def test_nested_split_merges_local_ids_and_checkpoints_sparse_parent_once(task, 
     assert saved["translated_texts"] == result.translated_texts
 
 
+@pytest.mark.parametrize("size", [96, 97])
+def test_smaller_retry_size_applies_to_remaining_siblings_only(task, size):
+    responses = [envelope([]), envelope([])]
+    responses.extend(reversed_response(i, 24 if i < 72 else size - i)
+                     for i in (0, 24, 48, 72))
+    handler = split_handler(task, size, responses + [reversed_response(0, size)])
+    assert handler.translate_batch(task).translated_texts == [f"value-{i}" for i in range(size)]
+    assert handler.reply.call_count == 6
+    for call, count in zip(handler.reply.call_args_list, [size, 48, 24, 24, 24, size - 72]):
+        assert f"1 to {count}" in call.args[0]
+    another = BatchTask(task.file_task, 4, task.start_index, task.end_index, task.texts)
+    assert not handler.translate_batch(another).failed
+    assert f"1 to {size}" in handler.reply.call_args.args[0]
+
+
 def test_failed_leaf_never_persists_partial_results(task):
     from scripts.core.services.initial_translation_language_service import _persist_checkpoint_batch
 

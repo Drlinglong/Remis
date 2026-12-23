@@ -1,6 +1,6 @@
 """Bounded retries for ordinary initial and incremental translation batches."""
 import time
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from scripts.app_settings import MAX_RETRIES
 from scripts.core.parallel_types import BatchTask
@@ -11,7 +11,10 @@ from scripts.core.translation_output_contract import (
 )
 from scripts.utils.text_clean import normalize_model_output
 from scripts.utils import i18n
-from scripts.core.provider_errors import classify_provider_fatal_error, provider_failure_task_fields, raise_safe_provider_fatal_error
+from scripts.core.provider_errors import (
+    classify_provider_fatal_error, is_context_length_error, provider_failure_task_fields,
+    raise_safe_provider_fatal_error,
+)
 
 MAX_SPLIT_DEPTH = 2
 MIN_SPLIT_ENTRIES = 8
@@ -24,8 +27,15 @@ def _check_cancel(task):
         raise ProcessingCancelledError("Translation cancelled by user.")
 
 
-def _split(handler, task, depth):
+@dataclass
+class _RetryState:
+    """Monotonic split depth, private to one original batch."""
+    depth: int = 0
+
+
+def _split(handler, task, depth, state):
     """Keep children private to this worker. Only the root owns progress and checkpoints."""
+    state.depth = max(state.depth, depth + 1)
     middle = len(task.texts) // 2
     record("events", "batch_split_retry", depth=depth + 1, start=task.start_index,
            middle=task.start_index + middle, end=task.end_index)
@@ -34,7 +44,12 @@ def _split(handler, task, depth):
         child = replace(task, texts=task.texts[start:end], start_index=task.start_index + start,
                         end_index=task.start_index + end)
         with batch_scope(start=child.start_index, end=child.end_index, split_depth=depth + 1):
-            values = _translate(handler, child, depth + 1)
+            # A failed left half already showed this size is unreliable.
+            if depth + 1 < state.depth:
+                _check_cancel(child)
+                values = _split(handler, child, depth + 1, state)
+            else:
+                values = _translate(handler, child, depth + 1, state)
         task.warnings.extend(child.warnings)
         if values is None:
             return None
@@ -44,7 +59,7 @@ def _split(handler, task, depth):
 
 @indexed_translation()
 def translate_batch(self, task: BatchTask) -> BatchTask:
-    values = _translate(self, task, 0)
+    values = _translate(self, task, 0, _RetryState())
     if values is not None:
         task.translated_texts = values
         return task
@@ -63,7 +78,7 @@ def translate_batch(self, task: BatchTask) -> BatchTask:
     return task
 
 
-def _translate(self, task, depth):
+def _translate(self, task, depth, state):
     from scripts.utils.rate_limiter import rate_limiter
 
     _check_cancel(task)
@@ -100,7 +115,6 @@ def _translate(self, task, depth):
             return translated_texts
 
         except Exception as e:
-            upstream_error_text = str(e)
             error_text = f"Provider request failed ({type(e).__name__})."
             fatal_error = classify_provider_fatal_error(
                 e,
@@ -120,7 +134,7 @@ def _translate(self, task, depth):
                 raise_safe_provider_fatal_error(e, provider=self.provider_name)
             self.logger.error("API call failed for batch %s: %s", batch_num, error_text)
             warning_code = "api_error"
-            if "context size has been exceeded" in upstream_error_text.lower() or "context length" in upstream_error_text.lower():
+            if is_context_length_error(e):
                 warning_code = "context_exceeded"
             record("events", "batch_attempt_failed", attempt=attempt + 1, code=warning_code, error_type=type(e).__name__)
             task.warnings.append({
@@ -135,7 +149,7 @@ def _translate(self, task, depth):
                 _check_cancel(task)
                 if (depth < MAX_SPLIT_DEPTH and len(task.texts) >= MIN_SPLIT_ENTRIES
                         and (isinstance(e, TranslationContractError) or warning_code == "context_exceeded")):
-                    return _split(self, task, depth)
+                    return _split(self, task, depth, state)
                 # 429 速率限制：使用指数退避（等待时间远长于普通错误）
                 error_str = str(e).lower()
                 if "429" in error_str or "rate limit" in error_str or "too many requests" in error_str:

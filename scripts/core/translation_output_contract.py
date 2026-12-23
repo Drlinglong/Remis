@@ -11,7 +11,7 @@ from contextvars import ContextVar
 from typing import NoReturn
 
 from scripts.core.provider_structured_output import batch_translation_output_mode
-from scripts.core.provider_errors import raise_safe_provider_request_error
+from scripts.core.provider_errors import is_context_length_error, raise_safe_provider_request_error
 from scripts.core.translation_diagnostics import record
 from scripts.core.translation_repetition import malformed_loop
 
@@ -241,7 +241,7 @@ def is_schema_capability_rejection(exc: Exception) -> bool:
     Contract violations, transport failures, rate limits and server errors are
     never treated as a missing capability, so they cannot trigger a downgrade.
     """
-    if isinstance(exc, (TranslationContractError, json.JSONDecodeError)):
+    if isinstance(exc, (TranslationContractError, json.JSONDecodeError)) or is_context_length_error(exc):
         return False
     message = str(exc).casefold()
     if not any(marker in message for marker in _SCHEMA_REJECTION_MARKERS):

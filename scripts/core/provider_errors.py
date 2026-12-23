@@ -6,6 +6,7 @@ import json
 from typing import Any, Optional
 
 
+CONTEXT_LENGTH_CODE = "context_length_exceeded"
 FATAL_STATUS_CODES = {400, 401, 403, 404, 422}
 FATAL_ERROR_CODES = {
     "authentication_error",
@@ -37,6 +38,14 @@ FATAL_MESSAGE_MARKERS = (
     "unknown model",
     "unsupported model",
 )
+
+
+class ProviderContextLengthError(RuntimeError):
+    """A provider rejected the size of the input context."""
+
+    def __init__(self, status_code: Optional[int] = None):
+        self.status_code = status_code
+        super().__init__("Provider context length exceeded.")
 
 
 class ProviderFatalError(RuntimeError):
@@ -115,7 +124,9 @@ def _status_code(error: BaseException) -> Optional[int]:
 
 
 def _error_code(error: BaseException) -> str:
-    for source in (error, getattr(error, "body", None), getattr(error, "error", None)):
+    body = getattr(error, "body", None)
+    nested_error = body.get("error") if isinstance(body, dict) else None
+    for source in (error, nested_error, body, getattr(error, "error", None)):
         if isinstance(source, dict):
             value = source.get("code") or source.get("type")
         else:
@@ -123,6 +134,30 @@ def _error_code(error: BaseException) -> str:
         if value:
             return str(value).strip().lower()
     return ""
+
+
+def is_context_length_error(error: BaseException) -> bool:
+    """Recognize a size rejection across raw SDK errors and safe wrappers."""
+    if isinstance(error, ProviderContextLengthError):
+        return True
+    if isinstance(error, ProviderFatalError):
+        return False
+
+    status_code = _status_code(error)
+    if status_code not in (None, 400):
+        return False
+    error_code = _error_code(error)
+    if error_code == CONTEXT_LENGTH_CODE:
+        return True
+    if status_code is not None or error_code in FATAL_ERROR_CODES:
+        return False
+
+    # Older local adapters can report the size failure without a status or code.
+    message = " ".join(str(error).lower().split())
+    return (
+        ("context size has been exceeded" in message or "context length" in message)
+        and not any(marker in message for marker in FATAL_MESSAGE_MARKERS)
+    )
 
 
 def classify_provider_fatal_error(
@@ -134,6 +169,9 @@ def classify_provider_fatal_error(
 
     if isinstance(error, ProviderFatalError):
         return error
+
+    if is_context_length_error(error):
+        return None
 
     status_code = _status_code(error)
     error_code = _error_code(error)
@@ -164,6 +202,8 @@ def raise_safe_provider_fatal_error(error: BaseException, *, provider: str) -> N
             message, provider=fatal.provider, status_code=fatal.status_code,
             reason_code=fatal.reason_code,
         ) from None
+
+
 def raise_for_status_with_detail(response: Any, limit: int = 300) -> None:
     """Like ``raise_for_status`` but keep the provider's bounded error message.
 
@@ -200,6 +240,8 @@ def raise_safe_provider_request_error(error: BaseException, *, provider: str) ->
     """Preserve retry classification without exposing upstream exception bodies."""
     if isinstance(error, json.JSONDecodeError):
         raise json.JSONDecodeError("Invalid provider response JSON", "", 0) from None
+    if is_context_length_error(error):
+        raise ProviderContextLengthError(_status_code(error)) from None
     raise_safe_provider_fatal_error(error, provider=provider)
     status = _status_code(error)
     message = f"Provider request failed ({type(error).__name__}, status={status})."

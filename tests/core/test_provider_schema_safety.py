@@ -15,11 +15,16 @@ from scripts.core.agents.translation_fixer_agent import TranslationFixerAgent
 from scripts.core.local_handler import LocalLLMHandler
 from scripts.core.openai_handler import OpenAIHandler
 from scripts.core.openrouter_handler import OpenRouterHandler
-from scripts.core.provider_errors import ProviderFatalError
+from scripts.core.parallel_types import BatchTask
+from scripts.core.provider_errors import (
+    ProviderContextLengthError,
+    ProviderFatalError,
+    is_context_length_error,
+)
 from scripts.core.translation_output_contract import is_schema_capability_rejection
 
 
-PRIVATE_MARKER = "fake-private-schema-safety-marker"
+PRIVATE_MARKER = "fake-private-test-marker"
 PROVIDERS = ["openai", "openrouter"]
 
 
@@ -43,14 +48,14 @@ def _task():
 
 
 @contextmanager
-def _offline_client(statuses, captured):
+def _offline_client(statuses, captured, *, error_payload=None, success_count=1):
     statuses = iter(statuses)
 
     def respond(request):
         captured.append(json.loads(request.content))
         status = next(statuses)
         if status != 200:
-            return httpx.Response(status, json={"error": {
+            return httpx.Response(status, json={"error": error_payload or {
                 "type": "invalid_api_key" if status == 401 else "upstream_failure",
                 "message": "response_format unavailable: " + PRIVATE_MARKER,
             }})
@@ -58,7 +63,9 @@ def _offline_client(statuses, captured):
             "id": "offline", "object": "chat.completion", "created": 0,
             "model": captured[-1]["model"],
             "choices": [{"index": 0, "finish_reason": "stop", "message": {
-                "role": "assistant", "content": '{"translations":[[1,"translated"]]}',
+                "role": "assistant", "content": json.dumps({
+                    "translations": [[index, "translated"] for index in range(1, success_count + 1)],
+                }),
             }}],
         })
 
@@ -170,6 +177,81 @@ def test_prompt_fallback_upstream_failure_is_also_safe(status, caplog):
     assert raised.value.status_code == status
     assert PRIVATE_MARKER not in caplog.text
     assert ["response_format" in body for body in captured] == [True, False]
+
+
+@pytest.mark.parametrize("use_schema", [True, False])
+def test_openai_context_length_rejection_preserves_safe_signal(use_schema, caplog):
+    handler, captured = _handler("openai"), []
+    handler._batch_schema_rejected = not use_schema
+    error_payload = {
+        "code": "context_length_exceeded",
+        "type": "invalid_request_error",
+        "message": "Input too large while requesting response_format: " + PRIVATE_MARKER,
+    }
+    with _offline_client([400], captured, error_payload=error_payload) as client:
+        with pytest.raises(ProviderContextLengthError) as raised:
+            handler._call_batch_api(client, "Translate", 1)
+
+    _assert_safe_exception(raised.value)
+    assert raised.value.status_code == 400
+    assert is_context_length_error(raised.value)
+    assert not is_schema_capability_rejection(raised.value)
+    assert handler._batch_schema_rejected == (not use_schema)
+    assert len(captured) == 1
+    assert ("response_format" in captured[0]) is use_schema
+    assert PRIVATE_MARKER not in caplog.text
+
+
+@pytest.mark.parametrize(
+    ("status", "code", "reason"),
+    [
+        (400, "invalid_value", "provider_invalid_request"),
+        (401, "context_length_exceeded", "provider_authentication_failed"),
+    ],
+)
+def test_openai_other_bad_requests_remain_fatal(status, code, reason):
+    handler, captured = _handler("openai"), []
+    error_payload = {
+        "code": code,
+        "message": "Rejected context length argument: " + PRIVATE_MARKER,
+    }
+    with _offline_client([status], captured, error_payload=error_payload) as client:
+        with pytest.raises(ProviderFatalError) as raised:
+            handler._call_batch_api(client, "Translate", 1)
+
+    _assert_safe_exception(raised.value)
+    assert raised.value.reason_code == reason
+    assert len(captured) == 1
+
+
+def test_openai_context_length_rejection_splits_without_schema_fallback(monkeypatch, caplog):
+    handler, captured, sleeps = _handler("openai"), [], []
+    file_task = SimpleNamespace(target_lang={"code": "json"}, game_profile={})
+    task = BatchTask(file_task, 0, 0, 8, ["source"] * 8)
+    monkeypatch.setattr("scripts.core.services.legacy_batch_runner.MAX_RETRIES", 2)
+    monkeypatch.setattr("scripts.core.services.legacy_batch_runner.time.sleep", sleeps.append)
+    monkeypatch.setattr("scripts.utils.rate_limiter.rate_limiter.wait", lambda: None)
+    error_payload = {
+        "code": "context_length_exceeded",
+        "message": "Input too large while requesting response_format: " + PRIVATE_MARKER,
+    }
+    with _offline_client(
+        [400, 200, 200], captured, error_payload=error_payload, success_count=4,
+    ) as client:
+        handler.client = client
+        result = handler.translate_batch(task)
+
+    assert not result.failed
+    assert result.translated_texts == ["translated"] * 8
+    counts = [
+        body["response_format"]["json_schema"]["schema"]["properties"]["translations"]["maxItems"]
+        for body in captured
+    ]
+    assert counts == [8, 4, 4]
+    assert sleeps == []
+    assert [warning["type"] for warning in task.warnings] == ["context_exceeded"]
+    assert PRIVATE_MARKER not in caplog.text
+    assert PRIVATE_MARKER not in json.dumps(task.warnings)
 
 
 def test_ollama_explicit_format_rejection_falls_back_and_is_remembered(monkeypatch, caplog):
