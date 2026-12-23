@@ -22,6 +22,12 @@
       "role": "Candidate generation, model review and human terminology decisions",
       "project_url": "https://github.com/Drlinglong/Remis",
       "note": "Human decisions take priority. Candidate and model-reviewed terms remain explicitly identified; confidence is not an accuracy measurement."
+    },
+    {
+      "role": "English source and official game wording",
+      "source_kind": "installed_game_localization",
+      "locales": ["pt-BR", "fr", "de", "pl", "ru", "es", "tr"],
+      "note": "Scripted extraction from the official localization tables, aligned by string ID and copied verbatim. Not human-reviewed terminology."
     }
   ],
   "ownership_note": "Game names and source terminology belong to their respective rights holders. This resource does not claim ownership of the original game or community translation."

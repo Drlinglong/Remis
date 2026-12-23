@@ -144,7 +144,8 @@ Conda 布局继续使用根目录 `python.exe`。不要复制 Python 启动器�
 ### 每个 release 必须附带火星求生词典
 
 `assets/release_glossaries/surviving_mars/` 是经过审查的静态词典发布输入，
-包含英文／简中术语及英文／简中参考／正体术语。构建不会访问用户的词典数据库，
+包含英文／简中术语、英文／简中参考／正体术语，以及 pt-BR、fr、de、pl、ru、es、tr 的官方译名提取
+（未经人工审阅；各语言条数见资源目录 README）。构建不会访问用户的词典数据库，
 也不会调用翻译模型。资源版本独立于 Remis 版本；词典没有改变时继续发布相同快照。
 
 `scripts/build_pipeline.py` 会在构建前校验输入文件哈希，在安装包旁生成

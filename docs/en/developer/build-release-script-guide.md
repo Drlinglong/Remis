@@ -26,8 +26,9 @@ the installer in `archive/release/<channel>/`. It never reads live user
 databases or calls models. GitHub upload is still an explicit publishing step;
 generating the bundle does not publish it.
 
-The bundle contains English/Simplified and English/Simplified-reference/
-Traditional Chinese JSON snapshots, UTF-8 BOM CSV companions, attribution,
+The bundle contains English/Simplified, English/Simplified-reference/
+Traditional Chinese and seven official-wording extractions (pt-BR, fr, de, pl,
+ru, es, tr; not human-reviewed) as JSON snapshots, UTF-8 BOM CSV companions, attribution,
 review states, context restrictions, aliases and a version/hash manifest.
 The glossary resource version is independent of the application version;
 unchanged terms are republished as the same resource snapshot.

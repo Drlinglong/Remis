@@ -1,11 +1,18 @@
 {
   "schema_version": "remis-release-glossaries/1",
-  "resource_version": "2026.10.08.1",
+  "resource_version": "2026.12.24.1",
   "game_id": "surviving_mars",
   "files": {
     "surviving-mars.en-zh-CN.json": "f8c0286db84d371ccbaedd4e0e9637db2751f18316e0d369872d7f6d3eaa42f0",
     "surviving-mars.en-zh-CN-zh-TW.json": "773f28fcc20d58f9d8d330ca33bf19a4003455e10498c1f6a486ead5ee8aed13",
-    "README.zh-CN.md": "1ce5563b6125982158f355f46d432473d46632d86de40f6a7b649ad7758a4747",
-    "SOURCES.json": "deb136452e26b317d776b67302a1b155ef1c8c2b10b916e1d3ff30073511cc2a"
+    "surviving-mars.en-pt-BR.json": "c3db3561cfd9106d835ee5b7b759ad1e39262d391981406dfbabf7616f7d2b7f",
+    "surviving-mars.en-fr.json": "320464728e5d1661e5de2bb4a596f49d13d2f270cf03780bb7b3286f4c5ec29e",
+    "surviving-mars.en-de.json": "03ec75943ddc7087cd7c7e29f5823aa53debbae4bef8f0f06196020be5168225",
+    "surviving-mars.en-pl.json": "bf625b47252798194dedb3f1c1167819c66769b4a28e00ea1b7fb3e9e4b064f6",
+    "surviving-mars.en-ru.json": "e89f85321a69bb0e79a1778d5d4b6e5878f2d333f3eec190dbe4fb1207ce31b0",
+    "surviving-mars.en-es.json": "6888deb96170975c02e1b34ceedaefe543ba87d0969dbd004e83449f2b2ea0ae",
+    "surviving-mars.en-tr.json": "6583b256e223e31995179161f2b091208275159e0429cdb625cd8edb876ac081",
+    "README.zh-CN.md": "5c02f5ea56daf4c17dc1816cb61cab17833ae17fff3818c2784e13155a2b410b",
+    "SOURCES.json": "6ed09dbfbe03c3d4f034d466e16d2c53d2d06098282c9db7f19fed7e551c7845"
   }
 }

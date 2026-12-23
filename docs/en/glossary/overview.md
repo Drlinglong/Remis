@@ -36,8 +36,9 @@ data/glossary/
 ### Bundled game reference glossaries
 
 The desktop installer includes separate Simplified and Traditional Chinese
-reference glossaries for Surviving Mars and one multilingual reference glossary
-for Probably Stolen. Open Glossary Manager and choose the game's library.
+reference glossaries for Surviving Mars, seven more for Surviving Mars extracted
+from the official game wording (pt-BR, fr, de, pl, ru, es, tr; not
+human-reviewed), and one multilingual reference glossary for Probably Stolen. Open Glossary Manager and choose the game's library.
 These glossaries are editable and opt-in. Upgrades preserve existing copies
 of the same resource, local edits, and project bindings.
 

@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 import sqlite3
 from pathlib import Path
@@ -8,12 +9,17 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from scripts import app_settings, build_pipeline
-from scripts.build_glossary_resources import BUNDLED_GLOSSARY_ASSETS, PROBABLY_STOLEN_RESOURCE, RESOURCE_PATH
+from scripts.build_glossary_resources import (
+    BUNDLED_GLOSSARY_ASSETS, MARS_LOCALES, PROBABLY_STOLEN_RESOURCE, RESOURCE_PATH, mars_glossary_file,
+)
+from scripts.core import bundled_glossary_service
 from scripts.core.bundled_glossary_service import SEED_KEYS, install_bundled_glossaries
 from scripts.core.db_initializer import initialize_database
 from scripts.core.db_migrations import migrate_main_database
 
 ROOT = Path(__file__).resolve().parents[2]
+OFFICIAL_COUNTS = {"pt-BR": 1647, "fr": 1642, "de": 1479, "pl": 1626, "ru": 1606, "es": 1642, "tr": 1643}
+MARS_SIZES = [("surviving_mars", 0, count) for count in sorted([278, 1711, *OFFICIAL_COUNTS.values()])]
 
 
 @pytest.fixture
@@ -55,7 +61,7 @@ def test_first_start_installs_editable_optional_resources(installed_resources, m
     initialize_database()
     with sqlite3.connect(database) as conn:
         assert _bundled_sizes(conn) == [
-            ("probably_stolen", 0, 851), ("surviving_mars", 0, 278), ("surviving_mars", 0, 1711),
+            ("probably_stolen", 0, 851), *MARS_SIZES,
         ]
         assert set(conn.execute(
             "SELECT seed_key FROM bundled_seed_state WHERE seed_key LIKE 'glossary:%'"
@@ -83,9 +89,9 @@ def test_first_start_installs_editable_optional_resources(installed_resources, m
         tree = client.get("/api/glossary/tree")
         assert tree.status_code == 200
         assert {node["key"]: len(node["children"]) for node in tree.json()} == {
-            "probably_stolen": 1, "surviving_mars": 2,
+            "probably_stolen": 1, "surviving_mars": 9,
         }
-        for game, count in (("probably_stolen", 1), ("surviving_mars", 2)):
+        for game, count in (("probably_stolen", 1), ("surviving_mars", 9)):
             response = client.get(f"/api/glossaries/{game}")
             assert response.status_code == 200 and len(response.json()) == count
             assert all(not item["is_main"] for item in response.json())
@@ -113,7 +119,9 @@ def test_upgrade_preserves_prior_import_and_user_edits(installed_resources):
     initialize_database()
     initialize_database()
     with sqlite3.connect(database) as conn:
-        assert _bundled_sizes(conn) == [("probably_stolen", 0, 851), ("surviving_mars", 0, 278)]
+        assert _bundled_sizes(conn) == [
+            ("probably_stolen", 0, 851), *(row for row in MARS_SIZES if row[2] != 1711),
+        ]
         assert conn.execute("SELECT name FROM glossaries WHERE glossary_id = 12").fetchone() == ("User renamed",)
         assert conn.execute("SELECT translations FROM entries WHERE entry_id = 'mine'").fetchone() == ('{"en":"Edited by user"}',)
         assert conn.execute("SELECT project_id, glossary_id FROM project_glossary_bindings").fetchall() == [("p", 12)]
@@ -133,4 +141,57 @@ def test_failed_bundle_rolls_back_rows_and_markers_before_retry(installed_resour
     shutil.copy2(ROOT / PROBABLY_STOLEN_RESOURCE, resource)
     install_bundled_glossaries(database, root)
     with sqlite3.connect(database) as conn:
-        assert len(_bundled_sizes(conn)) == 3
+        assert len(_bundled_sizes(conn)) == 10
+
+
+def _dump(conn, max_glossary_id):
+    return [conn.execute(f"SELECT * FROM {table} WHERE glossary_id <= ? ORDER BY 1, 2", (max_glossary_id,)).fetchall()
+            for table in ("glossaries", "entries")]
+
+
+def test_upgrade_from_chinese_only_release_adds_new_locales_once(installed_resources, monkeypatch):
+    root, database = installed_resources
+    database.parent.mkdir()
+    migrate_main_database(str(database))
+    chinese = {mars_glossary_file(locale): f"glossary:surviving_mars:{locale}" for locale in ("zh-CN", "zh-TW")}
+    with monkeypatch.context() as previous_release:
+        previous_release.setattr(bundled_glossary_service, "MARS_SEEDS", chinese)
+        previous_release.setattr(bundled_glossary_service, "SEED_KEYS",
+                                 (*chinese.values(), bundled_glossary_service.STOLEN_SEED))
+        install_bundled_glossaries(database, root)
+    with sqlite3.connect(database) as conn:
+        conn.execute("UPDATE glossaries SET name = 'User renamed' WHERE glossary_id = 1")
+        conn.execute("DELETE FROM entries WHERE entry_id = (SELECT MIN(entry_id) FROM entries WHERE glossary_id = 1)")
+        last_old = conn.execute("SELECT MAX(glossary_id) FROM glossaries").fetchone()[0]
+        before = _dump(conn, last_old)
+    install_bundled_glossaries(database, root)
+    install_bundled_glossaries(database, root)
+    with sqlite3.connect(database) as conn:
+        assert _dump(conn, last_old) == before
+        added = conn.execute("""
+            SELECT json_extract(raw_metadata, '$.terminology_locale'), sources, raw_metadata
+            FROM glossaries WHERE glossary_id > ?
+        """, (last_old,)).fetchall()
+    assert sorted(row[0] for row in added) == sorted(OFFICIAL_COUNTS)
+    for _, sources, metadata in added:
+        assert json.loads(sources) == ["English source and official game wording"]
+        assert "Chinese" not in metadata and "forink" not in metadata
+
+
+def test_official_locale_snapshots_are_candidates_without_chinese_or_layout_breaks():
+    assert set(MARS_LOCALES) == {"zh-CN", "zh-TW", *OFFICIAL_COUNTS}
+    for locale, count in OFFICIAL_COUNTS.items():
+        text = (ROOT / RESOURCE_PATH / mars_glossary_file(locale)).read_text(encoding="utf-8")
+        assert not re.search(r"[\u4e00-\u9fff]|Chinese|zh_cn|[A-Za-z]:[\\/]{1,2}(?:Users|Ceres|SteamLibrary)", text)
+        document = json.loads(text)
+        payload = document["import_payload"]
+        assert payload["locale"] == locale and payload["approved"] is False
+        assert len(payload["terms"]) == count == document["snapshot"]["eligible_count"]
+        for term in payload["terms"]:
+            assert term["review_state"] == "candidate"
+            assert "<newline>" not in term["translation"] and "\n" not in term["translation"]
+            copied_from = [ref["record_id"] for ref in term["evidence_refs"]
+                           if ref.get("role", "").startswith("official ")]
+            assert len(copied_from) == 1
+            if copied_from[0] != term["source_id"]:
+                assert f"official ID {copied_from[0]}" in term["sense"]

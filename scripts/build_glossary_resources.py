@@ -15,7 +15,16 @@ from pathlib import Path
 
 
 RESOURCE_PATH = Path("assets/release_glossaries/surviving_mars")
-JSON_FILES = ("surviving-mars.en-zh-CN.json", "surviving-mars.en-zh-CN-zh-TW.json")
+# zh-TW keeps its original three-language file name; every other locale is paired with English.
+MARS_LOCALES = ("zh-CN", "zh-TW", "pt-BR", "fr", "de", "pl", "ru", "es", "tr")
+
+
+def mars_glossary_file(locale):
+    pair = "zh-CN-zh-TW" if locale == "zh-TW" else locale
+    return f"surviving-mars.en-{pair}.json"
+
+
+JSON_FILES = tuple(map(mars_glossary_file, MARS_LOCALES))
 REQUIRED_FILES = {*JSON_FILES, "README.zh-CN.md", "SOURCES.json"}
 PROBABLY_STOLEN_RESOURCE = RESOURCE_PATH.parent / "probably_stolen" / "glossary_candidate.json"
 BUNDLED_GLOSSARY_ASSETS = (
@@ -66,23 +75,25 @@ def read_resources(project_root):
                or term["review_state"] not in {"candidate", "reviewed", "approved"} for term in terms):
             raise ValueError(f"Invalid / pending glossary terms: {name}")
         locales.add(payload["locale"])
-    if locales != {"zh-CN", "zh-TW"}:
-        raise ValueError("Both Simplified and Traditional Chinese snapshots are required")
+    if locales != set(MARS_LOCALES):
+        raise ValueError("A snapshot is required for every bundled glossary locale")
     return manifest, contents
 
 
 def csv_companion(document):
     stream = io.StringIO(newline="")
-    fields = ("source_id", "concept_id", "en", "zh-CN", "zh-TW", "aliases",
+    payload = document["import_payload"]
+    chinese = payload["locale"] in {"zh-CN", "zh-TW"}
+    languages = ("en", "zh-CN", "zh-TW") if chinese else ("en", payload["locale"])
+    fields = ("source_id", "concept_id", *languages, "aliases",
               "context_keys", "sense", "review_state", "confidence")
     writer = csv.DictWriter(stream, fieldnames=fields)
     writer.writeheader()
-    payload = document["import_payload"]
     for term in payload["terms"]:
         translations = {**term["reference_translations"], "en": term["source"],
                         payload["locale"]: term["translation"]}
         row = {field: term.get(field, "") for field in fields}
-        row.update({locale: translations.get(locale, "") for locale in ("en", "zh-CN", "zh-TW")})
+        row.update({locale: translations.get(locale, "") for locale in languages})
         row.update({field: json.dumps(term[field], ensure_ascii=False) for field in ("aliases", "context_keys")})
         writer.writerow(row)
     return stream.getvalue().encode("utf-8-sig")

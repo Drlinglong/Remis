@@ -7,14 +7,16 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from scripts.build_glossary_resources import JSON_FILES, PROBABLY_STOLEN_RESOURCE, RESOURCE_PATH, read_resources
+from scripts.build_glossary_resources import (
+    MARS_LOCALES, PROBABLY_STOLEN_RESOURCE, RESOURCE_PATH, mars_glossary_file, read_resources,
+)
 from scripts.core.db_models import GlossaryEntry
 from scripts.core.glossary_terminology_entry import terminology_entry, terminology_import_fingerprint
 from scripts.schemas.glossary_terminology import TerminologyGlossaryImport
 
 logger = logging.getLogger("remis_init")
 
-MARS_SEEDS = dict(zip(JSON_FILES, ("glossary:surviving_mars:zh-CN", "glossary:surviving_mars:zh-TW")))
+MARS_SEEDS = {mars_glossary_file(locale): f"glossary:surviving_mars:{locale}" for locale in MARS_LOCALES}
 STOLEN_SEED = "glossary:probably_stolen"
 SEED_KEYS = (*MARS_SEEDS.values(), STOLEN_SEED)
 
@@ -43,6 +45,12 @@ def _already_imported(conn, game_id, metadata_field, expected):
     """, (game_id, metadata_field, expected)).fetchone() is not None
 
 
+def _sources_for(sources, locale):
+    """Sources without a locale list describe the original Chinese resources."""
+    return [{key: value for key, value in source.items() if key != "locales"}
+            for source in sources if locale in source.get("locales", ("zh-CN", "zh-TW"))]
+
+
 def _load_mars(conn, root, missing):
     manifest, contents = read_resources(root)
     sources = json.loads(contents["SOURCES.json"].decode("utf-8"))["sources"]
@@ -50,16 +58,17 @@ def _load_mars(conn, root, missing):
         payload = TerminologyGlossaryImport.model_validate(json.loads(contents[filename].decode("utf-8"))["import_payload"])
         if _already_imported(conn, payload.game_id, "$.terminology_import_key", payload.import_key):
             continue
+        details = _sources_for(sources, payload.locale)
         metadata = {
             "kind": "standard", "bundled_resource": MARS_SEEDS[filename],
             "terminology_locale": payload.locale, "terminology_scope_id": payload.scope_id,
             "terminology_import_key": payload.import_key,
             "terminology_import_fingerprint": terminology_import_fingerprint(payload),
-            "source_details": sources,
+            "source_details": details,
         }
         glossary_id = _insert_glossary(
             conn, payload.game_id, payload.name, payload.description, manifest["resource_version"],
-            [source["role"] for source in sources], metadata,
+            [source["role"] for source in details], metadata,
         )
         _insert_entries(conn, (terminology_entry(glossary_id, payload.locale, term) for term in payload.terms))
 

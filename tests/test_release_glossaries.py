@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.build_glossary_resources import RESOURCE_PATH, package_glossaries, read_resources
+from scripts.build_glossary_resources import JSON_FILES, RESOURCE_PATH, package_glossaries, read_resources
 from scripts.core.batch_repository import BatchConflict
 from scripts.core.glossary_distribution import distribution_snapshot
 from scripts.core.glossary_terminology_service import GlossaryTerminologyService
@@ -18,7 +18,7 @@ from scripts.core.glossary_terminology_service import GlossaryTerminologyService
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_release_package_contains_both_locales_and_preserves_csv_records(tmp_path):
+def test_release_package_contains_every_locale_and_preserves_csv_records(tmp_path):
     output = package_glossaries(ROOT, tmp_path, "9.9.9")
     first = output.read_bytes()
     assert package_glossaries(ROOT, tmp_path, "9.9.9").read_bytes() == first
@@ -28,12 +28,16 @@ def test_release_package_contains_both_locales_and_preserves_csv_records(tmp_pat
         assert set(archive.namelist()) == {*manifest["files"], "manifest.json"}
         for name, digest in manifest["files"].items():
             assert hashlib.sha256(archive.read(name)).hexdigest() == digest
-        for name in ("surviving-mars.en-zh-CN", "surviving-mars.en-zh-CN-zh-TW"):
+        assert len(JSON_FILES) == 9
+        for name in (item.removesuffix(".json") for item in JSON_FILES):
             payload = json.loads(archive.read(name + ".json"))["import_payload"]
             csv_bytes = archive.read(name + ".csv")
             assert csv_bytes.startswith(b"\xef\xbb\xbf")
             records = list(csv.DictReader(io.StringIO(csv_bytes.decode("utf-8-sig"))))
             assert len(records) == len(payload["terms"])
+            columns = {"en", "zh-CN", "zh-TW"} if payload["locale"].startswith("zh") else {"en", payload["locale"]}
+            assert columns == set(records[0]) - {"source_id", "concept_id", "aliases", "context_keys",
+                                                 "sense", "review_state", "confidence"}
             by_id = {row["concept_id"]: row for row in records}
             for term in payload["terms"]:
                 row = by_id[term["concept_id"]]
