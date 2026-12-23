@@ -246,10 +246,10 @@ def _check_public_validation(validation: dict, resources_by_root: dict, job_id: 
         suffix = (_string(issue.get("key"), "public validation key"),
                   _string(issue.get("code"), "public validation code"),
                   _string(issue.get("status", "detected"), "public validation status").lower())
-        matches = [candidate for candidate in candidates if all_marks[candidate, *suffix]]
+        matches = [candidate for candidate in candidates if all_marks[(candidate, *suffix)]]
         if len(matches) != 1:
             raise AuditSourceError("A public validation mark is ambiguous or has no run-local evidence.")
-        all_marks[matches[0], *suffix] -= 1
+        all_marks[(matches[0], *suffix)] -= 1
 
 
 def snapshot_from_agent(get: Callable[[str], dict], project_id: str, job_id: str, version: str) -> dict:
