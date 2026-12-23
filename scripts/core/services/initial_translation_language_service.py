@@ -30,10 +30,12 @@ from scripts.utils import i18n
 
 
 def _batch_entry_indices(batch_task) -> list[int]:
-    indices = list(batch_task.file_task.translation_entry_indices)
-    if len(indices) != len(batch_task.file_task.texts_to_translate):
-        indices = list(range(len(batch_task.file_task.texts_to_translate)))
-    return indices[batch_task.start_index:batch_task.end_index]
+    indices = batch_task.file_task.translation_entry_indices
+    text_count = len(batch_task.file_task.texts_to_translate)
+    batch_window = slice(batch_task.start_index, batch_task.end_index)
+    if len(indices) != text_count:
+        return list(range(text_count)[batch_window])
+    return indices[batch_window]
 
 
 def _batch_checkpoint_identity(batch_task) -> str:

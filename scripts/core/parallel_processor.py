@@ -75,7 +75,7 @@ class ParallelProcessor:
             for i, end in ranges:
                 batch_texts = texts[i:end]
                 batch_task = self._make_batch_task(
-                    file_task, global_batch_index, i, batch_texts, translation_indices[i:]
+                    file_task, global_batch_index, i, batch_texts, translation_indices[i:end]
                 )
                 batch_tasks.append(batch_task)
                 global_batch_index += 1
@@ -96,15 +96,13 @@ class ParallelProcessor:
             start_index=start_index,
             end_index=start_index + len(texts),
             texts=texts,
-            context_entries=self._build_source_context(
-                file_task, translation_indices[:len(texts)]
-            ),
+            context_entries=self._build_source_context(file_task, translation_indices),
         )
         if self.context_selector is not None:
             source_entries = self._source_entries(file_task)
             requested_entries = [
                 source_entries[index]
-                for index in translation_indices[:len(texts)]
+                for index in translation_indices
                 if 0 <= index < len(source_entries)
             ]
             summaries, metadata = self.context_selector.select_for_batch(
@@ -512,7 +510,7 @@ class ParallelProcessor:
                     batch_index,
                     i,
                     batch_texts,
-                    translation_indices[i:],
+                    translation_indices[i:end],
                 )
                 future = self._submit_guarded_batch(
                     executor, batch_task, translation_function, abort_event, should_cancel
