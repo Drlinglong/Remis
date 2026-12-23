@@ -82,6 +82,55 @@ def test_paradox_localization_version_suffix_is_valid(validator):
     assert not [result for result in results if result.code == "validation_invalid_key_format"]
 
 
+@pytest.mark.parametrize("first, second", [
+    ("$A|q$", "$B|q$"),
+    ("$A|q$", "$B$"),
+    ("$A$", "$B|q$"),
+    ("$A$", "$B$"),
+])
+def test_vic3_nested_string_keys_allow_translated_text_between_tokens(validator, first, second):
+    results = validator.validate_entry(
+        "victoria3",
+        "remis_nested_string_test",
+        f"{first}和{second}",
+        3,
+        SOURCE_LANG_EN,
+        source_value=f"{first} and {second}",
+        target_lang="zh-CN",
+    )
+
+    assert not [result for result in results if result.level == ValidationLevel.ERROR]
+
+
+@pytest.mark.parametrize("changed", ["$A$", "$A|l$", "$C|q$"])
+def test_vic3_variable_parity_detects_changed_key_or_modifier(validator, changed):
+    results = validator.validate_entry(
+        "victoria3",
+        "remis_nested_string_test",
+        f"{changed}和$B|q$",
+        3,
+        SOURCE_LANG_EN,
+        source_value="$A|q$ and $B|q$",
+        target_lang="zh-CN",
+    )
+
+    assert any(result.code == "validation_vic3_variable_parity_mismatch" for result in results)
+
+
+@pytest.mark.parametrize("invalid_token", ["$错误$", "$错误|q$"])
+def test_vic3_nested_string_keys_flag_non_ascii_with_or_without_modifier(validator, invalid_token):
+    results = validator.validate_game_text(
+        "victoria3",
+        f"$A|q$和{invalid_token}",
+        3,
+        target_lang="zh-CN",
+    )
+
+    assert [result.code for result in results if result.level == ValidationLevel.ERROR] == [
+        "validation_vic3_nested_string_key_non_ascii",
+    ]
+
+
 def test_vic3_format_marker_parity_flags_missing_source_wrapper(validator):
     results = validator.validate_entry(
         "victoria3",

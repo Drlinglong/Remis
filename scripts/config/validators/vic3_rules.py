@@ -1,5 +1,9 @@
 # scripts/config/validators/vic3_rules.py
 
+_NESTED_STRING_KEY = r"[^$\s|]+"
+# Consume modifiers before the closing delimiter so it cannot open another match.
+_NESTED_STRING_END = r"(?:\|[^$\r\n]*)?\$"
+
 RULES = {
   "game_id": "1",
   "format_contract_id": "victoria3",
@@ -83,7 +87,7 @@ RULES = {
     {
       "name": "non_ascii_in_nested_string_key",
       "check_function": "banned_chars",
-      "pattern": r"\$([^$\s|]+)\$",
+      "pattern": rf"\$({_NESTED_STRING_KEY}){_NESTED_STRING_END}",
       "level": "error",
       "message_key": "validation_vic3_nested_string_key_non_ascii",
       "params": {
@@ -118,7 +122,7 @@ RULES = {
       "level": "error",
       "message_key": "validation_vic3_variable_parity_mismatch",
       "params": {
-        "patterns": [r"\$[^$\s|]+\$", r"\[[^\]]+\]"],
+        "patterns": [rf"\${_NESTED_STRING_KEY}{_NESTED_STRING_END}", r"\[[^\]]+\]"],
         "details_key": "validation_generic_variable_parity_details"
       }
     },
