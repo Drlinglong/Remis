@@ -299,6 +299,55 @@ def test_incremental_failure_replaces_stale_translating_stage(monkeypatch):
     assert all("invalid payload" not in line for line in failed["log"])
 
 
+
+def test_incremental_archive_failure_survives_task_reload(tmp_path, monkeypatch, mock_project_manager):
+    from scripts.core.repositories.task_repository import TaskRepository
+    from scripts.core.services.incremental_result_service import archive_failure_result
+    from scripts.shared import task_state
+
+    db = str(tmp_path / "tasks.sqlite")
+    output = tmp_path / "saved-output"
+    output.mkdir()
+    migrate_main_database(db)
+    repository = TaskRepository(db)
+    task_id = "archive-failed"
+    project_id = "project-1"
+    request = IncrementalUpdateRequest(project_id=project_id, target_lang_codes=["fr"])
+    monkeypatch.setattr("scripts.shared.ws_manager.ws_manager.sync_send_task_update", MagicMock())
+
+    def fail_archive():
+        # The result constructor runs in the workflow's archive exception handler.
+        try:
+            raise sqlite3.OperationalError("injected storage error")
+        except sqlite3.OperationalError:
+            return archive_failure_result(target_lang="fr", output_dirs=[str(output)], exports=[], warnings=[])
+
+    mock_project_manager.run_incremental_update_workflow = AsyncMock(return_value=fail_archive())
+    previous_repository = task_state.get_repository()
+    previous_tasks = dict(tasks)
+    try:
+        task_state.configure_repository(repository)
+        task_state.create_task(task_id, fields={"kind": "incremental_translation", "project_id": project_id})
+        projects_router.run_incremental_update_background(task_id, project_id, request)
+
+        task_state.configure_repository(TaskRepository(db), hydrate=True, replace=True)
+        response = TestClient(app).get(f"/api/tasks/{task_id}")
+        assert response.status_code == 200
+        detail = response.json()
+        assert detail["status"] == "failed"
+        assert detail["attention_reason_code"] == "archive_write_failed"
+        assert detail["result"]["output_paths"] == [str(output)]
+        assert detail["result"]["metadata"] == {
+            "summary_code": "archive_write_failed",
+            "target_lang": "fr",
+            "retryable": True,
+        }
+    finally:
+        task_state.configure_repository(previous_repository)
+        tasks.clear()
+        tasks.update(previous_tasks)
+
+
 def test_incremental_task_records_exact_workflow_context(mock_project_manager, monkeypatch):
     client = TestClient(app)
     tasks.clear()

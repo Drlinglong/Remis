@@ -42,7 +42,7 @@ from scripts.core.translation_cancellation import (
 from scripts.core.feature_policy import apply_translation_request_policy
 from scripts.routers.provider_runtime import provider_task_fields, resolve_runtime_or_400
 from scripts.core.neologism_manager import neologism_manager
-from scripts.core.services.incremental_result_service import build_incremental_task_result
+from scripts.core.services.incremental_result_service import build_incremental_task_result, incremental_failure_fields
 from scripts.core.services.project_import_policy import ExternalProjectReferenceError, ProjectSourceBlockedError
 from scripts.utils.system_utils import sanitize_for_json
 from scripts.utils.validation_logger import ValidationLogger
@@ -511,13 +511,7 @@ def run_incremental_update_background(task_id: str, project_id: str, request: In
                     "stage": "Failed",
                     "stage_code": "failed",
                 },
-                fields={
-                    "attention_reason": (
-                        "Return to Incremental Translation, review the task diagnostics, "
-                        "and retry after correcting the reported input or provider problem."
-                    ),
-                    "attention_reason_code": "incremental_translation_failed_review_diagnostics",
-                },
+                fields=incremental_failure_fields(result),
                 append_log="Incremental translation failed.",
                 push=True,
             )

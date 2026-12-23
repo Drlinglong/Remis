@@ -1,3 +1,4 @@
+import sqlite3
 from typing import Any, Dict, List, Optional, Tuple
 
 from scripts.core.archive_manager import archive_manager
@@ -56,15 +57,15 @@ class IncrementalArchiveService:
         archive_files_data: List[Dict[str, Any]],
         archive_results: Dict[str, List[str]],
         *, shell_config=None,
-    ) -> Optional[int]:
+    ) -> int:
         mod_id = self.archive_manager.resolve_mod_entry(project_name, remote_file_id=project_id)
         if not mod_id:
-            return None
+            raise ArchivePersistenceError("Could not resolve the project's archive identity")
 
         options = {"shell_config": shell_config} if shell_config is not None else {}
         version_id = self.archive_manager.create_source_version(mod_id, archive_files_data, **options)
         if not version_id:
-            return None
+            raise ArchivePersistenceError("Could not save the incremental source snapshot")
 
         self.archive_manager.archive_translated_results(
             version_id,
@@ -93,14 +94,13 @@ class IncrementalArchiveService:
                 archive_results=build_result["archive_results"],
                 **({"shell_config": target_lang} if language_code == "custom" else {}),
             )
-        except ArchivePersistenceError:
+        except (ArchivePersistenceError, sqlite3.Error) as exc:
             if language_code != "custom":
-                raise
-            version = None
-        if language_code == "custom" and version is None:
+                raise ArchivePersistenceError("Could not update the incremental archive baseline") from exc
             warnings.append({
                 "code": "incremental_archive_write_failed",
                 "target_lang": language_code,
                 "message": "Saved shell output, but could not update its archive baseline.",
             })
+            return None
         return version

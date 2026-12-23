@@ -10,8 +10,13 @@ from scripts.shared.services import project_manager
 from scripts.core.services.incremental_snapshot_service import IncrementalSnapshotService
 from scripts.core.services.incremental_diff_service import IncrementalDiffService
 from scripts.core.services.incremental_build_service import IncrementalBuildService
+from scripts.core.archive_result_persistence import ArchivePersistenceError
 from scripts.core.services.incremental_archive_service import IncrementalArchiveService
-from scripts.core.services.incremental_result_service import report_embedded_workshop_failure
+from scripts.core.services.incremental_result_service import (
+    archive_failure_result,
+    report_embedded_workshop_failure,
+    update_archive_export,
+)
 from scripts.core.services.incremental_package_service import IncrementalPackageService
 from scripts.core.game_adapters.registry import resource_adapter
 from scripts.core.services.incremental_preparation_service import IncrementalPreparationService
@@ -198,11 +203,9 @@ async def run_incremental_update(
     else:
         shared_package_prepare_ms = None
 
-    # Initialize overall summary
     overall_summary = {"total": 0, "new": 0, "changed": 0, "unchanged": 0}
     output_dirs = output_dirs if not dry_run and is_multilang else []
     overall_file_summaries = []
-    workshop_issue_exports = []
     per_language_exports = []
     telemetry = {
         "snapshot_ms": snapshot_elapsed_ms,
@@ -443,30 +446,20 @@ async def run_incremental_update(
             lang_telemetry["metadata_ms"] = round((perf_counter() - metadata_started_at) * 1000, 1)
 
         archive_write_started_at = perf_counter()
-        new_version_id = incremental_archive_service.archive_built_output(
-            project_id, project_name, target_lang_info, build_result, overall_warnings,
+        try:
+            new_version_id = incremental_archive_service.archive_built_output(
+                project_id, project_name, target_lang_info, build_result, overall_warnings,
+            )
+        except ArchivePersistenceError:
+            await project_manager.add_translation_path(project_id, str(shared_output_dir or lang_output_dir))
+            return archive_failure_result(
+                target_lang=target_lang_code, output_dirs=output_dirs,
+                exports=per_language_exports, warnings=overall_warnings,
+            )
+        per_language_exports[-1] = update_archive_export(
+            workshop_issue_exporter, per_language_exports[-1], output_root=lang_output_dir,
+            project_id=project_id, run_id=run_id, version_id=new_version_id,
         )
-        if new_version_id:
-            export_result = {
-                **export_result,
-                **workshop_issue_exporter.update_export_metadata(
-                    output_root=lang_output_dir,
-                    project_id=project_id or "",
-                    run_id=run_id,
-                    source_version_id=new_version_id,
-                ),
-                "source_version_id": new_version_id,
-            }
-            for issue in export_result.get("issues", []):
-                issue["project_id"] = project_id or ""
-                issue["run_id"] = run_id
-                issue["source_version_id"] = new_version_id
-            if per_language_exports:
-                per_language_exports[-1] = {
-                    **per_language_exports[-1],
-                    **export_result,
-                    "source_version_id": new_version_id,
-                }
         lang_telemetry["archive_write_ms"] = round((perf_counter() - archive_write_started_at) * 1000, 1)
         lang_telemetry["total_ms"] = round(
             sum(
@@ -494,6 +487,7 @@ async def run_incremental_update(
                 "is_multilang_incremental": is_multilang,
             }
         )
+
         if not shared_path_registered:
             await project_manager.add_translation_path(project_id, str(shared_output_dir or lang_output_dir))
             shared_path_registered = True
