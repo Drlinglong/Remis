@@ -87,7 +87,7 @@ class OpenAIHandler(BaseApiHandler):
             **self._apply_reasoning_to_openai_kwargs(request_kwargs)
         )
         self._record_model_response(response)
-        return (response.choices[0].message.content or "").strip()
+        return response.choices[0].message.content or ""
 
     def generate_with_messages(
         self,

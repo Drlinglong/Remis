@@ -13,6 +13,7 @@ from typing import NoReturn
 from scripts.core.provider_structured_output import batch_translation_output_mode
 from scripts.core.provider_errors import raise_safe_provider_request_error
 from scripts.core.translation_diagnostics import record
+from scripts.core.translation_repetition import malformed_loop
 
 BATCH_ENVELOPE_SYSTEM_PROMPT = (
     "You are a professional translator for game mods. Return a JSON object "
@@ -144,6 +145,9 @@ def _unwrap_prompt_response(raw: str) -> str:
     """Allow only unambiguous wrappers from providers without native schemas."""
     if not isinstance(raw, str):
         _reject_pair("invalid_json")
+    # Preserve a malformed object's whitespace tail for loop diagnostics.
+    if raw.lstrip().startswith("{"):
+        return raw
     raw = raw.strip()
     if raw.startswith("```") and raw.endswith("```"):
         raw = raw[3:-3].strip()
@@ -162,6 +166,8 @@ def parse_indexed_response(raw: str, expected_count: int) -> list[str]:
     try:
         obj = json.loads(raw, object_pairs_hook=_unique_fields)
     except (json.JSONDecodeError, RecursionError):
+        if malformed_loop(raw):
+            _reject_pair("repeated_output")
         _reject_pair("invalid_json")
     if not isinstance(obj, dict) or set(obj) != {"translations"}:
         _reject_pair("invalid_shape")
@@ -169,15 +175,23 @@ def parse_indexed_response(raw: str, expected_count: int) -> list[str]:
     if not isinstance(pairs, list) or len(pairs) != expected_count:
         _reject_pair("invalid_count")
     ordered = {}
+    string_ids = 0
     for pair in pairs:
         if not isinstance(pair, list) or len(pair) != 2 or not isinstance(pair[1], str):
             _reject_pair("invalid_pair")
         index, text = pair
+        # Accept only the canonical decimal spelling of a possible local ID.
+        if (type(index) is str and len(index) <= len(str(expected_count))
+                and index.isascii() and index.isdecimal() and index[0] != "0"):
+            index = int(index)
+            string_ids += 1
         if type(index) is not int or not 1 <= index <= expected_count:
             _reject_pair("invalid_id")
         if index in ordered:
             _reject_pair("duplicate_id")
         ordered[index] = text
+    if string_ids:
+        record("events", "batch_string_ids_normalized", count=string_ids)
     return [ordered[index] for index in range(1, expected_count + 1)]
 
 
