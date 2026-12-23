@@ -1,6 +1,6 @@
 import json
 import sqlite3
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeoutError
 from threading import Event
 from pathlib import Path
 
@@ -106,27 +106,31 @@ def test_archive_rollback_does_not_undo_another_threads_snapshot(temp_archive_db
     snapshot_inserted = Event()
     allow_snapshot_to_finish = Event()
     failure_attempted = Event()
-    normalize = manager._normalize_archive_file_path
+    from scripts.core import archive_manager
 
-    def pause_snapshot(path):
-        if path == "snapshot.yml":
-            snapshot_inserted.set()
-            assert allow_snapshot_to_finish.wait(5)
-        return normalize(path)
+    build_rows = archive_manager.source_entry_rows
+
+    def pause_snapshot(version_id, files, normalize):
+        # Path normalization also runs before the transaction for snapshot identity.
+        # Pause only after the new version has been inserted, before inserting rows.
+        assert manager.connection.in_transaction
+        snapshot_inserted.set()
+        assert allow_snapshot_to_finish.wait(5)
+        return build_rows(version_id, files, normalize)
 
     def fail_archive():
         failure_attempted.set()
         with pytest.raises(ArchivePersistenceError):
             manager.archive_translated_results(1, {"missing.yml": ["Translation"]}, [], "fr")
 
-    monkeypatch.setattr(manager, "_normalize_archive_file_path", pause_snapshot)
+    monkeypatch.setattr(archive_manager, "source_entry_rows", pause_snapshot)
     with ThreadPoolExecutor(max_workers=2) as pool:
         snapshot = pool.submit(manager.create_source_version, mod, files)
         try:
             assert snapshot_inserted.wait(5)
             failure = pool.submit(fail_archive)
             assert failure_attempted.wait(5)
-            with pytest.raises(TimeoutError):
+            with pytest.raises(FutureTimeoutError):
                 failure.result(timeout=0.25)
         finally:
             allow_snapshot_to_finish.set()
