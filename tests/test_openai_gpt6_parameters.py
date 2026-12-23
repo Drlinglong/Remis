@@ -58,11 +58,13 @@ def _handler(model, *, reasoning_effort=None, custom_parameters=None):
 
 @pytest.mark.parametrize("structured", [False, True])
 @pytest.mark.parametrize("budget", [None, 8192])
-def test_translation_only_sends_explicit_output_budget(structured, budget):
+@pytest.mark.parametrize("provider", ["openai", "meta", "kimi", "minimax", "zhipu"])
+def test_translation_only_sends_explicit_output_budget(structured, budget, provider):
     custom = {} if budget is None else {"max_completion_tokens": budget}
     handler, completions = _handler(
         "gpt-6.2-sol", reasoning_effort="medium", custom_parameters=custom,
     )
+    handler.provider_name = provider
     if structured:
         handler._call_schema_batch_api(handler.client, "Translate", 40)
     else:
