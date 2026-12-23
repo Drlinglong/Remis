@@ -67,6 +67,7 @@ def test_initialize_client_rejects_endpoint_url():
 
 def test_openai_compatible_call_rejects_non_chat_response():
     handler = object.__new__(LocalLLMHandler)
+    handler.provider_name = "lm_studio"
     handler.base_url = "http://localhost:1234/v1"
     handler.logger = logging.getLogger("test_local_handler")
     handler.get_provider_config = lambda: {"default_model": "hy-mt2-7b"}
@@ -80,6 +81,7 @@ def test_openai_compatible_call_rejects_non_chat_response():
 
 def test_openai_compatible_call_reports_reasoning_only_length_response():
     handler = object.__new__(LocalLLMHandler)
+    handler.provider_name = "lm_studio"
     handler.base_url = "http://localhost:1234/v1"
     handler.logger = logging.getLogger("test_local_handler")
     handler.get_provider_config = lambda: {"default_model": "gemma4"}
@@ -104,6 +106,7 @@ def test_openai_compatible_call_reports_reasoning_only_length_response():
 
 def test_openai_compatible_call_reports_tool_call_response():
     handler = object.__new__(LocalLLMHandler)
+    handler.provider_name = "lm_studio"
     handler.base_url = "http://localhost:1234/v1"
     handler.logger = logging.getLogger("test_local_handler")
     handler.get_provider_config = lambda: {"default_model": "gemma4"}
@@ -140,6 +143,7 @@ def test_provider_prompt_prefix_is_prepended_once():
 
 def test_openai_compatible_call_appends_system_prompt_suffix():
     handler = object.__new__(LocalLLMHandler)
+    handler.provider_name = "lm_studio"
     handler.base_url = "http://localhost:1234/v1"
     handler.logger = logging.getLogger("test_local_handler")
     handler.get_provider_config = lambda: {
