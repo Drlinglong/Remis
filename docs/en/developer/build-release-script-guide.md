@@ -16,6 +16,34 @@ release.
 *   **Structured Output**: Produces a versioned Windows NSIS installer in the release archive.
 *   **Legacy Portable ZIP**: The archived batch script can still create the older ZIP format when that format is specifically required.
 
+## Reconcile local work before cutting a release
+
+Record the candidate commit and channel in the private release notes. Run
+`git worktree list --porcelain` and `git branch -avv`. For each checkout,
+including detached heads and branches already merged, run
+`git -C "<path>" status --short --untracked-files=normal`. Check staged,
+unstaged and relevant new files separately. Report inaccessible paths as
+unverified. Keep local paths, diagnostic files and user content private.
+
+Track each candidate change separately, even within one checkout.
+
+| Source commit or local change | Decision | Evidence at candidate HEAD | Verification |
+| --- | --- | --- | --- |
+| Feature or fix and its tests | Included, equivalent, deferred or excluded | Destination commit, equivalent diff or reason | Focused test or remaining risk |
+
+A branch can contain both an older squash and a pending fix. Check
+`git log --oneline <candidate>..<source>` and compare the affected paths and
+tests. For a squash, compare the source tree with the suspected squash commit
+and check for later changes. Preserve unresolved work in its original checkout.
+Do not stage unrelated files or treat an empty commit range as evidence that
+the checkout has no pending changes.
+
+Repeat the inventory before packaging. Reconcile any changes since the first
+pass, record the exact build revision, and run the combined tests from that
+revision. Include an upgrade from an existing project, a failed provider
+request, and a failed archive write when the translation workflow changed.
+Keep simulated provider results separate from live model results.
+
 ## Required Surviving Mars glossary attachment
 
 Every release must publish the installer together with
