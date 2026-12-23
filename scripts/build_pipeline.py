@@ -322,7 +322,7 @@ def verify_frozen_backend(executable, profile, timeout_seconds=90, env_python=No
         if platform.system().lower() == "windows"
         else 0
     )
-    backend_log = tempfile.TemporaryFile(mode="w+", encoding="utf-8")
+    backend_log = tempfile.TemporaryFile(mode="w+", encoding="utf-8", errors="backslashreplace")
     process = subprocess.Popen(
         [executable],
         cwd=os.path.dirname(executable),
@@ -431,6 +431,15 @@ def resolve_conda_env_path(env_name):
         return os.path.join(miniconda, "envs", env_name)
 
     return os.path.join(os.path.expanduser("~"), "miniconda3", "envs", env_name)
+
+def freezer_environment(env_path):
+    """Resolve native dependencies from the selected toolchain before ambient PATH."""
+    env = os.environ.copy()
+    native = Path(env_path) / "Library" / "bin"
+    if native.is_dir():
+        env["PATH"] = os.pathsep.join([str(native), env.get("PATH", "")]).rstrip(os.pathsep)
+    return env
+
 
 def resolve_build_python(env_path):
     """Support an isolated Windows venv without changing the shared Conda env."""
@@ -704,7 +713,7 @@ def main(argv=None):
     # This avoids pulling in torch/scipy/sklearn etc. from base or other envs.
     pyinstaller_cmd = pyinstaller_command(env_pyinstaller, add_data_args, web_server_script)
 
-    run_command(pyinstaller_cmd, cwd=project_root)
+    run_command(pyinstaller_cmd, cwd=project_root, env=freezer_environment(conda_env_path))
 
     # Step 3: Tauri Sidecar Naming Compliance
     print_step("Step 3: Tauri Sidecar Naming Compliance")

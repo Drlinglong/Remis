@@ -102,6 +102,18 @@ def test_ensure_min_google_genai_accepts_supported_version(capsys):
     assert "version OK: 2.18.0" in captured.out
 
 
+def test_freezer_prefers_selected_native_libraries_without_changing_parent_path(tmp_path, monkeypatch):
+    import os
+
+    monkeypatch.setenv("PATH", "ambient")
+    assert build_pipeline.freezer_environment(tmp_path)["PATH"] == "ambient"
+    native = tmp_path / "Library" / "bin"
+    native.mkdir(parents=True)
+    paths = build_pipeline.freezer_environment(tmp_path)["PATH"].split(os.pathsep)
+    assert paths == [str(native), "ambient"]
+    assert os.environ["PATH"] == "ambient"
+
+
 def test_pyinstaller_explicitly_collects_fpk_and_zstandard_modules():
     assert build_pipeline.PYINSTALLER_FPK_ARGS.split() == [
         "--collect-submodules", "zstandard",
