@@ -96,3 +96,20 @@ def test_retry_cache_and_output_are_not_double_counted(tmp_path):
     assert task["totals"]["reasoning_tokens"] == 6
     assert task["totals"]["input_tokens"] == 90
     assert task["unbatched"]["unclassified"]["requests"] == 1
+
+
+def test_first_attempt_of_split_child_is_retry_not_new_input(tmp_path):
+    folder = make_task(tmp_path)
+    for stream, event, data in [
+        ("events", "provider_request", {}),
+        ("events", "provider_response", {"elapsed_seconds": 0.5}),
+        ("payloads", "provider_request", {"body": {"prompt": "child"}}),
+        ("usage", "provider_usage", {"input_tokens": 9, "output_tokens": 2, "usage_reported": True}),
+    ]:
+        append(folder, stream, dict(event=event, batch=dict(attempt=1, split_depth=1),
+                                    data=dict(request_id="child", **data)))
+    result = audit_task(folder, len)
+    assert result["seconds"] == 4
+    assert result["stages"]["first"]["requests"] == 1
+    assert result["stages"]["retry"]["requests"] == 2
+    assert result["stages"]["retry"]["input_tokens"] == 39

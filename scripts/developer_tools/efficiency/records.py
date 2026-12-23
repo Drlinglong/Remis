@@ -46,7 +46,10 @@ def stage(batch):
     attempt = batch.get("attempt") if isinstance(batch, dict) else None
     if type(attempt) is not int or attempt < 1:
         return "unknown"
-    return "first" if attempt == 1 else "retry"
+    depth = batch.get("split_depth", 0)
+    if type(depth) is not int or depth < 0:
+        return "unknown"
+    return "first" if attempt == 1 and depth == 0 else "retry"
 
 
 def valid(n):
@@ -156,6 +159,11 @@ def summarize_calls(calls, issues, count):
                 latency_p95_s=latency[math.ceil(.95 * len(latency)) - 1] if latency else None)
 
 
+def _timestamp(value):
+    # Python 3.10 requires an explicit UTC offset for ISO timestamps ending in Z.
+    return datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
+
+
 def audit_task(folder, count=None):
     meta_file = folder / "task.json"
     if linked(folder) or linked(meta_file):
@@ -195,8 +203,7 @@ def audit_task(folder, count=None):
         issues["prompt_row_mismatch"] += 1
     seconds = None
     if meta.get("ended_at") and meta.get("started_at"):
-        seconds = round((datetime.fromisoformat(meta["ended_at"]) -
-                         datetime.fromisoformat(meta["started_at"])).total_seconds(), 3)
+        seconds = round((_timestamp(meta["ended_at"]) - _timestamp(meta["started_at"])).total_seconds(), 3)
     sizes = {file: (folder / file).stat().st_size for file in manifest}
     result.update(id=folder.name, status=safe_label(meta["status"]), seconds=seconds, stream_bytes=sizes,
                   issues=issues, rows=rows, origins=origins, manifest=manifest,
