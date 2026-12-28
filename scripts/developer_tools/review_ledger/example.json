@@ -1,0 +1,40 @@
+{
+  "project": "Harbour",
+  "locale": "zh-Hans",
+  "revision": "v2.0-zh.1",
+  "reviewer": "Example reviewer",
+  "entries": [
+    {
+      "file": "events/port.yml",
+      "key": "dock.a",
+      "occurrence": 1,
+      "source": "Unless the port is closed, pay 5 gold.",
+      "target": "只有港口关闭时才支付5金。",
+      "context": "港口事件的付款条件",
+      "findings": [
+        {
+          "category": "translation",
+          "impact": "high",
+          "reason": "原文在港口关闭时免付，译文把关闭写成付款条件，会让玩家对扣款时机作出相反判断。",
+          "suggestion": "如果港口没有关闭，支付5金。"
+        }
+      ]
+    },
+    {
+      "file": "events/port.yml",
+      "key": "dock.d",
+      "occurrence": 1,
+      "source": "Recruit a pilot",
+      "target": "招募领航员",
+      "context": "示例 v2 脚本仅扣除20金。",
+      "findings": [
+        {
+          "category": "upstream",
+          "impact": "high",
+          "reason": "中英文案相符，脚本没有招募动作。",
+          "suggestion": "请作者核实预期效果，暂时保留译文。"
+        }
+      ]
+    }
+  ]
+}

@@ -5,6 +5,10 @@ description: Operate Remis through its localhost Agent API to inspect or import 
 
 # Remis Agent Operator
 
+For a read-only second opinion on existing translations, see
+[Translation Review](../remis-translation-review/SKILL.md). This works with local
+file pairs or managed proofreading reads and needs no experimental model review.
+
 Advanced workflows have focused operator Skills, all backed by Remis APIs:
 
 - [Native Batch](../remis-native-batch/SKILL.md): submit and retrieve jobs across shutdown/restart.

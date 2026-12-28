@@ -1,0 +1,4 @@
+interface:
+  display_name: "Remis Translation Review"
+  short_description: "Check game translations for player-facing errors"
+  default_prompt: "Use $remis-translation-review to compare my localized files with the originals and report actionable issues without editing them."

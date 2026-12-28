@@ -13,6 +13,8 @@
 - 当前方向：维护现有稳定流程；Issue #149 是候选增强，不承诺进入 3.1.x
 - 用户指南：[校对](user-guides/proofreading.md)
 
+[外部 Agent 审校](product-intent-agent-translation-review.md)可提供第二意见。人工定稿优先，打开校对页不触发模型调用。
+
 ## 产品愿景
 
 自动检查可以发现格式问题，量化评分可以比较一部分翻译质量，但它们很难可靠判断：

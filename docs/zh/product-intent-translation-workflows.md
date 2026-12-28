@@ -39,6 +39,7 @@ Remis 不是一组需要技术知识才能拼起来的翻译脚本。它是面�
 集中显示有风险的条目，给出修改建议和理由。程序负责可确定验证的规则，例如变量和格式，
 人负责裁决语义、风格和其他疑难问题。[现有人工校对流程和实现边界](product-intent-proofreading.md)
 仍以对应的校对契约为准。
+[Agent 翻译审校契约](product-intent-agent-translation-review.md)说明外部意见如何核对、留档和复用。
 
 鼓励普通用户从项目首页选择 [Use with an AI Agent](https://drlinglong.github.io/Remis/codex/?lang=en)，用自然语言告诉外部 Agent 想完成什么，
 由外部 Agent 通过 MCP 或 Agent API 调用 Remis。GUI 自动档、专业 GUI 和外部 Agent 三种入口

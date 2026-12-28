@@ -14,6 +14,7 @@
 - [Steam 工坊产品意图](product-intent-steam-workshop.md) - 发布素材、可选项目绑定、版本记录与上传边界
 - [部署开发契约](developer/deployment-contract.md) - 预览、覆盖、文件写入与当前差距
 - [校对产品意图](product-intent-proofreading.md) - 人工定稿、保存语义与功能边界
+- [Agent 翻译审校产品意图](product-intent-agent-translation-review.md) · [实施计划](developer/agent-translation-review-plan.md) · [离线台账](developer/translation-review-ledger.md)
 - [校对开发契约](developer/proofreading-contract.md) - 文件级保存、冲突保护与已知缺陷
 - [术语表产品意图](product-intent-glossary.md) - 术语范围、上下文优先与禁止副作用
 - [术语表开发契约](developer/glossary-contract.md) - 装载优先级、数据写入与当前差距

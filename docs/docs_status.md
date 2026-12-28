@@ -95,6 +95,7 @@ stable/preview 通道、Action Registry、Agent capability/preflight，以及 Ta
 - `docs/zh/product-intent-deployment.md` — 部署目标、确认边界与明确非目标
 - `docs/zh/developer/deployment-contract.md` — 部署当前实现、产品差距与测试门禁
 - `docs/zh/product-intent-proofreading.md` — 校对目标、人工定稿优先级与功能边界
+- [Agent 翻译审校意图契约](zh/product-intent-agent-translation-review.md) · [实施计划](zh/developer/agent-translation-review-plan.md) — 独立试用，未接入正式校对台
 - `docs/zh/developer/proofreading-contract.md` — 文件级保存、冲突保护、Issue #149 与已知缺陷
 - `docs/zh/product-intent-glossary.md` — 术语范围、上下文优先、确认边界与非目标
 - `docs/zh/developer/glossary-contract.md` — 当前优先级、数据副作用、实现差距与测试门禁
