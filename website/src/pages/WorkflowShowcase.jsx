@@ -79,7 +79,7 @@ export function Workflows() {
           <article>
             <h3><span>02</span>{t('Game glossaries')}</h3>
             <p>{t('For any supported game, ask an Agent to import your English terms and translations. Edit them in Glossary Manager and set project-specific names for your mod.')}</p>
-            <p>{t('Victoria 3 and Stellaris come with community glossaries. Surviving Mars and Probably Stolen include reference terms drawn from official translations.')}</p>
+            <p>{t('Victoria 3 and Stellaris come with community glossaries. Probably Stolen includes a reference glossary drawn from official translations. Surviving Mars includes official reference terms for nine target languages.')}</p>
             <footer>
               <TextLink href={zh ? links.glossaryGuide : links.glossaryGuideEn} external>Open the glossary guide</TextLink>
               <TextLink href={sitePath('features/#glossary')}>Feature details</TextLink>

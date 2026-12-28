@@ -62,6 +62,8 @@
 3. 打开 **项目管理 → 创建新项目**，选择 Mod 根目录、游戏和原文语言。随后进入 **初次翻译**，选择项目及目标语言。也可以先用随软件提供的《群星》《维多利亚 3》或《欧陆风云 5》演示 Mod 熟悉流程。
 4. 查看译文和校验结果，再按对应游戏的指南安装或启用翻译。Paradox 游戏通常需要在播放集中同时启用原 Mod 和独立汉化 Mod，并把汉化 Mod 放在原 Mod 下方。[从零开始](zh/user-guides/getting-started.md) · [一键部署](zh/user-guides/one-click-deploy.md)
 
+如果要报告翻译问题，可在 **设置 → 系统维护 → 导出诊断包** 中保存对应任务的诊断记录。分享前请检查 ZIP 的内容。
+
 如果游戏仍显示原文，先检查加载顺序和原 Mod 是否包含占位语言文件。[假本地化排查](zh/user-guides/fake-localization.md) · [常见问题](zh/user-guides/faq.md)
 
 ## 让 AI Agent 帮你翻
@@ -78,9 +80,9 @@
 
 《环世界》和《僵尸毁灭工程》的适配仍处于预览阶段，生成的翻译包尚待游戏内验证。[多游戏本地化指南](zh/user-guides/multi-game-localization.md)
 
-- **《火星求生重制版》**支持导入 FPK、翻译提取出的文本，再生成多语言纯翻译补丁或完整国际化副本。创意工坊上传通过游戏自带的 Mod Editor 完成。[火星求生指南](zh/user-guides/surviving-mars.md) · [独立 FPK 解包工具](https://github.com/Drlinglong/remis-fpk)
-- **《深空当铺》**：Remis v3.6.1 稳定版安装包提供可编辑的多语言参考词典，可在 **质量与术语 → 词汇表管理** 查到。[v3.7.0 Agent 预览版](https://github.com/Drlinglong/Remis/releases/tag/v3.7.0-agent-preview.1) 支持通过 Agent 导入原生 CSV 或受支持的托管文本，并制作与原 Mod 同时启用的独立语言包。[词典数据](../assets/release_glossaries/probably_stolen/glossary_candidate.json) · [独立语言包指南](zh/user-guides/probably-stolen.md) · [Agent 操作参考](../.agents/skills/remis-agent/references/probably-stolen.md)
-- **《维多利亚 3》**：Remis [v3.7.0 Agent 预览版](https://github.com/Drlinglong/Remis/releases/tag/v3.7.0-agent-preview.1) 支持在校对页用例值试读带变量的译文，并在 **工具 → 界面预览与试读** 中查看受支持的游戏或 Mod 界面。[试读与预览指南](zh/user-guides/vic3-preview.md)
+- **《火星求生重制版》**支持导入 FPK、翻译提取出的文本，再生成多语言纯翻译补丁或完整国际化副本。创意工坊上传通过游戏自带的 Mod Editor 完成。内置参考词典覆盖简体中文、俄语、德语等九种目标语言。[火星求生指南](zh/user-guides/surviving-mars.md) · [独立 FPK 解包工具](https://github.com/Drlinglong/remis-fpk)
+- **《深空当铺》**：安装包内置可编辑的多语言参考词典，可在 **质量与术语 → 词汇表管理** 查找。v3.7.0 起可通过 Agent 导入原生 CSV 或受支持的托管文本，并制作与原 Mod 同时启用的独立语言包。[词典数据](../assets/release_glossaries/probably_stolen/glossary_candidate.json) · [独立语言包指南](zh/user-guides/probably-stolen.md) · [Agent 操作参考](../.agents/skills/remis-agent/references/probably-stolen.md)
+- **《维多利亚 3》**：v3.7.0 起可在校对页用例值试读带变量的译文，并在 **工具 → 界面预览与试读** 中查看受支持的游戏或 Mod 界面。最终排版请在游戏内确认。[试读与预览指南](zh/user-guides/vic3-preview.md)
 
 原生云端 Batch 与简繁及地区用词转换通过外部 Agent 使用。云服务接受 Batch 并由 Remis 保存任务 ID 后，可以关机，之后重新启动 Remis 即可取回并校验结果。[原生 Batch Skill](../.agents/skills/remis-native-batch/SKILL.md) · [简繁转换 Skill](../.agents/skills/remis-chinese-conversion/SKILL.md) · [高级 API 可用范围](zh/developer/advanced-agent-policy.md)
 

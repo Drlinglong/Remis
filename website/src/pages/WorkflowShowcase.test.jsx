@@ -57,8 +57,8 @@ describe('workflow discovery', () => {
     expect(html).not.toContain('851 Probably Stolen')
     if (locale === 'zh') {
       expect(html).toContain('支持的游戏都可以')
-      expect(html).toContain('《维多利亚 3》《群星》')
-      expect(html).toContain('《火星求生》和《深空当铺》')
+      expect(html).toContain('《维多利亚 3》和《群星》提供社区词典')
+      expect(html).toContain('《火星求生》的官方参考术语覆盖九种目标语言')
     }
     expect(html).toContain('Claude Code')
   })

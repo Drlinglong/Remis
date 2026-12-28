@@ -130,7 +130,7 @@ function AgentExamples() {
 }
 
 function AgentCapabilities() {
-  const { t } = useI18n()
+  const { t, locale } = useI18n()
   return (
     <section className="guide-chapter guide-chapter--tinted">
       <div className="container">
@@ -141,8 +141,8 @@ function AgentCapabilities() {
           ))}
         </div>
         <p>
-          {t('In v3.7.0 Agent Preview, an agent can import native CSV or supported managed text from Probably Stolen mods and prepare a standalone language pack.')}{' '}
-          <TextLink href={links.agentPreview} external>Preview release</TextLink>
+          {t('An agent can import native CSV or supported managed text from Probably Stolen mods and prepare a standalone language pack to enable alongside the original mod.')}{' '}
+          <TextLink href={locale === 'zh' ? links.stolenGuide : links.stolenGuideEn} external>Mod import guide</TextLink>
         </p>
       </div>
     </section>

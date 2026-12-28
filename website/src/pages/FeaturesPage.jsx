@@ -78,7 +78,7 @@ export function FeaturesPage() {
     {
       id: 'operations',
       title: t('Task Center and Model Arena'),
-      summary: t('Inspect persisted runs and item-level results in Task Center. Compare configured models anonymously on the same source sample in Model Arena.'),
+      summary: t('Inspect translation runs and individual results in Task Center. Compare models anonymously in Model Arena. Export a diagnostic bundle for a specific task from Settings.'),
       access: t('Desktop app'),
       href: chinese ? zhGuide('task-center') : links.documentation,
     },
@@ -132,14 +132,12 @@ export function FeaturesPage() {
                 </div>
                 {id === 'projects' && (
                   <p className="feature-entry__summary">
-                    {t('In v3.7.0 Agent Preview, an agent can import native CSV or supported managed text from Probably Stolen mods and prepare a standalone language pack.')}{' '}
-                    <TextLink href={links.agentPreview} external>Preview release</TextLink>
+                    {t('An agent can import native CSV or supported managed text from Probably Stolen mods and prepare a standalone language pack to enable alongside the original mod.')}
                   </p>
                 )}
                 {id === 'review' && (
                   <p className="feature-entry__summary">
-                    {t('In v3.7.0 Agent Preview, read Victoria 3 translations with sample values in Proofreading and preview supported game or mod interfaces under Tools.')}{' '}
-                    <TextLink href={links.agentPreview} external>Preview release</TextLink>
+                    {t('For Victoria 3, try sample values in Proofreading and preview supported game or mod interfaces under Tools. Check final layouts in game.')}
                   </p>
                 )}
               </div>
