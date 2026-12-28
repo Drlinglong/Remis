@@ -52,6 +52,34 @@ def test_read_projects(mock_project_manager):
     mock_project_manager.get_projects.assert_called_once()
 
 
+def test_delete_keeps_v2_only_project_and_source_files(tmp_path, monkeypatch):
+    db = str(tmp_path / "v2.sqlite")
+    source = tmp_path / "source"
+    source.mkdir()
+    original = source / "source.yml"
+    original.write_text("original", encoding="utf-8")
+    migrate_main_database(db)
+    with sqlite3.connect(db) as conn:
+        conn.execute(
+            "INSERT INTO projects (project_id, name, game_id, source_path, source_language, status) "
+            "VALUES ('p', 'Fixture', 'victoria3', ?, 'en', 'active')",
+            (str(source),),
+        )
+        conn.execute("""
+            INSERT INTO context_tree_v2_trees
+                (tree_id, project_id, source_snapshot_hash, schema_version, prompt_version)
+            VALUES ('tree', 'p', 'snapshot', 'context-tree-v2', 'prompt-v2')
+        """)
+    monkeypatch.setattr(projects_router, "project_manager", ProjectManager(db_path=db))
+    blocked = TestClient(app).delete("/api/project/p?delete_files=true")
+    assert blocked.status_code == 409
+    assert "Archive the project" in blocked.json()["detail"]
+    assert original.read_text(encoding="utf-8") == "original"
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT project_id FROM projects WHERE project_id='p'").fetchone() == ("p",)
+        assert conn.execute("SELECT project_id FROM context_tree_v2_trees").fetchall() == [("p",)]
+
+
 def test_project_delete_preserves_context_until_explicit_removal(tmp_path, monkeypatch):
     db = str(tmp_path / "projects.sqlite")
     source = tmp_path / "source"

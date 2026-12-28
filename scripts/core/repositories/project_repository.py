@@ -324,6 +324,18 @@ class ProjectRepository:
             try:
                 from sqlalchemy import delete
 
+                # V2 evidence survives removal of the legacy Mod Context archive.
+                retained_tree = await session.execute(text("""
+                    SELECT EXISTS (
+                        SELECT 1 FROM context_tree_v2_trees WHERE project_id = :project_id
+                        UNION ALL SELECT 1 FROM context_tree_v2_drafts WHERE project_id = :project_id
+                        UNION ALL SELECT 1 FROM context_tree_v2_releases WHERE project_id = :project_id
+                    )
+                """), {"project_id": project_id})
+                if retained_tree.scalar_one():
+                    raise ProjectHasContextArchiveError(
+                        "This project has a retained Mod Context archive (V2). Archive the project instead."
+                    )
                 context = await session.execute(text("""
                     SELECT EXISTS (
                         SELECT 1 FROM context_analysis_runs WHERE project_id = :project_id
