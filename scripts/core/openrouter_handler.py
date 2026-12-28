@@ -4,6 +4,7 @@ import json
 from openai import OpenAI
 
 from scripts.app_settings import get_api_key
+from scripts.core.chat_request_policy import DEFAULT_EXPLICIT_OUTPUT_TOKENS
 from scripts.core.openai_handler import OpenAIHandler
 from scripts.core.translation_diagnostic_capture import chat_completion
 from scripts.core.provider_errors import raise_safe_provider_request_error
@@ -29,7 +30,7 @@ class OpenRouterHandler(OpenAIHandler):
         provider_config = self.get_provider_config()
         options = {
             "model": provider_config.get("default_model"),
-            "max_tokens": int(provider_config.get("max_tokens", 32768)),
+            "max_tokens": int(provider_config.get("max_tokens", DEFAULT_EXPLICIT_OUTPUT_TOKENS)),
         }
         model_name = str(options["model"] or "")
         if temperature is not None and not model_name.startswith("openai/gpt-5.6"):

@@ -5,6 +5,11 @@ from __future__ import annotations
 import copy
 
 
+# Only for adapters that already send an explicit output limit. Leave
+# provider-managed defaults and narrower workflow-specific budgets alone.
+DEFAULT_EXPLICIT_OUTPUT_TOKENS = 32_768
+
+
 OPENAI_REASONING_MODELS = {
     "gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna",
     "gpt-6-astra", "gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna",

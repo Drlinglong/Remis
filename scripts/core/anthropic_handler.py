@@ -7,7 +7,7 @@ from scripts.core.translation_diagnostic_capture import provider_request
 from scripts.core.translation_output_contract import (
     BATCH_ENVELOPE_SYSTEM_PROMPT, anthropic_output_config,
 )
-from scripts.core.chat_request_policy import prepare_chat_request
+from scripts.core.chat_request_policy import DEFAULT_EXPLICIT_OUTPUT_TOKENS, prepare_chat_request
 
 
 class AnthropicHandler(BaseApiHandler):
@@ -65,7 +65,7 @@ class AnthropicHandler(BaseApiHandler):
         provider_config = self.get_provider_config()
         payload = {
             "model": provider_config.get("default_model", "claude-sonnet-5"),
-            "max_tokens": 4000,
+            "max_tokens": DEFAULT_EXPLICIT_OUTPUT_TOKENS,
             "system": system,
             "messages": messages,
         }
