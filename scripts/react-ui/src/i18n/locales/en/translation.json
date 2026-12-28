@@ -2942,6 +2942,8 @@
     "no_records": "This project has no review findings yet. Ask the Agent to review the translations and save its findings.",
     "batch": "Only eligible suggestions will be saved. Stale, conflicting, and protected entries will be skipped.",
     "save_project": "Accept and save all ({{count}})",
+    "context_review_related": "Related entries pre-reviewed ({{count}})",
+    "context_review_no_related": "Context pre-reviewed with no related entries.",
     "go_editor": "Open in proofreading workspace",
     "search": "Search keys, source text, or translations",
     "loading": "Loading project",

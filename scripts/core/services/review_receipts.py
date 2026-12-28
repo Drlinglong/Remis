@@ -1,5 +1,6 @@
 """Persist verified translation-review coverage, findings, and decisions."""
 
+import json
 import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -71,6 +72,15 @@ _SCHEMA = (
     )""",
     "CREATE INDEX review_decisions_by_finding ON review_decisions(finding_id, id)",
 )
+
+_CONTEXT_REVIEW_SCHEMA = """CREATE TABLE IF NOT EXISTS review_context_confirmations (
+    project_id TEXT NOT NULL,
+    file_id TEXT NOT NULL,
+    preview_id TEXT NOT NULL,
+    reviewer TEXT NOT NULL,
+    entries_json TEXT NOT NULL,
+    PRIMARY KEY (project_id, file_id)
+)"""
 
 _RECEIPTS_SQL = """
 SELECT l.key, l.occurrence, v.fingerprint, r.reviewer
@@ -175,7 +185,48 @@ def _validate_entries(entries):
     return validated
 
 
-def _store_receipt(db, location, reviewer, fingerprint):
+def _validate_context_entries(entries):
+    if not isinstance(entries, list) or not entries:
+        raise ValueError("entries must be a nonempty list")
+    positions = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise ValueError("entry must be an object")
+        key = _text(entry.get("key"), "key")
+        occurrence = _positive_integer(entry.get("occurrence"), "occurrence")
+        fingerprint = _text(entry.get("fingerprint"), "fingerprint")
+        if (key, occurrence) in positions:
+            raise ValueError("duplicate position in the context review")
+        positions[key, occurrence] = fingerprint
+    return [
+        {"key": key, "occurrence": occurrence, "fingerprint": fingerprint}
+        for (key, occurrence), fingerprint in sorted(positions.items())
+    ]
+
+
+def _finding_ids(ids):
+    if not isinstance(ids, list) or not ids:
+        raise ValueError("ids must be a nonempty list")
+    return dict.fromkeys(_positive_integer(value, "finding ID") for value in ids)
+
+
+def _read_context_review(db, scope):
+    # This optional table is installed only when an existing v1 store needs it.
+    if db is None or not db.execute(
+        "SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'review_context_confirmations'"
+    ).fetchone():
+        return None
+    row = db.execute(
+        """SELECT preview_id, reviewer, entries_json FROM review_context_confirmations
+        WHERE project_id = ? AND file_id = ?""",
+        scope,
+    ).fetchone()
+    if row is None:
+        return None
+    return {"preview_id": row["preview_id"], "reviewer": row["reviewer"], "entries": json.loads(row["entries_json"])}
+
+
+def _store_receipt(db, location, reviewer, fingerprint, *, activate=False):
     db.execute(
         """INSERT INTO review_locations(project_id, file_id, key, occurrence)
         VALUES (?, ?, ?, ?) ON CONFLICT (project_id, file_id, key, occurrence) DO NOTHING""",
@@ -208,7 +259,7 @@ def _store_receipt(db, location, reviewer, fingerprint):
         """UPDATE review_locations SET active_receipt_id = ? WHERE id = ? AND (
             ? OR (SELECT version_id FROM review_receipts WHERE id = review_locations.active_receipt_id) IS NOT ?
         )""",
-        (receipt_id, location_id, registered, version_id),
+        (receipt_id, location_id, activate or registered, version_id),
     )
     return version_id, receipt_id
 
@@ -316,6 +367,47 @@ class ReviewReceipts:
                 finding["reviewer"] = finding["reviewers"][0]
             return {"receipts": receipts, "findings": list(findings.values())}
 
+    def confirm_context(self, project_id: str, file_id: str, preview_id: str, reviewer: str, entries: list[dict]) -> None:
+        """Keep the latest verified preview for this file until it is applied."""
+        scope = (_text(project_id, "project_id"), _text(file_id, "file_id"))
+        _text(preview_id, "preview_id")
+        _text(reviewer, "reviewer")
+        validated = _validate_context_entries(entries)
+        with self._transaction("rwc") as db:
+            db.execute(_CONTEXT_REVIEW_SCHEMA)
+            db.execute(
+                """INSERT INTO review_context_confirmations(project_id, file_id, preview_id, reviewer, entries_json)
+                VALUES (?, ?, ?, ?, ?) ON CONFLICT (project_id, file_id) DO UPDATE SET
+                preview_id = excluded.preview_id, reviewer = excluded.reviewer, entries_json = excluded.entries_json""",
+                (*scope, preview_id, reviewer, json.dumps(validated, ensure_ascii=False)),
+            )
+
+    def context_review(self, project_id: str, file_id: str) -> dict | None:
+        """Read the current preview confirmation without creating or upgrading a database."""
+        scope = (_text(project_id, "project_id"), _text(file_id, "file_id"))
+        with self._transaction("ro") as db:
+            return _read_context_review(db, scope)
+
+    def apply_confirmed(
+        self, project_id: str, file_id: str, ids: list[int], actor: str, preview_id: str, entries: list[dict],
+    ) -> None:
+        """Record verified decisions and activate confirmed receipts as one SQLite change."""
+        scope = (_text(project_id, "project_id"), _text(file_id, "file_id"))
+        _text(actor, "decision actor")
+        _text(preview_id, "preview_id")
+        finding_ids = _finding_ids(ids)
+        validated = _validate_context_entries(entries)
+        with self._transaction("rw") as db:
+            confirmed = _read_context_review(db, scope)
+            if confirmed is None or confirmed["preview_id"] != preview_id or confirmed["entries"] != validated:
+                raise ValueError("context review does not match the preview")
+            for finding_id in finding_ids:
+                self._decide_one(db, scope, finding_id, ("applied", "verified", actor))
+            for entry in validated:
+                location = (*scope, entry["key"], entry["occurrence"])
+                _store_receipt(db, location, confirmed["reviewer"], entry["fingerprint"], activate=True)
+            db.execute("DELETE FROM review_context_confirmations WHERE project_id = ? AND file_id = ?", scope)
+
     def decide(self, project_id: str, file_id: str, ids: list[int], status: str, reason: str, actor: str) -> None:
         """Record the scoped maintainer decision once, even if the operation is retried."""
         scope = (_text(project_id, "project_id"), _text(file_id, "file_id"))
@@ -323,9 +415,7 @@ class ReviewReceipts:
             raise ValueError("invalid review decision status")
         _text(reason, "decision reason", allow_blank=True)
         _text(actor, "decision actor")
-        if not isinstance(ids, list) or not ids:
-            raise ValueError("ids must be a nonempty list")
-        finding_ids = dict.fromkeys(_positive_integer(value, "finding ID") for value in ids)
+        finding_ids = _finding_ids(ids)
         with self._transaction("rw") as db:
             if db is None:
                 raise ValueError("finding does not belong to this project and file")

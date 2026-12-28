@@ -30,7 +30,11 @@ ${connection}
 
 List files via GET /projects/{project_id}/files. For each translation file, use GET /translation-review/{project_id}/{file_id} to compare source and translation. Check meaning, game mechanics, omissions, terminology and formatting. Explain evidence, player impact, uncertainty and the smallest useful fix.
 
-Record only entries actually reviewed. Use findings=[] for clean entries. Preserve the returned revision, fingerprints and text. POST to /preview before /submit on each file and verify coverage. Report counts, issues, unpaired or skipped entries and blockers. Remind me to refresh Remis.
+Record only entries actually reviewed. Use findings=[] for clean entries. Preserve the returned revision, fingerprints and text. POST to /preview before /submit on each file and verify coverage.
+
+After /submit and before handing off, for each file with eligible suggestions, POST /context-preview for that file with {plan_id, ids}, including all its eligible suggestion IDs together. Review each returned simulated entry with the proposed changes in place, checking meaning and consistency for changed and related entries. Confirm only if every entry checks out. POST /context-confirm for the same file with {plan_id, ids, preview_id, reviewer, entries: [{key, occurrence, fingerprint}]}, using the exact identifiers and fingerprints from the preview and your reviewer name. If any entry is uncertain or the preview reports a blocker, leave it unconfirmed and report the reason.
+
+Report counts, issues, context confirmations, unpaired or skipped entries and blockers. Remind me to refresh Remis.
 
 Only review receipts are authorized. Do not change translations, call /apply, make paid requests, start translation jobs, deploy or publish.`;
 }

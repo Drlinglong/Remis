@@ -2975,6 +2975,8 @@
     "no_records": "此项目还没有审校意见。请让 Agent 审校译文并将意见留档。",
     "batch": "仅保存符合条件的建议，跳过过期、冲突和受保护的条目。",
     "save_project": "一键采纳并保存（{{count}} 条）",
+    "context_review_related": "关联条目已预审（{{count}} 条）",
+    "context_review_no_related": "上下文已预审（无关联条目）",
     "go_editor": "在校对台打开",
     "search": "搜索键名、原文或译文",
     "loading": "正在读取项目",

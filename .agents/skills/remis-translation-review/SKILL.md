@@ -92,6 +92,23 @@ covers evidence, decisions and recovery. If the user wants records, submit exact
 reviewed entries with findings or explicit empty lists. A unique local edit can
 express a small correction without regenerating a paragraph.
 
+### Review the proposed result before handoff
+
+When recording a review, give the player a single save action when practical.
+For each file with eligible findings, use POST `/context-preview` with the latest
+`plan_id` and all eligible finding `ids`. Read the simulated changes together
+with every affected neighbor. Compare source, previous_target and target, checking
+choices, speaker, terminology, mechanics and formatting in the resulting scene.
+Other files, scripts and unresolved references may still need separate checks.
+
+If the whole preview holds up, POST `/context-confirm` with the same selection,
+`preview_id`, reviewer and every preview entry's key, occurrence and fingerprint.
+Verify the counts in `context_review` on the next GET. Confirmation records what
+you reviewed. It grants no permission to save. Avoid confirming a file on the
+strength of structural checks alone. Leave doubtful files unconfirmed and explain
+why. After any revision or change of proposals, review the new preview afresh.
+Older builds without these endpoints still support ordinary review receipts.
+
 When delegated to save worthwhile corrections, select current eligible IDs within
 the authorized files. Check the meaning yourself, including relevant evidence
 outside the file. Leave disputed wording, human-final text and uncertain changes

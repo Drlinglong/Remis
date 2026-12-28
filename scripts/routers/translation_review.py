@@ -15,6 +15,7 @@ from scripts.core.services.review_edits import apply_unique_edit, document_lock
 from scripts.schemas.localization_quality import ReviewEdit
 from scripts.core.services.proofreading_service import ProofreadingConflictError, ProofreadingDataError
 from scripts.core.services.review_document import load_document, save_document
+from scripts.core.services.review_context import matches, receipt_rows, simulate, verified_readback
 from scripts.core.services.review_policy import build_plan, position
 from scripts.core.services.review_receipts import ReviewReceipts, ReviewStorageError
 from scripts.shared.services import proofreading_service
@@ -55,6 +56,23 @@ class Decision(Payload):
     id: int = Field(gt=0)
     status: Literal["accepted", "deferred", "dismissed"]
     reason: str = Field(max_length=8000)
+
+
+class ContextSelection(Payload):
+    plan_id: str
+    ids: list[int] = Field(min_length=1)
+
+
+class ConfirmationRow(Payload):
+    key: str
+    occurrence: int = Field(ge=1)
+    fingerprint: str
+
+
+class ContextConfirmation(ContextSelection):
+    preview_id: str
+    reviewer: str = Field(pattern=r"\S", max_length=200)
+    entries: list[ConfirmationRow] = Field(min_length=1)
 
 
 class Apply(Payload):
@@ -104,6 +122,11 @@ async def review_guide():
                          "findings": [{"category": "translation", "impact": "medium", "reason": "<consequence>",
                                        "suggestion": "<explanation>", "edit": {"find": "<old>", "replace": "<new>"}}]}],
         },
+        "context_review": "After submission, POST /context-preview with plan_id and all eligible finding ids "
+                          "for this file. Review every returned source, previous_target and simulated target "
+                          "in context. Only if all pass, POST /context-confirm with plan_id, ids, preview_id, "
+                          "reviewer and entries containing key, occurrence and fingerprint for every preview row. "
+                          "If issues remain, report them and leave unconfirmed. Never call /apply during review.",
         "categories": ["translation", "format", "upstream", "uncertain", "style"],
         "impact": ["high", "medium", "low"],
         "verify": "Read back the coverage and findings. Report reviewed, unreviewed, stale, unpaired, "
@@ -139,7 +162,37 @@ async def snapshot(project, file, doc, db, expected=None):
     plan = await run_in_threadpool(build_plan, project, file, doc, stored)
     if expected is not None and plan["plan_id"] != expected:
         raise HTTPException(409, "plan_changed")
+    plan["context_review"] = None
+    ids = [item["id"] for item in plan["findings"] if item["eligible"]]
+    confirmation = await run_in_threadpool(db.context_review, project, file) if ids else None
+    if confirmation:
+        try:
+            preview = simulate(project, file, doc, plan, ids)
+        except ValueError:
+            return plan
+        if matches(preview, confirmation):
+            plan["context_review"] = dict(changed=preview["changed"], related=preview["related"],
+                                          reviewer=confirmation["reviewer"])
     return plan
+
+
+@router.post(AGENT + "/context-preview")
+async def context_preview(project_id: str, file_id: str, body: ContextSelection):
+    async with session(project_id, file_id) as (doc, db):
+        plan = await snapshot(project_id, file_id, doc, db, body.plan_id)
+        return simulate(project_id, file_id, doc, plan, body.ids)
+
+
+@router.post(AGENT + "/context-confirm")
+async def context_confirm(project_id: str, file_id: str, body: ContextConfirmation):
+    async with session(project_id, file_id) as (doc, db):
+        plan = await snapshot(project_id, file_id, doc, db, body.plan_id)
+        preview = simulate(project_id, file_id, doc, plan, body.ids)
+        if not matches(preview, body.model_dump()):
+            raise ValueError("context_mismatch")
+        await run_in_threadpool(db.confirm_context, project_id, file_id, body.preview_id,
+                                body.reviewer, receipt_rows(preview["entries"]))
+        return dict(preview_id=body.preview_id, changed=preview["changed"], related=preview["related"])
 
 
 @router.get(GUI)
@@ -270,12 +323,22 @@ async def apply_review(project_id: str, file_id: str, body: Apply, request: Requ
         if len(set(body.ids)) != len(body.ids) or not set(body.ids) <= choices.keys():
             raise HTTPException(409, "ineligible_selection")
         changes = {position(choices[i]): choices[i] for i in body.ids}
+        preview = None
+        if plan["context_review"] and set(body.ids) == choices.keys():
+            preview = simulate(project_id, file_id, doc, plan, body.ids)
         verified = await save_document(proofreading_service, project_id, file_id, doc, list(changes.values()))
         if not verified:
             raise HTTPException(409, "verification_failed")
         try:
-            await run_in_threadpool(db.decide, project_id, file_id, body.ids, "applied",
-                                    "verified", actor(request))
+            if preview:
+                actual = await load_document(proofreading_service, project_id, file_id)
+                if not verified_readback(project_id, file_id, actual, preview):
+                    raise HTTPException(409, "verification_failed")
+                await run_in_threadpool(db.apply_confirmed, project_id, file_id, body.ids, actor(request),
+                                        preview["preview_id"], receipt_rows(preview["entries"]))
+            else:
+                await run_in_threadpool(db.decide, project_id, file_id, body.ids, "applied",
+                                        "verified", actor(request))
         except (ValueError, sqlite3.Error, OSError) as exc:
             raise HTTPException(503, "saved_receipt_failed") from exc
         return {"verified": True, "applied": body.ids, "positions": len(changes)}

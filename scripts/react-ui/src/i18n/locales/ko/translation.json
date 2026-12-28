@@ -2833,6 +2833,8 @@
     "no_records": "이 프로젝트에는 아직 검토 의견이 없습니다. 에이전트에게 번역 검토와 의견 기록을 요청하세요.",
     "batch": "적합한 제안만 저장하고 오래되었거나 충돌하거나 보호된 항목은 건너뜁니다.",
     "save_project": "모두 채택하고 저장 ({{count}}개)",
+    "context_review_related": "관련 항목 사전 검토 완료 ({{count}}개)",
+    "context_review_no_related": "문맥 사전 검토 완료 (관련 항목 없음)",
     "go_editor": "교정 작업 공간에서 열기",
     "search": "키, 원문 또는 번역 검색",
     "loading": "프로젝트 읽는 중",

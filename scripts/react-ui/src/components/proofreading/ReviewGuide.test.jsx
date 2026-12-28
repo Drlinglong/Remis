@@ -60,6 +60,11 @@ describe('External Agent review guide', () => {
     expect(prompt).toContain(endpoint + '/translation-review/guide');
     expect(prompt).toContain('Record only entries actually reviewed');
     expect(prompt).toContain('Simplified Chinese (简体中文) [zh-CN]');
+    expect(prompt).toContain('After /submit and before handing off');
+    expect(prompt).toContain('POST /context-preview for that file with {plan_id, ids}');
+    expect(prompt).toContain('POST /context-confirm for the same file');
+    expect(prompt).toContain('{plan_id, ids, preview_id, reviewer, entries: [{key, occurrence, fingerprint}]}');
+    expect(prompt).toContain('leave it unconfirmed and report the reason');
     expect(prompt).toContain('Do not change translations, call /apply, make paid requests');
     expect(api.get).toHaveBeenCalledWith('/api/translation-review/endpoint', expect.objectContaining({ silent: true }));
     expect(api.post).not.toHaveBeenCalled();

@@ -277,3 +277,92 @@ def test_review_preserves_existing_quotes_only(review):
         entry["findings"] = [finding(edit)]
     view = client.post(BASE + "/submit", json=body).json()
     assert [f["blocked_reason"] for f in view["findings"]] == [None, "unsafe_format", "unsafe_format"]
+
+
+def context_request(client):
+    body = report(client)
+    body["entries"][0]["findings"] = [finding("甲")]
+    body["entries"][1]["findings"] = [finding("乙")]
+    plan = client.post(BASE + "/submit", json=body).json()
+    selection = dict(plan_id=plan["plan_id"], ids=[2, 1])
+    preview = client.post(BASE + "/context-preview", json=selection).json()
+    rows = [{k: row[k] for k in ("key", "occurrence", "fingerprint")} for row in preview["entries"]]
+    return selection, dict(selection, entries=rows, reviewer="lead", preview_id=preview["preview_id"])
+
+
+def test_preapproval_requires_exact_review_and_verified_readback(review):
+    client, doc, save = review
+    selection, confirmation = context_request(client)
+    preview = client.post(BASE + "/context-preview", json=selection).json()
+    assert preview["changed"] == 2 and preview["related"] == 1
+    assert [e["target"] for e in preview["entries"]] == ["甲", "乙", "使用$name0$"]
+    assert client.post(BASE + "/context-preview", json=dict(selection, ids=[1])).status_code == 409
+    for bad in (dict(preview_id="bad"), dict(entries=confirmation["entries"][:2]),
+                dict(entries=[confirmation["entries"][0]] * 3)):
+        assert client.post(BASE + "/context-confirm", json={**confirmation, **bad}).status_code == 409
+    assert not client.get(BASE).json()["context_review"]
+    before = client.get(BASE).json()
+    assert client.post(BASE + "/context-confirm", json=confirmation).status_code == 200
+    plan = client.get(GUI + "?compact=true").json()
+    assert plan["context_review"] == dict(changed=2, related=1, reviewer="lead")
+    assert plan["coverage"] == before["coverage"] and plan["plan_id"] == before["plan_id"]
+    save.assert_not_called()
+
+    def write(*args):
+        doc["revision"] = "after"
+        doc["rows"][0]["target"] = "甲"
+        doc["rows"][1]["target"] = "乙"
+        return True
+
+    save.side_effect = write
+    response = client.post(GUI + "/apply", json=dict(selection, approved=True, ids=[1, 2]))
+    assert response.json()["verified"]
+    view = client.get(BASE).json()
+    assert view["coverage"]["clean"] == 18
+    assert view["coverage"]["stale"] == 0
+    assert [row["reviewer"] for row in view["entries"][:4]] == ["lead"] * 3 + ["A"]
+    assert all(item["status"] == "applied" for item in view["findings"])
+    assert not view["context_review"]
+    doc["rows"][0]["target"] = "later"
+    assert client.get(BASE).json()["coverage"]["stale"] == 2
+
+
+@pytest.mark.parametrize("mode", ["partial", "mismatch", "drift"])
+def test_preapproval_never_carries_over_to_a_different_result(review, mode):
+    client, doc, save = review
+    selection, confirmation = context_request(client)
+    assert client.post(BASE + "/context-confirm", json=confirmation).is_success
+    if mode == "drift":
+        doc["rows"][2]["source"] += "!"
+        assert not client.get(BASE).json()["context_review"]
+        assert client.post(BASE + "/apply", json=dict(selection, approved=True)).status_code == 409
+        save.assert_not_called()
+        return
+
+    def write(*args):
+        doc["rows"][0]["target"] = "甲"
+        if mode == "mismatch":
+            doc["rows"][1]["target"] = "乙"
+            doc["rows"][2]["source"] += "!"
+        return True
+
+    save.side_effect = write
+    if mode == "partial":
+        selection["ids"] = [1]
+    response = client.post(BASE + "/apply", json=dict(selection, approved=True))
+    assert response.status_code == (200 if mode == "partial" else 409)
+    if mode == "mismatch":
+        assert response.json()["detail"] == "verification_failed"
+    view = client.get(BASE).json()
+    assert view["coverage"]["stale"] >= 2
+    assert all(row["reviewer"] != "lead" for row in view["entries"])
+
+
+def test_context_cannot_hide_an_unresolved_neighbor(review):
+    client, _, _ = review
+    body = report(client)
+    body["entries"][0]["findings"] = [finding("甲")]
+    body["entries"][2]["findings"] = [finding(None, "uncertain")]
+    view = client.post(BASE + "/submit", json=body).json()
+    result = client.post(BASE + "/context-preview", json=dict(plan_id=view["plan_id"], ids=[1]))
+    assert result.json()["detail"] == "unresolved_context"

@@ -2828,6 +2828,8 @@
     "no_records": "Ten projekt nie ma jeszcze uwag z przeglądu. Poproś agenta o sprawdzenie tłumaczeń i zapisanie uwag.",
     "batch": "Zostaną zapisane tylko odpowiednie sugestie. Nieaktualne, sprzeczne i chronione wpisy zostaną pominięte.",
     "save_project": "Przyjmij i zapisz wszystkie ({{count}})",
+    "context_review_related": "Powiązane wpisy sprawdzone przed zapisem ({{count}})",
+    "context_review_no_related": "Kontekst sprawdzony przed zapisem. Brak powiązanych wpisów.",
     "go_editor": "Otwórz w obszarze korekty",
     "search": "Szukaj kluczy, tekstu źródłowego lub tłumaczeń",
     "loading": "Wczytywanie projektu",

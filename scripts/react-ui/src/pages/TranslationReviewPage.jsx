@@ -51,6 +51,20 @@ function choices(items) {
   return Array.from(groups, ([fileId, ids]) => ({ fileId, ids }));
 }
 
+function preReviewedRelatedCount(files, selection) {
+  const byId = new Map(files.map(file => [file.fileId, file]));
+  let related = null;
+  for (const { fileId, ids } of selection) {
+    const file = byId.get(fileId);
+    const contextReview = file?.view?.context_review;
+    // The server attaches the confirmation to the file's full eligible set.
+    if (contextReview && ids.length === file.applicable.length) {
+      related = (related ?? 0) + contextReview.related;
+    }
+  }
+  return related;
+}
+
 function Results({ files, results }) {
   const { t } = useTranslation();
   const byId = new Map(files.map(f => [f.fileId, f.filename]));
@@ -155,6 +169,7 @@ function ProjectReview({ projectId, projects, change }) {
   const items = scope.filter(i => filter === 'all' || i.group === filter);
   const current = items.find(i => i.id === selected) || items[0];
   const selection = choices(items);
+  const related = preReviewedRelatedCount(files, selection);
   const count = selection.reduce((n, f) => n + f.ids.length, 0);
   const total = field => files.reduce((n, f) => n + (f.view?.coverage?.[field] || 0), 0);
   const showIntro = !busy && !all.length && !total('reviewed') && !results.length && !files.some(f => f.error);
@@ -172,10 +187,18 @@ function ProjectReview({ projectId, projects, change }) {
             title={t('translation_review.refresh')} onClick={() => refresh()} disabled={Boolean(busy)}><IconRefresh size={18} /></ActionIcon>
           {!showIntro && guide}
         </Group>
-        <Button color="teal" size="md" leftSection={<IconChecks size={20} />} disabled={!count || Boolean(busy)}
-          loading={busy === 'apply'} onClick={() => review.saveAll(selection)}>
-          {t('translation_review.save_project', { count })}
-        </Button>
+        <Group gap="sm">
+          {related !== null && (
+            <Text size="sm" c="dimmed">
+              {related > 0 ? t('translation_review.context_review_related', { count: related })
+                : t('translation_review.context_review_no_related')}
+            </Text>
+          )}
+          <Button color="teal" size="md" leftSection={<IconChecks size={20} />} disabled={!count || Boolean(busy)}
+            loading={busy === 'apply'} onClick={() => review.saveAll(selection)}>
+            {t('translation_review.save_project', { count })}
+          </Button>
+        </Group>
       </Group>
       <Group justify="space-between" gap="xs">
         <Group gap="xs">

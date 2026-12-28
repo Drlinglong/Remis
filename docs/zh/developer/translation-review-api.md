@@ -25,6 +25,16 @@
 | GET /history | 返回裁定时间、通道、理由和关联发现。通道表示请求来源，不认证真实人员身份。 |
 | POST /apply | 传最新 plan_id、明确选定的 eligible 发现 ids 和 approved=true。服务重读计划并复核源文、目标和归档，只写选定值。以 verified、applied 和实际重读为准。 |
 
+### 交付前的上下文预审
+
+提交意见后，以该文件最新 GET 结果为准。以下两个 POST 只开放在 Agent 路径。没有有效预审时 GET 返回 `context_review: null`。
+
+1. 向 `/context-preview` 发送 `plan_id` 和该文件全部 eligible 意见的 `ids`。返回 `preview_id`、直接改动数 `changed`、关联条次数 `related` 和模拟后指纹变化的全部 `entries`。逐条比较 source、previous_target 和 target。change 为 target 或 context。未选择全部可采纳项返回 incomplete_selection，受影响位置仍有其他未解决意见返回 unresolved_context。
+2. 全部通过后向 `/context-confirm` 发送同一组 `plan_id`、`ids`，以及 `preview_id`、`reviewer`、`entries`。每条只带模拟结果的 key、occurrence、fingerprint。缺失、重复或多余条目都不能通过核对。重新 GET 核对 context_review 的 changed、related 和 reviewer。确认前后当前译文、审校进度不变。
+3. 用户仍用原来的保存入口。仅完整采纳同一文件的预审选择时，保存并验证译文和归档后再读文件，比较全部条次的指纹。匹配后在同一个台账事务中记录 applied 决定，激活受影响条目的新回执并清除本文件的预审。部分选择沿用普通保存。文件或意见变动时重新取计划和预审。写入后回读或台账失败时先核对文件与历史，不能盲目重试。
+
+预审按项目和文件隔离，每个文件仅暂存最近一份确认。旧台账首次确认时按需建表。暂存不保存整份模拟文本。
+
 示例中的修订、语言、Key、从 1 开始的 occurrence、原译文、fingerprint 取自 GET。只提交确实看过的条目。无发现显式填空数组，缺失条目不推定通过。
 
 ```json

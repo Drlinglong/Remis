@@ -2832,6 +2832,8 @@
     "no_records": "Este proyecto aún no tiene observaciones de revisión. Pide al agente que revise las traducciones y guarde sus observaciones.",
     "batch": "Solo se guardarán las sugerencias válidas. Se omitirán las entradas obsoletas, en conflicto y protegidas.",
     "save_project": "Aceptar y guardar todo ({{count}})",
+    "context_review_related": "Entradas relacionadas revisadas de antemano ({{count}})",
+    "context_review_no_related": "Contexto revisado de antemano. No había entradas relacionadas.",
     "go_editor": "Abrir en el espacio de corrección",
     "search": "Buscar claves, texto original o traducciones",
     "loading": "Cargando proyecto",

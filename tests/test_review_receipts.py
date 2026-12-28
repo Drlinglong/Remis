@@ -185,3 +185,101 @@ def test_concurrent_reporters_create_one_finding_and_keep_both_sources(tmp_path)
     assert len(state["receipts"]) == 1
     (finding,) = state["findings"]
     assert set(finding["reviewers"]) == {"Reviewer A", "Reviewer B"}
+
+
+def _context_entry(key="harbour.cost", occurrence=1, fingerprint="previewed"):
+    return {"key": key, "occurrence": occurrence, "fingerprint": fingerprint}
+
+
+def test_context_review_reads_v1_without_writing_and_replaces_one_file_confirmation(tmp_path):
+    path = tmp_path / "receipts.sqlite"
+    store = ReviewReceipts(path)
+    assert store.context_review("project", "file") is None
+    assert not path.exists()
+    store.record("project", "file", "Original reviewer", [_entry()])
+    original = path.read_bytes()
+    before = store.read("project", "file")
+    assert store.context_review("project", "file") is None
+    assert path.read_bytes() == original
+
+    first = _context_entry()
+    second = _context_entry(occurrence=2)
+    store.confirm_context("project", "file", "initial", "Reviewer A", [first])
+    store.confirm_context("project", "other", "separate", "Reviewer A", [first])
+    store.confirm_context("project", "file", "revised", "Reviewer B", [second, first])
+
+    assert ReviewReceipts(path).context_review("project", "file") == {
+        "preview_id": "revised", "reviewer": "Reviewer B", "entries": [first, second],
+    }
+    assert store.context_review("project", "other")["preview_id"] == "separate"
+    assert store.context_review("other", "file") is None
+    assert store.read("project", "file") == before
+    assert store.history("project", "file") == []
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("PRAGMA user_version").fetchone() == (1,)
+
+
+def test_apply_confirmed_matches_entries_in_any_order_and_activates_confirming_reviewer(tmp_path):
+    path = tmp_path / "receipts.sqlite"
+    store = ReviewReceipts(path)
+    entries = [_context_entry(), _context_entry(occurrence=2)]
+    clean = [_entry(**entry, findings=[]) for entry in entries]
+    store.record("project", "file", "Preview reviewer", clean)
+    store.record("project", "file", "Later reviewer", [*clean, _entry(occurrence=3)])
+    (finding,) = store.read("project", "file")["findings"]
+    store.confirm_context("project", "file", "preview", "Preview reviewer", entries)
+    store.confirm_context("project", "other", "separate", "Preview reviewer", entries)
+
+    store.apply_confirmed("project", "file", [finding["id"]], "gui", "preview", list(reversed(entries)))
+
+    assert store.read("project", "file")["receipts"][:2] == [
+        dict(entry, reviewer="Preview reviewer") for entry in entries
+    ]
+    assert store.read("project", "file")["findings"][0]["status"] == "applied"
+    (decision,) = store.history("project", "file")
+    assert (decision["status"], decision["reason"], decision["actor"]) == ("applied", "verified", "gui")
+    assert store.context_review("project", "file") is None
+    assert store.context_review("project", "other")["preview_id"] == "separate"
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute("SELECT count(*) FROM review_evidence").fetchone() == (1,)
+    with pytest.raises(ValueError, match="does not match"):
+        store.apply_confirmed("project", "file", [finding["id"]], "gui", "preview", entries)
+
+
+def test_apply_confirmed_rolls_back_on_mismatch_and_receipt_failure(tmp_path):
+    path = tmp_path / "receipts.sqlite"
+    store = ReviewReceipts(path)
+    store.record("project", "file", "Original reviewer", [_entry()])
+    before = store.read("project", "file")
+    (finding,) = before["findings"]
+    entries = [_context_entry()]
+    store.confirm_context("project", "file", "preview", "Preview reviewer", entries)
+
+    for preview_id, changed_entries in [("old", entries), ("preview", [_context_entry(fingerprint="stale")])]:
+        with pytest.raises(ValueError, match="does not match"):
+            store.apply_confirmed("project", "file", [finding["id"]], "gui", preview_id, changed_entries)
+    with pytest.raises(ValueError, match="project and file"):
+        store.apply_confirmed("project", "file", [finding["id"], finding["id"] + 1], "gui", "preview", entries)
+
+    with closing(sqlite3.connect(path)) as db, db:
+        db.execute(
+            """CREATE TRIGGER refuse_context_receipt BEFORE INSERT ON review_receipts
+            BEGIN SELECT RAISE(ABORT, 'forced failure'); END"""
+        )
+    with pytest.raises(ReviewStorageError, match="cannot access"):
+        store.apply_confirmed("project", "file", [finding["id"]], "gui", "preview", entries)
+
+    assert store.read("project", "file") == before
+    assert store.history("project", "file") == []
+    assert store.context_review("project", "file")["entries"] == entries
+
+
+@pytest.mark.parametrize("entries", [
+    [], [_context_entry(occurrence=True)], [_context_entry(fingerprint="")], [_context_entry(), _context_entry()],
+])
+def test_context_confirmation_rejects_invalid_entries_before_writing(tmp_path, entries):
+    path = tmp_path / "receipts.sqlite"
+    store = ReviewReceipts(path)
+    with pytest.raises(ValueError):
+        store.confirm_context("project", "file", "preview", "Reviewer", entries)
+    assert not path.exists()

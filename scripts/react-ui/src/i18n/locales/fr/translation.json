@@ -2831,6 +2831,8 @@
     "no_records": "Ce projet ne contient pas encore d’observations de révision. Demandez à l’agent de vérifier les traductions et d’enregistrer ses observations.",
     "batch": "Seules les suggestions admissibles seront enregistrées. Les entrées obsolètes, conflictuelles et protégées seront ignorées.",
     "save_project": "Tout accepter et enregistrer ({{count}})",
+    "context_review_related": "Entrées associées déjà vérifiées ({{count}})",
+    "context_review_no_related": "Contexte vérifié au préalable, sans entrée associée.",
     "go_editor": "Ouvrir dans l’espace de correction",
     "search": "Rechercher des clés, des textes sources ou des traductions",
     "loading": "Chargement du projet",

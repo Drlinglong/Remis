@@ -2831,6 +2831,8 @@
     "no_records": "Für dieses Projekt liegen noch keine Prüfbefunde vor. Bitte den Agenten, die Übersetzungen zu prüfen und seine Befunde zu speichern.",
     "batch": "Nur geeignete Vorschläge werden gespeichert. Veraltete, widersprüchliche und geschützte Einträge werden übersprungen.",
     "save_project": "Alle übernehmen und speichern ({{count}})",
+    "context_review_related": "Verwandte Einträge vorab geprüft ({{count}})",
+    "context_review_no_related": "Kontext vorab geprüft. Es gab keine verwandten Einträge.",
     "go_editor": "Im Korrekturbereich öffnen",
     "search": "Schlüssel, Originaltext oder Übersetzung suchen",
     "loading": "Projekt wird geladen",

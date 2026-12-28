@@ -2829,6 +2829,8 @@
     "no_records": "Este projeto ainda não tem observações de revisão. Peça ao agente que revise as traduções e registre suas observações.",
     "batch": "Somente sugestões elegíveis serão salvas. Entradas desatualizadas, conflitantes e protegidas serão ignoradas.",
     "save_project": "Aceitar e salvar tudo ({{count}})",
+    "context_review_related": "Entradas relacionadas já revisadas ({{count}})",
+    "context_review_no_related": "Contexto revisado previamente, sem entradas relacionadas.",
     "go_editor": "Abrir no espaço de revisão",
     "search": "Pesquisar chaves, texto original ou traduções",
     "loading": "Carregando projeto",

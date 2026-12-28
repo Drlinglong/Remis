@@ -2828,6 +2828,8 @@
     "no_records": "Bu projede henüz inceleme bulgusu yok. Ajandan çevirileri incelemesini ve bulgularını kaydetmesini isteyin.",
     "batch": "Yalnızca uygun öneriler kaydedilir. Eski, çakışan ve korunan girdiler atlanır.",
     "save_project": "Tümünü kabul et ve kaydet ({{count}})",
+    "context_review_related": "İlişkili girdiler önceden incelendi ({{count}})",
+    "context_review_no_related": "Bağlam önceden incelendi. İlişkili girdi yok.",
     "go_editor": "Düzeltme alanında aç",
     "search": "Anahtar, kaynak metin veya çeviri ara",
     "loading": "Proje yükleniyor",

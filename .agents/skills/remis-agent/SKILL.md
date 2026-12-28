@@ -9,6 +9,10 @@ For a read-only second opinion on existing translations, see
 [Translation Review](../remis-translation-review/SKILL.md). This works with local
 file pairs or managed proofreading reads and needs no experimental model review.
 
+For a recorded review, the [pre-save context check](../remis-translation-review/SKILL.md#review-the-proposed-result-before-handoff)
+lets an external reviewer inspect the combined edits and their neighbors before
+the player saves. A confirmed preview alone leaves translations untouched.
+
 Advanced workflows have focused operator Skills, all backed by Remis APIs:
 
 - [Native Batch](../remis-native-batch/SKILL.md): submit and retrieve jobs across shutdown/restart.
