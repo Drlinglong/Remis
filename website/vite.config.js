@@ -14,7 +14,7 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     emptyOutDir: true,
-    rollupOptions: {
+    rolldownOptions: {
       input: {
         home: resolve(import.meta.dirname, 'index.html'),
         features: resolve(import.meta.dirname, 'features/index.html'),
