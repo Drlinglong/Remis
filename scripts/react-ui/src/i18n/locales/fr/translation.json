@@ -2796,6 +2796,137 @@
     "description": "Ajoutez des drapeaux, du texte ou des emblèmes personnalisés. Cliquez sur « Ajouter tous les drapeaux » pour générer rapidement une couverture de style Victoria 3.",
     "drag_hint": "Faites glisser votre logo de projet ici pour prévisualiser le résultat en temps réel."
   },
+  "translation_review": {
+    "guide": {
+      "close": "Fermer le guide de révision",
+      "title": "Comment demander une révision à un agent ?",
+      "welcome": "Faites relire vos traductions par un agent",
+      "start": "Sur l’ordinateur où Remis fonctionne, ouvrez Codex, Claude Code, Hermes ou un autre agent ayant un accès local. Collez-y les instructions ci-dessous.",
+      "finish": "Une fois le travail de l’agent terminé et ses observations enregistrées, actualisez cette page. Comparez le texte source, la traduction et les suggestions avant de choisir les modifications à accepter.",
+      "prompt_label": "Instructions pour l’agent",
+      "loading": "Récupération de l’adresse locale…",
+      "copy": "Copier les instructions de révision",
+      "copied": "Copié.",
+      "copy_failed": "La copie automatique a échoué. Copiez manuellement les instructions sélectionnées.",
+      "language": "Langue des commentaires de révision",
+      "follow": "Comme l’interface · {{language}}",
+      "help": "Que signifient ces instructions en anglais ?",
+      "summary": "L’agent vérifie le sens, les omissions, la terminologie et le formatage en jeu dans toutes les traductions existantes, puis consigne les résultats dans Remis. Les explications et le rapport utilisent la langue choisie. Les textes proposés restent dans la langue cible du jeu. L’agent ne modifie aucune traduction, ne lance aucune requête payante et ne publie rien."
+    },
+    "previous_change": "Modification précédente",
+    "next_change": "Modification suivante",
+    "change_position": "Modification {{current}} sur {{total}}",
+    "project_empty": "Créez d’abord un projet de traduction",
+    "scope": "Seules les suggestions du filtre actuel seront acceptées",
+    "next": "Suivant",
+    "previous": "Précédent",
+    "show_diff": "Afficher les différences",
+    "hide_diff": "Masquer les différences",
+    "project": "Sélectionner un projet",
+    "all_files": "Tous les fichiers",
+    "ready": "Prêt à accepter",
+    "manual": "Jugement humain requis",
+    "all": "Toutes les observations",
+    "no_results": "Aucune observation pour ce filtre",
+    "no_records": "Ce projet ne contient pas encore d’observations de révision. Demandez à l’agent de vérifier les traductions et d’enregistrer ses observations.",
+    "batch": "Seules les suggestions admissibles seront enregistrées. Les entrées obsolètes, conflictuelles et protégées seront ignorées.",
+    "save_project": "Tout accepter et enregistrer ({{count}})",
+    "go_editor": "Ouvrir dans l’espace de correction",
+    "search": "Rechercher des clés, des textes sources ou des traductions",
+    "loading": "Chargement du projet",
+    "not_reviewed": "Non révisé",
+    "source_files": "{{count}} fichiers",
+    "review_hint": "Sélectionnez une observation à gauche pour voir les détails",
+    "results": "Résultats du traitement",
+    "title": "Révision par agent",
+    "refresh": "Actualiser la révision",
+    "empty": "Aucun constat pour ce fichier.",
+    "occurrence": "Occurrence n° {{occurrence}}",
+    "reviewer": "Révisé par {{reviewer}}",
+    "reason_optional": "Motif de la décision (facultatif)",
+    "save_one": "Accepter et enregistrer dans le fichier",
+    "save_all": "Tout accepter et enregistrer dans le fichier ({{count}})",
+    "saving": "Enregistrement des modifications de révision sur le disque…",
+    "coverage": {
+      "title": "{{reviewed}} entrées révisées sur {{total}}",
+      "reviewed": "Révisées",
+      "clean": "Sans constat",
+      "flagged": "Avec constat",
+      "stale": "Périmées",
+      "remaining": "À réviser",
+      "unpaired": "Entrées exclues de la couverture faute de correspondance avec le texte source : {{count}}."
+    },
+    "field": {
+      "source": "Texte source",
+      "target": "Traduction au moment de la révision",
+      "reason": "Éléments à l’appui",
+      "suggestion": "Recommandation",
+      "replacement": "Texte de remplacement proposé",
+      "context": "Contexte",
+      "decision_reason": "Motif enregistré"
+    },
+    "action": {
+      "accepted": "Accepter sans enregistrer",
+      "dismissed": "Rejeter",
+      "deferred": "Reporter"
+    },
+    "status": {
+      "pending": "En attente",
+      "accepted": "Acceptée",
+      "dismissed": "Rejetée",
+      "deferred": "Reportée",
+      "applied": "Enregistrée"
+    },
+    "stale": "Périmé",
+    "category": {
+      "translation": "Traduction",
+      "format": "Mise en forme",
+      "upstream": "En amont",
+      "uncertain": "À vérifier",
+      "style": "Choix de style"
+    },
+    "impact": {
+      "high": "Impact élevé",
+      "medium": "Impact moyen",
+      "low": "Impact faible"
+    },
+    "blocked": {
+      "stale": "Le texte révisé ou les éléments à l’appui ont changé.",
+      "protected": "Cette entrée est protégée.",
+      "conflict": "Les réviseurs ont proposé des remplacements contradictoires.",
+      "no_replacement": "Aucun texte de remplacement n’a été proposé.",
+      "unsafe_format": "Le remplacement modifierait des éléments de mise en forme ou des marqueurs de script protégés.",
+      "status": "La décision actuelle exclut cette proposition de l’enregistrement.",
+      "category": "Ce constat exige une modification ou une vérification manuelle.",
+      "document_blocked": "Ce fichier ne peut pas être modifié depuis cette révision.",
+      "other": "Cette proposition ne peut pas être enregistrée."
+    },
+    "save_block": {
+      "dirty": "Enregistrez d’abord le brouillon de relecture.",
+      "revision": "Rechargez le fichier dans l’éditeur de relecture et actualisez la révision avant d’enregistrer."
+    },
+    "feedback": {
+      "load_failed": "Impossible de charger les données de révision.",
+      "decision_failed": "Impossible de consigner la décision.",
+      "apply_failed": "Impossible d’enregistrer les propositions sélectionnées.",
+      "conflict": "Le fichier ou la révision a changé. Actualisez la révision et vérifiez le fichier actuel.",
+      "unverified": "Impossible de vérifier l’enregistrement. Vérifiez le fichier actuel avant de réessayer.",
+      "archive_failed": "Impossible de mettre à jour l’archive de traduction. Vérifiez le fichier actuel avant de réessayer.",
+      "save_unknown": "Le résultat de l’enregistrement est inconnu. Vérifiez le fichier actuel avant de réessayer.",
+      "saved": "Enregistré et vérifié sur le disque ({{count}}).",
+      "editor_reload_failed": "Impossible de recharger l’éditeur de relecture. Rechargez le fichier avant toute modification.",
+      "refresh_failed": "Impossible d’actualiser les données de révision.",
+      "receipt_failed": "Le fichier a été enregistré et vérifié. La décision de révision n’a pas pu être consignée."
+    },
+    "history": {
+      "title": "Historique des décisions",
+      "failed": "Impossible de charger l’historique des décisions.",
+      "empty": "Aucune décision enregistrée."
+    },
+    "document_block": {
+      "source_fallback": "Le fichier source correspondant est introuvable."
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "Impossible de conserver le brouillon. Enregistrez le fichier ou continuez la modification.",
     "target_language": "Langue cible",

@@ -111,7 +111,7 @@ export const useEditorContent = () => {
         });
     }, [t]);
 
-    const loadEditorData = useCallback(async (projectId, fileId) => {
+    const loadEditorData = useCallback(async (projectId, fileId, restoreDraft = true) => {
         const requestId = ++loadRequestRef.current;
         revisionRequestRef.current += 1;
         currentFileRef.current = null;
@@ -129,7 +129,9 @@ export const useEditorContent = () => {
                 ...row,
                 baseline_value: row.final_value,
             }));
-            const matchingSnapshot = readProofreadingSession(undefined, { projectId, fileId });
+            const matchingSnapshot = restoreDraft
+                ? readProofreadingSession(undefined, { projectId, fileId })
+                : null;
             const restored = restoreProofreadingRows({
                 rows: baselineRows,
                 documentRevision: revision,
@@ -144,6 +146,7 @@ export const useEditorContent = () => {
             if (restored.status === 'conflict') {
                 setDraftConflict(matchingSnapshot);
             }
+            return true;
         } catch (error) {
             if (requestId !== loadRequestRef.current) return;
             console.error('Failed to load proofreading data', error);
@@ -157,6 +160,13 @@ export const useEditorContent = () => {
             if (requestId === loadRequestRef.current) setLoading(false);
         }
     }, [getProofreadingLoadErrorMessage, t]);
+
+    const loadedEditVersion = editVersion.current;
+    const reloadCleanEditorData = useCallback(() => {
+        if (!fileInfo || currentFileRef.current !== fileInfo || isDirty || draftConflict
+            || editVersion.current !== loadedEditVersion) return false;
+        return loadEditorData(fileInfo.project_id, fileInfo.file_id, false);
+    }, [draftConflict, fileInfo, isDirty, loadEditorData, loadedEditVersion]);
 
     const checkExternalRevision = useCallback(async () => {
         if (!fileInfo || !documentRevision) return false;
@@ -215,6 +225,7 @@ export const useEditorContent = () => {
         discardCurrentDraft,
         dismissDraftConflict,
         loadEditorData,
+        reloadCleanEditorData,
         checkExternalRevision,
         clearEditorData,
     };

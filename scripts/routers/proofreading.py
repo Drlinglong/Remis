@@ -2,12 +2,15 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from scripts.core.services.proofreading_service import ProofreadingConflictError, ProofreadingDataError
+from scripts.core.services.review_edits import document_lock
+from scripts.routers.translation_review import router as review_router
 from scripts.shared.services import proofreading_service
 from scripts.schemas.proofreading import AgentSaveProofreadingRequest, SaveProofreadingRequest
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+router.include_router(review_router)
 
 
 @router.get("/api/proofread/{project_id}/{file_id}/revision")
@@ -74,11 +77,13 @@ async def _require_translation_file(project_id: str, file_id: str) -> None:
 @router.post("/api/proofread/save")
 async def save_proofread_data(request: SaveProofreadingRequest):
     """Save proofreading data using the existing GUI contract."""
-    return await _save_proofread_data(request)
+    async with document_lock(request.project_id, request.file_id):
+        return await _save_proofread_data(request)
 
 
 @router.post("/api/agent/proofread/save")
 async def save_agent_proofread_data(request: AgentSaveProofreadingRequest):
     """Save Agent proofreading changes only with approval and a fresh revision."""
     await _require_translation_file(request.project_id, request.file_id)
-    return await _save_proofread_data(request)
+    async with document_lock(request.project_id, request.file_id):
+        return await _save_proofread_data(request)

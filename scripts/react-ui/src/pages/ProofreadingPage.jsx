@@ -25,6 +25,7 @@ import { usePersistentState } from '../hooks/usePersistentState';
 import ProjectSelector from '../components/proofreading/ProjectSelector';
 import { SourceFileSelector, AIFileSelector } from '../components/proofreading/ProofreadingFileList';
 import ProofreadingWorkspace from '../components/proofreading/ProofreadingWorkspace';
+import TranslationReviewControl from '../components/proofreading/TranslationReviewControl';
 import { taskDetailRoute } from '../utils/taskRoutes';
 
 const ProofreadingPage = () => {
@@ -32,7 +33,13 @@ const ProofreadingPage = () => {
   const navigate = useNavigate();
   const { setPageContext } = useTutorial();
   const state = useProofreadingState();
-  const { checkExternalRevision, fileInfo } = state;
+  const { checkExternalRevision, fileInfo, currentTargetFile, selectedProject } = state;
+  const reviewFile = fileInfo && currentTargetFile && selectedProject
+    && String(fileInfo.file_id) === String(currentTargetFile.file_id)
+    && String(fileInfo.project_id) === String(selectedProject.project_id)
+    ? fileInfo : null;
+  const reviewSaveBlock = state.isDirty ? 'dirty'
+    : state.draftConflict || state.externalChangeDetected ? 'revision' : null;
   const [zoomLevel, setZoomLevel] = usePersistentState('proofread_zoom_level', '1');
   const [pendingAction, setPendingAction] = useState(null);
   const [closeRequested, setCloseRequested] = useState(false);
@@ -334,6 +341,18 @@ const ProofreadingPage = () => {
             onConfirmSave={() => state.confirmSave(true)}
             onDiscardCommentChanges={() => state.confirmSave(false)}
             onCancelSave={state.cancelSave}
+            translationReviewControl={reviewFile && (
+              <TranslationReviewControl
+                key={JSON.stringify([reviewFile.project_id, reviewFile.file_id])}
+                projectId={reviewFile.project_id}
+                fileId={reviewFile.file_id}
+                filename={currentTargetFile.file_name || reviewFile.path?.split(/[\\/]/).pop()}
+                loading={state.loading || state.saving || state.validating}
+                saveBlock={reviewSaveBlock}
+                documentRevision={state.documentRevision}
+                onReloadFile={state.reloadAfterTranslationReview}
+              />
+            )}
             sourceFileSelector={sourceFileSelector}
             aiFileSelector={aiFileSelector}
             query={state.query}

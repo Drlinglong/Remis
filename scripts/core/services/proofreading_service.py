@@ -2,9 +2,10 @@ import os
 import re
 import logging
 import hashlib
+import codecs
 import tempfile
 from pathlib import Path
-from typing import List, Dict, Any
+from typing import TYPE_CHECKING, List, Dict, Any
 
 from scripts.utils.quote_extractor import QuoteExtractor
 from scripts.core.file_builder import patch_file_content
@@ -12,6 +13,10 @@ from scripts.core.loc_parser import unescape_value
 from scripts.utils.i18n_utils import iso_to_paradox
 from scripts.schemas.common import LanguageCode
 from scripts.core import surviving_mars_csv
+from scripts.core.services.review_document_archive import matches_review_baseline, read_review_archive
+
+if TYPE_CHECKING:
+    from scripts.core.services.review_document import ReviewPatch
 
 logger = logging.getLogger(__name__)
 
@@ -35,14 +40,14 @@ def _file_revision(file_path: str) -> str:
     return digest.hexdigest()
 
 
-def _atomic_write_lines(file_path: str, lines: List[str]) -> None:
+def _atomic_write_lines(file_path: str, lines: List[str], *, encoding: str = 'utf-8-sig') -> None:
     target_path = Path(file_path)
     temp_path = None
     try:
         with tempfile.NamedTemporaryFile(
             mode='w',
             delete=False,
-            encoding='utf-8-sig',
+            encoding=encoding,
             newline='',
             dir=target_path.parent,
             prefix=f'.{target_path.name}.',
@@ -72,6 +77,8 @@ class ProofreadingService:
         entries_list: List[Dict[str, Any]],
         current_lang: str,
         project_id: str,
+        *,
+        encoding: str = 'utf-8-sig',
     ) -> None:
         try:
             updated_count = self.archive_manager.update_translations(
@@ -86,7 +93,7 @@ class ProofreadingService:
         except Exception:
             # Filesystem and SQLite cannot share a transaction. Restore the
             # exact pre-save document state when the baseline update fails.
-            _atomic_write_lines(target_file_path, target_lines)
+            _atomic_write_lines(target_file_path, target_lines, encoding=encoding)
             raise
 
     def _classify_structure_line(self, line: str) -> str:
@@ -371,7 +378,9 @@ class ProofreadingService:
 
         return ""
 
-    async def _resolve_target_file_path(self, project_id: str, file_id: str) -> tuple[Dict[str, Any], str]:
+    async def _resolve_target_file_path(
+        self, project_id: str, file_id: str, *, translation_only: bool = False,
+    ) -> tuple[Dict[str, Any], str]:
         project = await self.project_manager.get_project(project_id)
         if not project:
             raise ProofreadingDataError(
@@ -385,6 +394,11 @@ class ProofreadingService:
             raise ProofreadingDataError(
                 "file_not_indexed",
                 "Cannot load proofreading data because this file is not in the current project file index. Refresh project files and try again.",
+            )
+
+        if translation_only and target_file.get("file_type") != "translation":
+            raise ProofreadingDataError(
+                "target_not_translation", "Review requires a project translation file.", status_code=409,
             )
 
         target_file_path = target_file.get('file_path')
@@ -553,6 +567,83 @@ class ProofreadingService:
                 "Cannot prepare proofreading data for this file. Check that the source and translation files are valid localization files.",
                 status_code=500,
             ) from e
+
+    def _check_review_archive(
+        self, project_id, patch: "ReviewPatch", current_lang, *, verify_saved=False,
+    ) -> None:
+        language = LanguageCode.from_str(current_lang).value
+        try:
+            records = read_review_archive(self.archive_manager, project_id, patch.source_path, language)
+        except Exception as exc:
+            raise ProofreadingDataError("archive_failed", "Cannot read the review archive.") from exc
+
+        expected = {entry["key"]: entry for entry in patch.entries}
+        matched = set()
+        for record in records:
+            key = record["key"]
+            entry = expected.get(key)
+            if entry is None:
+                continue
+            if record.get("locked") or record.get("manual_locked"):
+                raise ProofreadingDataError("protected_entry", "The archive entry is locked.")
+            if not verify_saved and (
+                record.get("translation") is None
+                or not matches_review_baseline(record["translation"], entry["previous"])
+            ):
+                raise ProofreadingDataError(
+                    "protected_entry", "The current translation differs from the archive baseline.",
+                )
+            if (
+                key in matched
+                or self._normalize_translation_value(record.get("original")) != entry["source"]
+                or (verify_saved and record.get("translation") != entry["translation"])
+            ):
+                raise ProofreadingDataError("archive_failed", "Cannot identify the saved archive value.")
+            matched.add(key)
+        if matched != expected.keys():
+            raise ProofreadingDataError("archive_failed", "The archive is missing review entries.")
+
+    async def save_review_patch(self, project_id: str, file_id: str, patch: "ReviewPatch") -> bool:
+        """Persist verified target-span changes and sync only the changed archive entries."""
+        project, file_path = await self._resolve_target_file_path(project_id, file_id, translation_only=True)
+        target = Path(file_path)
+        if target != patch.target_path or target.is_symlink() or target.samefile(patch.source_path):
+            raise ProofreadingConflictError("The review document changed after it was loaded.")
+        if self.archive_manager is None:
+            raise ProofreadingDataError("archive_failed", "The review archive is unavailable.")
+        with self.archive_manager._operation_lock:
+            return self._persist_review_patch(project, project_id, target, patch)
+
+    def _persist_review_patch(self, project, project_id, target: Path, patch: "ReviewPatch") -> bool:
+        file_path = str(target)
+        current_lang = self._detect_paradox_language(file_path, target.name)
+        self._check_review_archive(project_id, patch, current_lang)
+        previous = target.read_bytes()
+        if (
+            hashlib.sha256(previous).hexdigest() != patch.base_revision
+            or _file_revision(str(patch.source_path)) != patch.source_revision
+        ):
+            raise ProofreadingConflictError("The review document changed after it was loaded.")
+
+        encoding = "utf-8-sig" if previous.startswith(codecs.BOM_UTF8) else "utf-8"
+        expected = patch.text.encode(encoding)
+        _atomic_write_lines(file_path, [patch.text], encoding=encoding)
+        try:
+            self._sync_archive_baseline(
+                project, str(patch.source_path), file_path, [previous.decode(encoding)],
+                patch.entries, current_lang, project_id, encoding=encoding,
+            )
+        except Exception as exc:
+            raise ProofreadingDataError("archive_failed", "Cannot synchronize the review archive.") from exc
+        try:
+            self._check_review_archive(project_id, patch, current_lang, verify_saved=True)
+            if target.read_bytes() != expected:
+                raise ValueError("Disk contents did not match the review patch.")
+        except (ProofreadingDataError, OSError, ValueError) as exc:
+            raise ProofreadingDataError(
+                "verification_failed", "Could not verify the saved translation and archive.",
+            ) from exc
+        return True
 
     async def save_proofread_data(
         self,

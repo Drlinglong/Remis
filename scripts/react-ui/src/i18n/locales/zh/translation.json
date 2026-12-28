@@ -2940,6 +2940,137 @@
     "description": "添加国旗、文字或自定义标识。点击“一键添加所有旗帜”即可快速生成维多利亚3风格封面。",
     "drag_hint": "将项目 Logo 拖放到这里，即可实时预览效果。"
   },
+  "translation_review": {
+    "guide": {
+      "close": "关闭审校指南",
+      "title": "如何让 Agent 审校？",
+      "welcome": "请 Agent 帮你检查译文",
+      "start": "在运行 Remis 的电脑上打开 Codex、Claude Code、Hermes 或其他能访问本机服务的 Agent，把下方指令发给它。",
+      "finish": "Agent 完成并将意见留档后，回来刷新。你可以查看原文、现译、建议和理由，再决定采纳哪些改动。",
+      "prompt_label": "发给 Agent 的指令",
+      "loading": "正在获取本机连接地址…",
+      "copy": "复制审校指令",
+      "copied": "已复制。",
+      "copy_failed": "自动复制失败。请手动复制已选中的指令。",
+      "language": "审校意见语言",
+      "follow": "跟随界面 · {{language}}",
+      "help": "这段英文指令是什么意思？",
+      "summary": "Agent 会检查所有现有译文的含义、漏译、术语和游戏格式，并把审校结果记录到 Remis。审校理由和报告使用所选语言，建议替换的文本仍使用游戏的目标语言。这条指令只授权审校和留档，不授权修改译文、发起付费请求或发布。"
+    },
+    "previous_change": "上一处改动",
+    "next_change": "下一处改动",
+    "change_position": "改动 {{current}} / {{total}}",
+    "project_empty": "请先创建一个翻译项目",
+    "scope": "仅采纳当前筛选范围内的建议",
+    "next": "下一条",
+    "previous": "上一条",
+    "show_diff": "显示差异",
+    "hide_diff": "隐藏差异",
+    "project": "选择项目",
+    "all_files": "全部文件",
+    "ready": "可直接采纳",
+    "manual": "需人工判断",
+    "all": "全部意见",
+    "no_results": "当前筛选下没有审校意见",
+    "no_records": "此项目还没有审校意见。请让 Agent 审校译文并将意见留档。",
+    "batch": "仅保存符合条件的建议，跳过过期、冲突和受保护的条目。",
+    "save_project": "一键采纳并保存（{{count}} 条）",
+    "go_editor": "在校对台打开",
+    "search": "搜索键名、原文或译文",
+    "loading": "正在读取项目",
+    "not_reviewed": "未审校",
+    "source_files": "{{count}} 个文件",
+    "review_hint": "在左侧选择一条意见查看详情",
+    "results": "处理结果",
+    "title": "Agent 审校",
+    "refresh": "刷新审校记录",
+    "empty": "这个文件没有审校发现。",
+    "occurrence": "出现序号 {{occurrence}}",
+    "reviewer": "审校来源 · {{reviewer}}",
+    "reason_optional": "裁定理由（选填）",
+    "save_one": "采纳并保存到文件",
+    "save_all": "全部采纳并保存到文件（{{count}} 条）",
+    "saving": "正在将审校改动写入磁盘…",
+    "coverage": {
+      "title": "已审 {{reviewed}} / {{total}} 条",
+      "reviewed": "已审",
+      "clean": "无发现",
+      "flagged": "有发现",
+      "stale": "已过期",
+      "remaining": "待审",
+      "unpaired": "有 {{count}} 条无法与原文配对，未计入审校覆盖。"
+    },
+    "field": {
+      "source": "原文文本",
+      "target": "审校时的译文",
+      "reason": "依据",
+      "suggestion": "建议",
+      "replacement": "建议改为",
+      "context": "上下文",
+      "decision_reason": "已记录的裁定理由"
+    },
+    "action": {
+      "accepted": "仅记录采纳",
+      "dismissed": "驳回",
+      "deferred": "暂缓"
+    },
+    "status": {
+      "pending": "待裁定",
+      "accepted": "已采纳",
+      "dismissed": "已驳回",
+      "deferred": "已暂缓",
+      "applied": "已保存"
+    },
+    "stale": "过期",
+    "category": {
+      "translation": "翻译",
+      "format": "格式",
+      "upstream": "上游",
+      "uncertain": "待核实",
+      "style": "风格"
+    },
+    "impact": {
+      "high": "高影响",
+      "medium": "中影响",
+      "low": "低影响"
+    },
+    "blocked": {
+      "stale": "审校针对的文本或依据已变化。",
+      "protected": "此条目受到保护。",
+      "conflict": "不同审校意见提出了互相冲突的改法。",
+      "no_replacement": "此意见未提供替换文本。",
+      "unsafe_format": "替换文本会改动受保护的格式或脚本标记。",
+      "status": "当前裁定不允许保存此建议。",
+      "category": "此问题需要手工编辑或核实。",
+      "document_blocked": "此文件无法通过审校入口修改。",
+      "other": "此建议无法保存。"
+    },
+    "save_block": {
+      "dirty": "请先保存校对草稿，再应用审校建议。",
+      "revision": "请回到校对台重新加载文件，刷新审校记录后再保存。"
+    },
+    "feedback": {
+      "load_failed": "无法加载审校记录。",
+      "decision_failed": "未能记录本次裁定。",
+      "apply_failed": "未能保存选中的审校建议。",
+      "conflict": "文件或审校记录已变化。请刷新审校记录并检查当前文件。",
+      "unverified": "无法验证保存结果。请检查当前文件后再试。",
+      "archive_failed": "未能更新翻译归档。请检查当前文件后再试。",
+      "save_unknown": "保存结果未知。请检查当前文件后再试。",
+      "saved": "已写入磁盘并核验（{{count}} 条）。",
+      "editor_reload_failed": "校对台未能重新加载。编辑前请重新加载文件。",
+      "refresh_failed": "未能刷新审校记录。",
+      "receipt_failed": "文件已保存并核验，但未能记录审校裁定。"
+    },
+    "history": {
+      "title": "裁定历史",
+      "failed": "无法加载裁定历史。",
+      "empty": "尚未记录裁定。"
+    },
+    "document_block": {
+      "source_fallback": "找不到与译文配对的原文文件。"
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "无法保留草稿。请保存文件或继续编辑。",
     "target_language": "目标语言",

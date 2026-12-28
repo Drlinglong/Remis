@@ -2793,6 +2793,137 @@
     "description": "Dodaj flagi, tekst lub własne emblematy. Kliknij „Dodaj wszystkie flagi”, aby szybko wygenerować okładkę w stylu Victoria 3.",
     "drag_hint": "Przeciągnij i upuść logo swojego projektu tutaj, aby zobaczyć podgląd wyniku w czasie rzeczywistym."
   },
+  "translation_review": {
+    "guide": {
+      "close": "Zamknij instrukcję sprawdzania",
+      "title": "Jak poprosić agenta o sprawdzenie tłumaczeń?",
+      "welcome": "Poproś agenta o sprawdzenie tłumaczeń",
+      "start": "Na komputerze z uruchomionym Remis otwórz Codex, Claude Code, Hermes lub innego agenta z dostępem lokalnym. Wklej poniższą instrukcję.",
+      "finish": "Gdy agent skończy i zapisze uwagi, odśwież tę stronę. Porównaj oryginał, obecny tekst i sugestię, by zdecydować, które zmiany przyjąć.",
+      "prompt_label": "Instrukcja dla agenta",
+      "loading": "Pobieranie lokalnego adresu…",
+      "copy": "Skopiuj instrukcję sprawdzania",
+      "copied": "Skopiowano.",
+      "copy_failed": "Automatyczne kopiowanie się nie udało. Skopiuj zaznaczoną instrukcję ręcznie.",
+      "language": "Język uwag z przeglądu",
+      "follow": "Język interfejsu · {{language}}",
+      "help": "Co oznaczają te instrukcje po angielsku?",
+      "summary": "Agent sprawdza znaczenie, pominięcia, terminologię i formatowanie w grze we wszystkich istniejących tłumaczeniach, a wyniki zapisuje w Remis. Uzasadnienia i raport są w wybranym języku, a proponowane poprawki w języku docelowym gry. Agent nie zmienia tłumaczeń, nie wysyła płatnych zapytań i niczego nie publikuje."
+    },
+    "previous_change": "Poprzednia zmiana",
+    "next_change": "Następna zmiana",
+    "change_position": "Zmiana {{current}} z {{total}}",
+    "project_empty": "Najpierw utwórz projekt tłumaczeniowy",
+    "scope": "Zostaną przyjęte tylko sugestie z bieżącego zakresu filtra",
+    "next": "Następna",
+    "previous": "Poprzednia",
+    "show_diff": "Pokaż różnice",
+    "hide_diff": "Ukryj różnice",
+    "project": "Wybierz projekt",
+    "all_files": "Wszystkie pliki",
+    "ready": "Gotowe do przyjęcia",
+    "manual": "Wymaga oceny człowieka",
+    "all": "Wszystkie uwagi",
+    "no_results": "Brak uwag dla tego filtra",
+    "no_records": "Ten projekt nie ma jeszcze uwag z przeglądu. Poproś agenta o sprawdzenie tłumaczeń i zapisanie uwag.",
+    "batch": "Zostaną zapisane tylko odpowiednie sugestie. Nieaktualne, sprzeczne i chronione wpisy zostaną pominięte.",
+    "save_project": "Przyjmij i zapisz wszystkie ({{count}})",
+    "go_editor": "Otwórz w obszarze korekty",
+    "search": "Szukaj kluczy, tekstu źródłowego lub tłumaczeń",
+    "loading": "Wczytywanie projektu",
+    "not_reviewed": "Nie sprawdzono",
+    "source_files": "{{count}} plików",
+    "review_hint": "Wybierz uwagę po lewej, aby zobaczyć szczegóły",
+    "results": "Wyniki przetwarzania",
+    "title": "Weryfikacja przez agenta",
+    "refresh": "Odśwież weryfikację",
+    "empty": "Brak uwag dotyczących tego pliku.",
+    "occurrence": "Wystąpienie {{occurrence}}",
+    "reviewer": "Weryfikował(a) {{reviewer}}",
+    "reason_optional": "Uzasadnienie decyzji (opcjonalne)",
+    "save_one": "Przyjmij i zapisz w pliku",
+    "save_all": "Przyjmij wszystkie i zapisz w pliku ({{count}})",
+    "saving": "Zapisywanie zmian na dysku…",
+    "coverage": {
+      "title": "Sprawdzono {{reviewed}} z {{total}} wpisów",
+      "reviewed": "Sprawdzone",
+      "clean": "Bez uwag",
+      "flagged": "Z uwagami",
+      "stale": "Nieaktualne",
+      "remaining": "Do sprawdzenia",
+      "unpaired": "Liczba wpisów poza zakresem weryfikacji z powodu braku dopasowania do źródła: {{count}}."
+    },
+    "field": {
+      "source": "Tekst źródłowy",
+      "target": "Tłumaczenie w chwili weryfikacji",
+      "reason": "Uzasadnienie uwagi",
+      "suggestion": "Zalecenie",
+      "replacement": "Proponowany tekst",
+      "context": "Kontekst",
+      "decision_reason": "Zapisane uzasadnienie decyzji"
+    },
+    "action": {
+      "accepted": "Przyjmij bez zapisu",
+      "dismissed": "Odrzuć",
+      "deferred": "Odłóż"
+    },
+    "status": {
+      "pending": "Oczekuje",
+      "accepted": "Przyjęta",
+      "dismissed": "Odrzucona",
+      "deferred": "Odłożona",
+      "applied": "Zapisana"
+    },
+    "stale": "Nieaktualna uwaga",
+    "category": {
+      "translation": "Tłumaczenie",
+      "format": "Formatowanie",
+      "upstream": "Źródło",
+      "uncertain": "Do zweryfikowania",
+      "style": "Styl"
+    },
+    "impact": {
+      "high": "Duży wpływ",
+      "medium": "Średni wpływ",
+      "low": "Mały wpływ"
+    },
+    "blocked": {
+      "stale": "Sprawdzany tekst lub jego uzasadnienie uległy zmianie.",
+      "protected": "Ten wpis jest chroniony.",
+      "conflict": "Weryfikujący zaproponowali sprzeczne zamienniki.",
+      "no_replacement": "Nie zaproponowano zamiennika.",
+      "unsafe_format": "Zamiennik zmieniłby chronione formatowanie lub znaczniki skryptu.",
+      "status": "Bieżąca decyzja wyklucza zapis tej sugestii.",
+      "category": "Ta uwaga wymaga ręcznej edycji lub sprawdzenia.",
+      "document_blocked": "Tego pliku nie można zmienić z panelu weryfikacji.",
+      "other": "Nie można zapisać tej sugestii."
+    },
+    "save_block": {
+      "dirty": "Zapisz wersję roboczą korekty przed zastosowaniem sugestii.",
+      "revision": "Wczytaj plik ponownie w edytorze korekty i odśwież weryfikację przed zapisem."
+    },
+    "feedback": {
+      "load_failed": "Nie udało się wczytać danych weryfikacji.",
+      "decision_failed": "Nie udało się zapisać decyzji.",
+      "apply_failed": "Nie udało się zapisać wybranych sugestii.",
+      "conflict": "Plik lub weryfikacja uległy zmianie. Odśwież weryfikację i sprawdź aktualny plik.",
+      "unverified": "Nie udało się potwierdzić zapisu. Sprawdź aktualny plik przed ponowną próbą.",
+      "archive_failed": "Nie udało się zaktualizować archiwum tłumaczeń. Sprawdź aktualny plik przed ponowną próbą.",
+      "save_unknown": "Wynik zapisu jest nieznany. Sprawdź aktualny plik przed ponowną próbą.",
+      "saved": "Zapisano na dysku i zweryfikowano ({{count}}).",
+      "editor_reload_failed": "Nie udało się ponownie wczytać edytora korekty. Wczytaj plik przed edycją.",
+      "refresh_failed": "Nie udało się odświeżyć danych weryfikacji.",
+      "receipt_failed": "Plik zapisano i zweryfikowano, ale nie udało się utrwalić decyzji."
+    },
+    "history": {
+      "title": "Historia decyzji",
+      "failed": "Nie udało się wczytać historii decyzji.",
+      "empty": "Brak zapisanych decyzji."
+    },
+    "document_block": {
+      "source_fallback": "Nie znaleziono odpowiadającego pliku źródłowego."
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "Nie udało się zachować wersji roboczej. Zapisz plik lub kontynuuj edycję.",
     "target_language": "Język docelowy",

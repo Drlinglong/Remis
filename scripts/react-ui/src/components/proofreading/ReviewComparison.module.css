@@ -1,0 +1,46 @@
+.translations {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--mantine-spacing-xs);
+}
+
+.field {
+  min-width: 0;
+}
+
+.value {
+  max-height: min(30vh, 15rem);
+  margin-top: 0.25rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.value del,
+.value ins {
+  color: inherit;
+  border-radius: 2px;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.value del {
+  background-color: var(--mantine-color-red-light);
+  text-decoration: line-through var(--mantine-color-red-light-color) 1.5px;
+}
+
+.value ins {
+  background-color: var(--mantine-color-blue-light);
+  text-decoration: underline var(--mantine-color-blue-light-color) 1.5px;
+}
+
+.value [data-active] {
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.lineEscape::after {
+  content: "\a";
+}

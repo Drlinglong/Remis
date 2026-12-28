@@ -45,6 +45,7 @@ const ProofreadingWorkspace = ({
     onConfirmSave,
     onDiscardCommentChanges,
     onCancelSave,
+    translationReviewControl,
     sourceFileSelector,
     aiFileSelector,
     query,
@@ -106,6 +107,7 @@ const ProofreadingWorkspace = ({
                     </Group>
 
                     <Group gap="xs">
+                        {translationReviewControl}
                         <Badge color="red" leftSection={<IconX size={12} />} size="md">{stats.error}</Badge>
                         <Badge color="yellow" leftSection={<IconAlertTriangle size={12} />} size="md">{stats.warning}</Badge>
                         <Button

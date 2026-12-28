@@ -2793,6 +2793,137 @@
     "description": "Bayraklar, metinler veya özel amblemler ekleyin. Victoria 3 tarzı bir kapak hızlıca oluşturmak için \"Tüm Bayrakları Ekle\"ye tıklayın.",
     "drag_hint": "Sonucu gerçek zamanlı olarak önizlemek için proje logonuzu buraya sürükleyip bırakın."
   },
+  "translation_review": {
+    "guide": {
+      "close": "İnceleme kılavuzunu kapat",
+      "title": "Ajandan nasıl inceleme isterim?",
+      "welcome": "Çevirilerinizi bir ajana inceletin",
+      "start": "Remis’in çalıştığı bilgisayarda Codex, Claude Code, Hermes veya yerel erişimi olan başka bir ajan açın. Aşağıdaki talimatı ajana yapıştırın.",
+      "finish": "Ajan incelemeyi bitirip bulguları kaydettiğinde bu sayfayı yenileyin. Kabul edeceğiniz değişiklikleri seçmeden önce kaynak metni, mevcut çeviriyi ve öneriyi karşılaştırabilirsiniz.",
+      "prompt_label": "Ajana gönderilecek talimat",
+      "loading": "Yerel bağlantı adresi alınıyor…",
+      "copy": "İnceleme talimatını kopyala",
+      "copied": "Kopyalandı.",
+      "copy_failed": "Otomatik kopyalama başarısız oldu. Seçilen talimatı elle kopyalayın.",
+      "language": "İnceleme geri bildiriminin dili",
+      "follow": "Arayüz dilini kullan · {{language}}",
+      "help": "Bu İngilizce talimatlar ne anlama geliyor?",
+      "summary": "Ajan mevcut çevirilerin tümünü anlam, eksikler, terminoloji ve oyun içi biçimlendirme açısından inceler ve sonuçları Remis’e kaydeder. Gerekçeleri ve raporu seçilen dilde, önerilen metinleri ise oyunun hedef dilinde yazar. Çevirileri değiştirmez, ücretli istek göndermez ve hiçbir şey yayımlamaz."
+    },
+    "previous_change": "Önceki değişiklik",
+    "next_change": "Sonraki değişiklik",
+    "change_position": "Değişiklik {{current}} / {{total}}",
+    "project_empty": "Önce bir çeviri projesi oluşturun",
+    "scope": "Yalnızca geçerli filtre kapsamındaki öneriler kabul edilir",
+    "next": "Sonraki",
+    "previous": "Önceki",
+    "show_diff": "Farkları göster",
+    "hide_diff": "Farkları gizle",
+    "project": "Proje seç",
+    "all_files": "Tüm dosyalar",
+    "ready": "Doğrudan kabul edilebilir",
+    "manual": "İnsan değerlendirmesi gerekli",
+    "all": "Tüm bulgular",
+    "no_results": "Bu filtreye uyan inceleme bulgusu yok",
+    "no_records": "Bu projede henüz inceleme bulgusu yok. Ajandan çevirileri incelemesini ve bulgularını kaydetmesini isteyin.",
+    "batch": "Yalnızca uygun öneriler kaydedilir. Eski, çakışan ve korunan girdiler atlanır.",
+    "save_project": "Tümünü kabul et ve kaydet ({{count}})",
+    "go_editor": "Düzeltme alanında aç",
+    "search": "Anahtar, kaynak metin veya çeviri ara",
+    "loading": "Proje yükleniyor",
+    "not_reviewed": "İncelenmedi",
+    "source_files": "{{count}} dosya",
+    "review_hint": "Ayrıntılar için soldan bir bulgu seçin",
+    "results": "İşleme sonuçları",
+    "title": "Aracı incelemesi",
+    "refresh": "İncelemeyi yenile",
+    "empty": "Bu dosyada bulgu yok.",
+    "occurrence": "Geçiş sırası {{occurrence}}",
+    "reviewer": "İnceleyen · {{reviewer}}",
+    "reason_optional": "Kararın gerekçesi (isteğe bağlı)",
+    "save_one": "Kabul et ve dosyaya kaydet",
+    "save_all": "Tümünü kabul et ve dosyaya kaydet ({{count}})",
+    "saving": "İnceleme değişiklikleri diske kaydediliyor…",
+    "coverage": {
+      "title": "{{total}} girdiden {{reviewed}} tanesi incelendi",
+      "reviewed": "İncelenen",
+      "clean": "Bulgu yok",
+      "flagged": "Bulgulu",
+      "stale": "Güncel değil",
+      "remaining": "İncelenecek",
+      "unpaired": "Kaynak metinle eşleşmediği için inceleme kapsamına alınmayan girdi sayısı: {{count}}."
+    },
+    "field": {
+      "source": "Kaynak metin",
+      "target": "İnceleme sırasındaki çeviri",
+      "reason": "Kanıt",
+      "suggestion": "Öneri",
+      "replacement": "Önerilen yeni metin",
+      "context": "Bağlam",
+      "decision_reason": "Kaydedilen karar gerekçesi"
+    },
+    "action": {
+      "accepted": "Kaydetmeden kabul et",
+      "dismissed": "Reddet",
+      "deferred": "Ertele"
+    },
+    "status": {
+      "pending": "Beklemede",
+      "accepted": "Kabul edildi",
+      "dismissed": "Reddedildi",
+      "deferred": "Ertelendi",
+      "applied": "Kaydedildi"
+    },
+    "stale": "Güncelliğini yitirdi",
+    "category": {
+      "translation": "Çeviri",
+      "format": "Biçimlendirme",
+      "upstream": "Kaynak sorunu",
+      "uncertain": "Doğrulama gerekli",
+      "style": "Üslup"
+    },
+    "impact": {
+      "high": "Yüksek etki",
+      "medium": "Orta etki",
+      "low": "Düşük etki"
+    },
+    "blocked": {
+      "stale": "İncelenen metin veya dayanakları değişti.",
+      "protected": "Bu girdi korumalı.",
+      "conflict": "İnceleyenler birbiriyle çelişen metinler önerdi.",
+      "no_replacement": "Yeni bir metin önerilmedi.",
+      "unsafe_format": "Önerilen metin, korumalı biçimlendirmeyi veya betik işaretlerini değiştirir.",
+      "status": "Mevcut karar bu önerinin kaydedilmesine izin vermiyor.",
+      "category": "Bu bulgu elle düzenleme veya doğrulama gerektiriyor.",
+      "document_blocked": "Bu dosya inceleme ekranından değiştirilemez.",
+      "other": "Bu öneri kaydedilemez."
+    },
+    "save_block": {
+      "dirty": "İnceleme önerilerini uygulamadan önce düzeltme taslağını kaydedin.",
+      "revision": "Kaydetmeden önce dosyayı düzeltme düzenleyicisinde yeniden yükleyin ve incelemeyi yenileyin."
+    },
+    "feedback": {
+      "load_failed": "İnceleme verileri yüklenemedi.",
+      "decision_failed": "Karar kaydedilemedi.",
+      "apply_failed": "Seçilen öneriler kaydedilemedi.",
+      "conflict": "Dosya veya inceleme değişti. İncelemeyi yenileyin ve mevcut dosyayı kontrol edin.",
+      "unverified": "Kaydetme doğrulanamadı. Yeniden denemeden önce mevcut dosyayı kontrol edin.",
+      "archive_failed": "Çeviri arşivi güncellenemedi. Yeniden denemeden önce mevcut dosyayı kontrol edin.",
+      "save_unknown": "Kaydetme sonucu bilinmiyor. Yeniden denemeden önce mevcut dosyayı kontrol edin.",
+      "saved": "Diske kaydedildi ve doğrulandı ({{count}}).",
+      "editor_reload_failed": "Düzeltme düzenleyicisi yeniden yüklenemedi. Düzenlemeden önce dosyayı yeniden yükleyin.",
+      "refresh_failed": "İnceleme verileri yenilenemedi.",
+      "receipt_failed": "Dosya kaydedilip doğrulandı ancak inceleme kararı kaydedilemedi."
+    },
+    "history": {
+      "title": "Karar geçmişi",
+      "failed": "Karar geçmişi yüklenemedi.",
+      "empty": "Henüz karar kaydedilmedi."
+    },
+    "document_block": {
+      "source_fallback": "Eşleşen kaynak dosya bulunamadı."
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "Taslak saklanamadı. Dosyayı kaydedin veya düzenlemeye devam edin.",
     "target_language": "Hedef Dil",

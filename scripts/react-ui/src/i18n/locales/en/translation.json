@@ -2907,6 +2907,137 @@
     "description": "Add flags, text, or custom emblems. Click \"Add All Flags\" to quickly generate a Victoria 3 style cover.",
     "drag_hint": "Drag and drop your project logo here to preview the result in real time."
   },
+  "translation_review": {
+    "guide": {
+      "close": "Close review guide",
+      "title": "How do I ask an Agent to review?",
+      "welcome": "Get a second pair of eyes on your translations",
+      "start": "Open Codex, Claude Code, Hermes, or another Agent with local access on the computer running Remis. Paste the instructions below into that Agent.",
+      "finish": "When the Agent finishes and records its findings, refresh this page. You can compare the source, translation, and suggestion before choosing what to accept.",
+      "prompt_label": "Instructions for your Agent",
+      "loading": "Getting the local connection address…",
+      "copy": "Copy review instructions",
+      "copied": "Copied.",
+      "copy_failed": "Automatic copy failed. Copy the selected instructions manually.",
+      "language": "Review feedback language",
+      "follow": "Match interface · {{language}}",
+      "help": "What do these English instructions mean?",
+      "summary": "The Agent checks all existing translations for meaning, omissions, terminology, and in-game formatting, then records the results in Remis. It writes explanations and the report in the selected language and suggested replacements in the game's target language. The Agent makes no translation edits or paid requests and publishes nothing."
+    },
+    "previous_change": "Previous change",
+    "next_change": "Next change",
+    "change_position": "Change {{current}} of {{total}}",
+    "project_empty": "Create a translation project first",
+    "scope": "Only suggestions within the current filter will be accepted",
+    "next": "Next",
+    "previous": "Previous",
+    "show_diff": "Show differences",
+    "hide_diff": "Hide differences",
+    "project": "Select project",
+    "all_files": "All files",
+    "ready": "Ready to accept",
+    "manual": "Needs human judgment",
+    "all": "All findings",
+    "no_results": "No review findings match this filter",
+    "no_records": "This project has no review findings yet. Ask the Agent to review the translations and save its findings.",
+    "batch": "Only eligible suggestions will be saved. Stale, conflicting, and protected entries will be skipped.",
+    "save_project": "Accept and save all ({{count}})",
+    "go_editor": "Open in proofreading workspace",
+    "search": "Search keys, source text, or translations",
+    "loading": "Loading project",
+    "not_reviewed": "Not reviewed",
+    "source_files": "{{count}} files",
+    "review_hint": "Select a finding on the left to view details",
+    "results": "Processing results",
+    "title": "Agent review",
+    "refresh": "Refresh review",
+    "empty": "No findings for this file.",
+    "occurrence": "Occurrence {{occurrence}}",
+    "reviewer": "Reviewed by {{reviewer}}",
+    "reason_optional": "Decision reason (optional)",
+    "save_one": "Accept and save to file",
+    "save_all": "Accept and save all to file ({{count}})",
+    "saving": "Saving review changes to disk…",
+    "coverage": {
+      "title": "Reviewed {{reviewed}} of {{total}} entries",
+      "reviewed": "Reviewed",
+      "clean": "No findings",
+      "flagged": "With findings",
+      "stale": "Outdated",
+      "remaining": "To review",
+      "unpaired": "Entries excluded from coverage because they could not be paired with the source: {{count}}."
+    },
+    "field": {
+      "source": "Source text",
+      "target": "Translation at review",
+      "reason": "Evidence",
+      "suggestion": "Recommendation",
+      "replacement": "Suggested replacement",
+      "context": "Context",
+      "decision_reason": "Recorded decision reason"
+    },
+    "action": {
+      "accepted": "Accept without saving",
+      "dismissed": "Dismiss",
+      "deferred": "Defer"
+    },
+    "status": {
+      "pending": "Pending",
+      "accepted": "Accepted",
+      "dismissed": "Dismissed",
+      "deferred": "Deferred",
+      "applied": "Saved"
+    },
+    "stale": "Outdated",
+    "category": {
+      "translation": "Translation",
+      "format": "Formatting",
+      "upstream": "Upstream",
+      "uncertain": "Needs verification",
+      "style": "Style"
+    },
+    "impact": {
+      "high": "High impact",
+      "medium": "Medium impact",
+      "low": "Low impact"
+    },
+    "blocked": {
+      "stale": "The reviewed text or its evidence has changed.",
+      "protected": "This entry is protected.",
+      "conflict": "Reviewers proposed conflicting replacements.",
+      "no_replacement": "No replacement was proposed.",
+      "unsafe_format": "The replacement would change protected formatting or tokens.",
+      "status": "The current decision excludes this suggestion from saving.",
+      "category": "This finding requires manual editing or investigation.",
+      "document_blocked": "This file cannot be updated from review.",
+      "other": "This suggestion cannot be saved."
+    },
+    "save_block": {
+      "dirty": "Save your proofreading draft before applying review changes.",
+      "revision": "Reload the file in proofreading and refresh the review before saving."
+    },
+    "feedback": {
+      "load_failed": "Could not load review data.",
+      "decision_failed": "Could not record the decision.",
+      "apply_failed": "Could not save the selected suggestions.",
+      "conflict": "The file or review changed. Refresh the review and check the current file.",
+      "unverified": "The save could not be verified. Check the current file before trying again.",
+      "archive_failed": "The translation archive could not be updated. Check the current file before trying again.",
+      "save_unknown": "The save outcome is unknown. Check the current file before trying again.",
+      "saved": "Saved and verified on disk ({{count}}).",
+      "editor_reload_failed": "Could not reload the proofreading editor. Reload the file before editing.",
+      "refresh_failed": "Could not refresh the review data.",
+      "receipt_failed": "The file was saved and verified, but the review decision could not be recorded."
+    },
+    "history": {
+      "title": "Decision history",
+      "failed": "Could not load decision history.",
+      "empty": "No decisions have been recorded."
+    },
+    "document_block": {
+      "source_fallback": "The matching source file could not be found."
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "Could not keep the draft. Save the file or keep editing.",
     "target_language": "Target Language",

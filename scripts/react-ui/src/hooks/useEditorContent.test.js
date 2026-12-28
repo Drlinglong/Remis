@@ -64,6 +64,38 @@ describe('useEditorContent', () => {
     expect(result.current.isDirty).toBe(false);
   });
 
+  it('reloads a verified review into a clean editor despite a superseded session snapshot', async () => {
+    const { result } = renderHook(() => useEditorContent());
+    await act(() => result.current.loadEditorData('project-1', 'file-1'));
+    writeProofreadingSession({
+      projectId: 'project-1',
+      fileId: 'file-1',
+      documentRevision: 'previous-revision',
+      patches: [{ entryId: 'entry-0', finalValue: 'Already saved' }],
+    });
+    api.get.mockResolvedValueOnce({ data: responseData({ document_revision: 'revision-2' }) });
+    await act(async () => {
+      expect(await result.current.reloadCleanEditorData()).toBe(true);
+    });
+    expect(result.current.documentRevision).toBe('revision-2');
+    expect(result.current.draftConflict).toBe(null);
+    expect(result.current.isDirty).toBe(false);
+  });
+
+  it('blocks a late review reload after a new edit or after switching files', async () => {
+    const { result } = renderHook(() => useEditorContent());
+    await act(() => result.current.loadEditorData('project-1', 'file-1'));
+    const reloadFirstFile = result.current.reloadCleanEditorData;
+    act(() => result.current.updateRowFinalValue('entry-0', 'My unsaved translation'));
+    expect(reloadFirstFile()).toBe(false);
+    expect(result.current.reloadCleanEditorData()).toBe(false);
+    expect(result.current.rows[1].final_value).toBe('My unsaved translation');
+    await act(() => result.current.loadEditorData('project-1', 'file-2'));
+    expect(reloadFirstFile()).toBe(false);
+    expect(result.current.fileInfo.file_id).toBe('file-2');
+    expect(api.get).toHaveBeenCalledTimes(2);
+  });
+
   it('updates a translation row and settles every baseline after save', async () => {
     const { result } = renderHook(() => useEditorContent());
     await act(async () => result.current.loadEditorData('project-1', 'file-1'));

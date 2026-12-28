@@ -2798,6 +2798,137 @@
     "description": "국기, 텍스트 또는 사용자 지정 엠블럼을 추가하세요. \"모든 국기 추가\"를 클릭하여 Victoria 3 스타일의 커버를 빠르게 생성하세요.",
     "drag_hint": "실시간으로 결과를 미리 보려면 여기에 프로젝트 로고를 드래그 앤 드롭하세요."
   },
+  "translation_review": {
+    "guide": {
+      "close": "검토 안내 닫기",
+      "title": "에이전트에게 어떻게 검토를 요청하나요?",
+      "welcome": "에이전트에게 번역 검토 맡기기",
+      "start": "Remis를 실행 중인 컴퓨터에서 Codex, Claude Code, Hermes 등 로컬 서비스에 접근할 수 있는 에이전트를 엽니다. 아래 지시문을 에이전트에게 붙여 넣으세요.",
+      "finish": "에이전트가 검토를 마치고 의견을 기록하면 이 페이지를 새로고침하세요. 원문, 현재 번역, 제안을 비교해 반영할 변경을 고를 수 있습니다.",
+      "prompt_label": "에이전트에게 보낼 지시문",
+      "loading": "로컬 연결 주소를 가져오는 중…",
+      "copy": "검토 지시문 복사",
+      "copied": "복사했습니다.",
+      "copy_failed": "자동 복사에 실패했습니다. 선택된 지시문을 직접 복사하세요.",
+      "language": "검토 의견 언어",
+      "follow": "인터페이스 언어 사용 · {{language}}",
+      "help": "이 영어 지시문은 무슨 뜻인가요?",
+      "summary": "에이전트는 기존 번역 전체의 의미, 누락, 용어, 게임 내 서식을 확인하고 결과를 Remis에 기록합니다. 검토 사유와 보고서는 선택한 언어로 작성하며, 수정 제안 문구는 게임의 번역 대상 언어로 제공합니다. 번역을 수정하거나 유료 요청을 보내거나 게시하지 않습니다."
+    },
+    "previous_change": "이전 변경",
+    "next_change": "다음 변경",
+    "change_position": "변경 {{current}} / {{total}}",
+    "project_empty": "먼저 번역 프로젝트를 만드세요",
+    "scope": "현재 필터 범위의 제안만 채택합니다",
+    "next": "다음",
+    "previous": "이전",
+    "show_diff": "차이 표시",
+    "hide_diff": "차이 숨기기",
+    "project": "프로젝트 선택",
+    "all_files": "모든 파일",
+    "ready": "바로 채택 가능",
+    "manual": "사람의 판단 필요",
+    "all": "모든 검토 의견",
+    "no_results": "현재 필터에 해당하는 검토 의견이 없습니다",
+    "no_records": "이 프로젝트에는 아직 검토 의견이 없습니다. 에이전트에게 번역 검토와 의견 기록을 요청하세요.",
+    "batch": "적합한 제안만 저장하고 오래되었거나 충돌하거나 보호된 항목은 건너뜁니다.",
+    "save_project": "모두 채택하고 저장 ({{count}}개)",
+    "go_editor": "교정 작업 공간에서 열기",
+    "search": "키, 원문 또는 번역 검색",
+    "loading": "프로젝트 읽는 중",
+    "not_reviewed": "미검토",
+    "source_files": "파일 {{count}}개",
+    "review_hint": "왼쪽에서 의견을 선택해 상세 내용을 확인하세요",
+    "results": "처리 결과",
+    "title": "에이전트 검토",
+    "refresh": "검토 새로 고침",
+    "empty": "이 파일에는 검토 지적이 없습니다.",
+    "occurrence": "등장 순서 {{occurrence}}",
+    "reviewer": "검토자 · {{reviewer}}",
+    "reason_optional": "판정 사유(선택)",
+    "save_one": "채택하고 파일에 저장",
+    "save_all": "모두 채택하고 파일에 저장({{count}}건)",
+    "saving": "검토 변경 사항을 디스크에 저장하는 중…",
+    "coverage": {
+      "title": "{{total}}개 중 {{reviewed}}개 검토함",
+      "reviewed": "검토 완료",
+      "clean": "지적 없음",
+      "flagged": "지적 있음",
+      "stale": "이전 버전",
+      "remaining": "검토 대기",
+      "unpaired": "원문과 연결하지 못해 검토 범위에 포함되지 않은 항목이 {{count}}개 있습니다."
+    },
+    "field": {
+      "source": "원문",
+      "target": "검토 당시 번역",
+      "reason": "근거",
+      "suggestion": "권장 사항",
+      "replacement": "제안된 대체 문구",
+      "context": "문맥",
+      "decision_reason": "기록된 판정 사유"
+    },
+    "action": {
+      "accepted": "저장 없이 수락",
+      "dismissed": "기각",
+      "deferred": "보류"
+    },
+    "status": {
+      "pending": "판정 대기",
+      "accepted": "채택됨",
+      "dismissed": "기각됨",
+      "deferred": "보류됨",
+      "applied": "저장됨"
+    },
+    "stale": "이전 버전의 지적",
+    "category": {
+      "translation": "번역",
+      "format": "서식",
+      "upstream": "원본 문제",
+      "uncertain": "확인 필요",
+      "style": "문체"
+    },
+    "impact": {
+      "high": "높은 영향",
+      "medium": "중간 영향",
+      "low": "낮은 영향"
+    },
+    "blocked": {
+      "stale": "검토한 문구나 근거가 변경되었습니다.",
+      "protected": "이 항목은 보호되어 있습니다.",
+      "conflict": "검토자들이 서로 충돌하는 대체 문구를 제안했습니다.",
+      "no_replacement": "대체 문구가 제안되지 않았습니다.",
+      "unsafe_format": "대체 문구가 보호된 서식이나 스크립트 기호를 변경합니다.",
+      "status": "현재 판정에 따라 이 제안을 저장할 수 없습니다.",
+      "category": "직접 수정하거나 확인해야 합니다.",
+      "document_blocked": "검토 화면에서 이 파일을 수정할 수 없습니다.",
+      "other": "이 제안을 저장할 수 없습니다."
+    },
+    "save_block": {
+      "dirty": "검토 제안을 적용하기 전에 교정 초안을 저장하세요.",
+      "revision": "교정 화면에서 파일을 다시 불러온 뒤 검토를 새로 고치고 저장하세요."
+    },
+    "feedback": {
+      "load_failed": "검토 데이터를 불러오지 못했습니다.",
+      "decision_failed": "판정을 기록하지 못했습니다.",
+      "apply_failed": "선택한 제안을 저장하지 못했습니다.",
+      "conflict": "파일이나 검토가 변경되었습니다. 검토를 새로 고치고 현재 파일을 확인하세요.",
+      "unverified": "저장 여부를 확인하지 못했습니다. 다시 시도하기 전에 현재 파일을 확인하세요.",
+      "archive_failed": "번역 아카이브를 갱신하지 못했습니다. 다시 시도하기 전에 현재 파일을 확인하세요.",
+      "save_unknown": "저장 결과를 알 수 없습니다. 다시 시도하기 전에 현재 파일을 확인하세요.",
+      "saved": "디스크에 저장하고 확인했습니다({{count}}건).",
+      "editor_reload_failed": "교정 편집기를 다시 불러오지 못했습니다. 편집 전에 파일을 다시 불러오세요.",
+      "refresh_failed": "검토 데이터를 새로 고치지 못했습니다.",
+      "receipt_failed": "파일을 저장하고 검증했으나 검토 판정을 기록하지 못했습니다."
+    },
+    "history": {
+      "title": "판정 기록",
+      "failed": "판정 기록을 불러오지 못했습니다.",
+      "empty": "기록된 판정이 없습니다."
+    },
+    "document_block": {
+      "source_fallback": "대응하는 원문 파일을 찾지 못했습니다."
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "초안을 보관하지 못했습니다. 파일을 저장하거나 계속 편집하세요.",
     "target_language": "대상 언어",

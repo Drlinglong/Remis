@@ -88,6 +88,14 @@ export const PAGE_REGISTRY = Object.freeze([
     navigation: { entryMode: ENTRY_MODES.HIDDEN },
   },
   {
+    id: 'translation-review',
+    routePaths: ['/translation-review'],
+    match: /^\/translation-review$/,
+    domain: PAGE_DOMAINS.QUALITY,
+    navigation: { entryMode: ENTRY_MODES.PRIMARY, section: 'quality', label: 'translation_review.title', icon: 'review', order: 5 },
+    guide: 'docs/zh/developer/translation-review-api.md',
+  },
+  {
     id: 'proofreading',
     routePaths: ['/proofreading'],
     match: /^\/proofreading$/,
@@ -252,7 +260,7 @@ export const NAVIGATION_SECTIONS = Object.freeze([
   { id: 'home', type: 'link', pageIds: ['home'] },
   { id: 'projects', type: 'menu', label: 'nav_projects', icon: 'briefcase', pageIds: ['project-management', 'project-tracking'] },
   { id: 'translation', type: 'menu', label: 'nav_translation_workflow', icon: 'language', pageIds: ['initial-translation', 'incremental-translation', 'model-arena'] },
-  { id: 'quality', type: 'menu', label: 'nav_quality_terminology', icon: 'shield-check', pageIds: ['proofreading', 'glossary-manager', 'neologism-review', 'agent-workshop'] },
+  { id: 'quality', type: 'menu', label: 'nav_quality_terminology', icon: 'shield-check', pageIds: ['translation-review', 'proofreading', 'glossary-manager', 'neologism-review', 'agent-workshop'] },
   { id: 'assistant', type: 'link', pageIds: ['copilot'] },
   { id: 'task-center', type: 'task-center', pageIds: [] },
   { id: 'steam-workshop', type: 'link', pageIds: ['steam-workshop'] },

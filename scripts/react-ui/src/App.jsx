@@ -30,6 +30,7 @@ const InitialTranslationPage = lazy(() => import('./pages/InitialTranslation'));
 const ProjectManagementPage = lazy(() => import('./pages/ProjectManagement'));
 const ProjectTrackingPage = lazy(() => import('./pages/ProjectTrackingPage'));
 const GlossaryManagerPage = lazy(() => import('./pages/GlossaryManagerPage'));
+const TranslationReviewPage = lazy(() => import('./pages/TranslationReviewPage'));
 const ProofreadingPage = lazy(() => import('./pages/ProofreadingPage'));
 const ToolsPage = lazy(() => import('./pages/ToolsPage'));
 const CICDPage = lazy(() => import('./pages/CICDPage'));
@@ -60,6 +61,7 @@ const pageElements = {
     documentation: <DocumentationPage />,
     'initial-translation': <InitialTranslationPage />,
     'glossary-manager': <GlossaryManagerPage />,
+    'translation-review': <TranslationReviewPage />,
     proofreading: <ProofreadingPage />,
     'project-management': <ProjectManagementPage />,
     'task-detail': <TaskDetailPage />,

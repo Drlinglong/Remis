@@ -2796,6 +2796,137 @@
     "description": "Füge Flaggen, Text oder benutzerdefinierte Embleme hinzu. Klicke auf „Alle Flaggen hinzufügen“, um schnell ein Cover im Victoria-3-Stil zu erstellen.",
     "drag_hint": "Ziehe dein Projektlogo hierher, um das Ergebnis in Echtzeit in der Vorschau anzuzeigen."
   },
+  "translation_review": {
+    "guide": {
+      "close": "Prüfanleitung schließen",
+      "title": "Wie lasse ich einen Agenten prüfen?",
+      "welcome": "Übersetzungen von einem Agenten prüfen lassen",
+      "start": "Öffne Codex, Claude Code, Hermes oder einen anderen Agenten mit lokalem Zugriff auf dem Rechner, auf dem Remis läuft. Füge dort die folgende Anweisung ein.",
+      "finish": "Aktualisiere diese Seite, sobald der Agent fertig ist und seine Befunde gespeichert hat. Vergleiche Original, Übersetzung und Vorschlag, bevor du Änderungen übernimmst.",
+      "prompt_label": "Anweisung für den Agenten",
+      "loading": "Lokale Verbindungsadresse wird ermittelt…",
+      "copy": "Prüfanweisung kopieren",
+      "copied": "Kopiert.",
+      "copy_failed": "Automatisches Kopieren fehlgeschlagen. Kopiere die markierte Anweisung von Hand.",
+      "language": "Sprache der Rückmeldungen",
+      "follow": "Wie Benutzeroberfläche · {{language}}",
+      "help": "Was bedeutet diese englische Anweisung?",
+      "summary": "Der Agent prüft alle vorhandenen Übersetzungen auf Bedeutung, Auslassungen, Terminologie und Spielformatierung und erfasst die Ergebnisse in Remis. Begründungen und Bericht erscheinen in der gewählten Sprache, Textvorschläge in der Zielsprache des Spiels. Der Agent ändert keine Übersetzungen, sendet keine kostenpflichtigen Anfragen und veröffentlicht nichts."
+    },
+    "previous_change": "Vorherige Änderung",
+    "next_change": "Nächste Änderung",
+    "change_position": "Änderung {{current}} von {{total}}",
+    "project_empty": "Erstelle zuerst ein Übersetzungsprojekt",
+    "scope": "Nur Vorschläge im aktuellen Filterbereich werden übernommen",
+    "next": "Weiter",
+    "previous": "Zurück",
+    "show_diff": "Unterschiede anzeigen",
+    "hide_diff": "Unterschiede ausblenden",
+    "project": "Projekt auswählen",
+    "all_files": "Alle Dateien",
+    "ready": "Direkt übernehmbar",
+    "manual": "Menschliche Prüfung nötig",
+    "all": "Alle Befunde",
+    "no_results": "Keine Prüfbefunde für diesen Filter",
+    "no_records": "Für dieses Projekt liegen noch keine Prüfbefunde vor. Bitte den Agenten, die Übersetzungen zu prüfen und seine Befunde zu speichern.",
+    "batch": "Nur geeignete Vorschläge werden gespeichert. Veraltete, widersprüchliche und geschützte Einträge werden übersprungen.",
+    "save_project": "Alle übernehmen und speichern ({{count}})",
+    "go_editor": "Im Korrekturbereich öffnen",
+    "search": "Schlüssel, Originaltext oder Übersetzung suchen",
+    "loading": "Projekt wird geladen",
+    "not_reviewed": "Nicht geprüft",
+    "source_files": "{{count}} Dateien",
+    "review_hint": "Links einen Befund auswählen, um Details anzuzeigen",
+    "results": "Verarbeitungsergebnisse",
+    "title": "Agent-Prüfung",
+    "refresh": "Prüfung aktualisieren",
+    "empty": "Für diese Datei liegen keine Feststellungen vor.",
+    "occurrence": "Vorkommen {{occurrence}}",
+    "reviewer": "Geprüft von {{reviewer}}",
+    "reason_optional": "Entscheidungsgrund (optional)",
+    "save_one": "Übernehmen und in Datei speichern",
+    "save_all": "Alle übernehmen und in Datei speichern ({{count}})",
+    "saving": "Prüfänderungen werden auf den Datenträger geschrieben…",
+    "coverage": {
+      "title": "{{reviewed}} von {{total}} Einträgen geprüft",
+      "reviewed": "Geprüft",
+      "clean": "Ohne Befund",
+      "flagged": "Mit Befund",
+      "stale": "Veraltet",
+      "remaining": "Zu prüfen",
+      "unpaired": "Nicht zuordenbare Einträge außerhalb der Prüfabdeckung: {{count}}."
+    },
+    "field": {
+      "source": "Ausgangstext",
+      "target": "Übersetzung zum Prüfzeitpunkt",
+      "reason": "Belege",
+      "suggestion": "Empfehlung",
+      "replacement": "Vorgeschlagener Ersatztext",
+      "context": "Kontext",
+      "decision_reason": "Erfasster Entscheidungsgrund"
+    },
+    "action": {
+      "accepted": "Nur annehmen",
+      "dismissed": "Verwerfen",
+      "deferred": "Zurückstellen"
+    },
+    "status": {
+      "pending": "Offen",
+      "accepted": "Übernommen",
+      "dismissed": "Verworfen",
+      "deferred": "Zurückgestellt",
+      "applied": "Gespeichert"
+    },
+    "stale": "Nicht mehr aktuell",
+    "category": {
+      "translation": "Übersetzung",
+      "format": "Formatierung",
+      "upstream": "Quelle",
+      "uncertain": "Überprüfung nötig",
+      "style": "Stil"
+    },
+    "impact": {
+      "high": "Hohe Auswirkung",
+      "medium": "Mittlere Auswirkung",
+      "low": "Geringe Auswirkung"
+    },
+    "blocked": {
+      "stale": "Der geprüfte Text oder seine Belege haben sich geändert.",
+      "protected": "Dieser Eintrag ist geschützt.",
+      "conflict": "Die Prüfer haben widersprüchliche Ersatztexte vorgeschlagen.",
+      "no_replacement": "Es wurde kein Ersatztext vorgeschlagen.",
+      "unsafe_format": "Der Ersatz würde geschützte Formatierung oder Skriptmarkierungen ändern.",
+      "status": "Die aktuelle Entscheidung schließt diesen Vorschlag vom Speichern aus.",
+      "category": "Dieser Befund erfordert manuelle Bearbeitung oder Prüfung.",
+      "document_blocked": "Diese Datei kann hier nicht geändert werden.",
+      "other": "Dieser Vorschlag kann nicht gespeichert werden."
+    },
+    "save_block": {
+      "dirty": "Speichere vor der Übernahme der Vorschläge deinen Korrekturentwurf.",
+      "revision": "Lade die Datei im Korrekturbereich neu und aktualisiere vor dem Speichern die Prüfung."
+    },
+    "feedback": {
+      "load_failed": "Die Prüfdaten konnten nicht geladen werden.",
+      "decision_failed": "Die Entscheidung konnte nicht erfasst werden.",
+      "apply_failed": "Die ausgewählten Vorschläge konnten nicht gespeichert werden.",
+      "conflict": "Die Datei oder Prüfung wurde geändert. Aktualisiere die Prüfung und prüfe die aktuelle Datei.",
+      "unverified": "Der Speichervorgang konnte nicht bestätigt werden. Prüfe die aktuelle Datei vor einem erneuten Versuch.",
+      "archive_failed": "Das Übersetzungsarchiv konnte nicht aktualisiert werden. Prüfe die aktuelle Datei vor einem erneuten Versuch.",
+      "save_unknown": "Das Ergebnis des Speicherns ist unbekannt. Prüfe die aktuelle Datei vor einem erneuten Versuch.",
+      "saved": "Auf dem Datenträger gespeichert und geprüft ({{count}}).",
+      "editor_reload_failed": "Der Korrektureditor konnte die Datei nicht neu laden. Lade sie vor dem Bearbeiten neu.",
+      "refresh_failed": "Die Prüfdaten konnten nicht aktualisiert werden.",
+      "receipt_failed": "Die Datei wurde gespeichert und geprüft. Die Prüfentscheidung konnte nicht erfasst werden."
+    },
+    "history": {
+      "title": "Entscheidungsverlauf",
+      "failed": "Der Entscheidungsverlauf konnte nicht geladen werden.",
+      "empty": "Es wurden noch keine Entscheidungen erfasst."
+    },
+    "document_block": {
+      "source_fallback": "Die zugehörige Quelldatei wurde nicht gefunden."
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "Der Entwurf konnte nicht gespeichert werden. Speichere die Datei oder bearbeite sie weiter.",
     "target_language": "Zielsprache",

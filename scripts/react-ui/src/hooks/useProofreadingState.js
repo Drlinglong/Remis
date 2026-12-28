@@ -21,7 +21,7 @@ const useProofreadingState = () => {
     const initialSessionRef = useRef(readProofreadingSession());
     const navigation = useFileNavigation();
     const editor = useEditorContent();
-    const { fileInfo, loadEditorData, clearEditorData } = editor;
+    const { fileInfo, loadEditorData, clearEditorData, reloadCleanEditorData } = editor;
 
     const [validationResults, setValidationResults] = useState([]);
     const [saving, setSaving] = useState(false);
@@ -42,6 +42,12 @@ const useProofreadingState = () => {
         setValidationResults([]);
         setStats({ error: 0, warning: 0 });
     }, []);
+
+    const reloadAfterTranslationReview = useCallback(async () => {
+        const reloaded = await reloadCleanEditorData();
+        if (reloaded) clearValidation();
+        return reloaded;
+    }, [clearValidation, reloadCleanEditorData]);
 
     const handleProjectSelect = useCallback((projectId) => {
         clearEditorData();
@@ -345,6 +351,7 @@ const useProofreadingState = () => {
         scrollOffset,
         setScrollOffset,
         persistSessionNow,
+        reloadAfterTranslationReview,
     };
 };
 

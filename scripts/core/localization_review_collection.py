@@ -4,6 +4,7 @@ import json
 
 from pydantic import ValidationError
 
+from .services.review_edits import apply_unique_edit
 from .batch_collection import response_completion_error, unique_keys
 from .localization_quality_checks import check_quality
 from scripts.schemas.localization_quality import ReviewGroupResult
@@ -64,10 +65,8 @@ def collect_reviews(entries, requests, remote, terms, adapter=None):
         suggested, edits_valid = entry["candidate"], True
         for finding in review["findings"]:
             for edit in finding["edits"]:
-                if suggested.count(edit["find"]) != 1:
-                    edits_valid = False
-                else:
-                    suggested = suggested.replace(edit["find"], edit["replace"], 1)
+                suggested, unique = apply_unique_edit(suggested, edit)
+                edits_valid &= unique
         review["suggestion_checks"] = check_quality(entry["source"], suggested, terms, adapter)
         review["edits_applicable"] = edits_valid
         review["suggestion_integrity_pass"] = edits_valid and not any(i["severity"] == "error" for i in review["suggestion_checks"])

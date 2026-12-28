@@ -2797,6 +2797,137 @@
     "description": "Añada banderas, texto o emblemas personalizados. Haga clic en \"Añadir todas las banderas\" para generar rápidamente una portada al estilo de Victoria 3.",
     "drag_hint": "Arrastre y suelte el logotipo de su proyecto aquí para ver el resultado en tiempo real."
   },
+  "translation_review": {
+    "guide": {
+      "close": "Cerrar la guía de revisión",
+      "title": "¿Cómo le pido a un agente que revise?",
+      "welcome": "Pide a un agente que revise tus traducciones",
+      "start": "Abre Codex, Claude Code, Hermes u otro agente con acceso local en el equipo donde se ejecuta Remis. Pega allí las instrucciones de abajo.",
+      "finish": "Cuando el agente termine y registre sus observaciones, actualiza esta página. Podrás comparar el original, la traducción y la sugerencia antes de decidir qué cambios aceptar.",
+      "prompt_label": "Instrucciones para el agente",
+      "loading": "Obteniendo la dirección local…",
+      "copy": "Copiar instrucciones de revisión",
+      "copied": "Copiado.",
+      "copy_failed": "No se pudo copiar automáticamente. Copia manualmente las instrucciones seleccionadas.",
+      "language": "Idioma de los comentarios de revisión",
+      "follow": "Igual que la interfaz · {{language}}",
+      "help": "¿Qué significan estas instrucciones en inglés?",
+      "summary": "El agente revisa el sentido, las omisiones, la terminología y el formato del juego en todas las traducciones existentes, y registra los resultados en Remis. Las explicaciones y el informe usan el idioma seleccionado. Los textos de reemplazo propuestos usan el idioma de destino del juego. El agente no cambia las traducciones, no realiza solicitudes de pago ni publica nada."
+    },
+    "previous_change": "Cambio anterior",
+    "next_change": "Cambio siguiente",
+    "change_position": "Cambio {{current}} de {{total}}",
+    "project_empty": "Crea primero un proyecto de traducción",
+    "scope": "Solo se aceptarán sugerencias dentro del filtro actual",
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "show_diff": "Mostrar diferencias",
+    "hide_diff": "Ocultar diferencias",
+    "project": "Seleccionar proyecto",
+    "all_files": "Todos los archivos",
+    "ready": "Listo para aceptar",
+    "manual": "Requiere criterio humano",
+    "all": "Todas las observaciones",
+    "no_results": "No hay observaciones para este filtro",
+    "no_records": "Este proyecto aún no tiene observaciones de revisión. Pide al agente que revise las traducciones y guarde sus observaciones.",
+    "batch": "Solo se guardarán las sugerencias válidas. Se omitirán las entradas obsoletas, en conflicto y protegidas.",
+    "save_project": "Aceptar y guardar todo ({{count}})",
+    "go_editor": "Abrir en el espacio de corrección",
+    "search": "Buscar claves, texto original o traducciones",
+    "loading": "Cargando proyecto",
+    "not_reviewed": "Sin revisar",
+    "source_files": "{{count}} archivos",
+    "review_hint": "Selecciona una observación a la izquierda para ver los detalles",
+    "results": "Resultados del procesamiento",
+    "title": "Revisión del agente",
+    "refresh": "Actualizar revisión",
+    "empty": "No hay hallazgos para este archivo.",
+    "occurrence": "Aparición {{occurrence}}",
+    "reviewer": "Revisado por {{reviewer}}",
+    "reason_optional": "Motivo de la decisión (opcional)",
+    "save_one": "Aceptar y guardar en el archivo",
+    "save_all": "Aceptar todas y guardar en el archivo ({{count}})",
+    "saving": "Guardando los cambios de revisión en disco…",
+    "coverage": {
+      "title": "{{reviewed}} de {{total}} entradas revisadas",
+      "reviewed": "Revisadas",
+      "clean": "Sin hallazgos",
+      "flagged": "Con hallazgos",
+      "stale": "Obsoletas",
+      "remaining": "Por revisar",
+      "unpaired": "Entradas excluidas de la cobertura porque no se pudieron emparejar con el original: {{count}}."
+    },
+    "field": {
+      "source": "Texto original",
+      "target": "Traducción al revisar",
+      "reason": "Evidencia",
+      "suggestion": "Recomendación",
+      "replacement": "Texto propuesto",
+      "context": "Contexto",
+      "decision_reason": "Motivo registrado"
+    },
+    "action": {
+      "accepted": "Aceptar sin guardar",
+      "dismissed": "Rechazar",
+      "deferred": "Posponer"
+    },
+    "status": {
+      "pending": "Pendiente",
+      "accepted": "Aceptada",
+      "dismissed": "Rechazada",
+      "deferred": "Pospuesta",
+      "applied": "Guardada"
+    },
+    "stale": "Desactualizada",
+    "category": {
+      "translation": "Traducción",
+      "format": "Formato",
+      "upstream": "Origen",
+      "uncertain": "Requiere verificación",
+      "style": "Estilo"
+    },
+    "impact": {
+      "high": "Impacto alto",
+      "medium": "Impacto medio",
+      "low": "Impacto bajo"
+    },
+    "blocked": {
+      "stale": "El texto revisado o sus evidencias han cambiado.",
+      "protected": "Esta entrada está protegida.",
+      "conflict": "Los revisores propusieron cambios incompatibles.",
+      "no_replacement": "No se propuso un texto de reemplazo.",
+      "unsafe_format": "El cambio afectaría al formato o a las marcas de script protegidas.",
+      "status": "La decisión actual impide guardar esta propuesta.",
+      "category": "Este hallazgo requiere edición o verificación manual.",
+      "document_blocked": "Este archivo no se puede modificar desde la revisión.",
+      "other": "Esta propuesta no se puede guardar."
+    },
+    "save_block": {
+      "dirty": "Guarda el borrador de corrección antes de aplicar las propuestas.",
+      "revision": "Vuelve a cargar el archivo en el editor de corrección y actualiza la revisión antes de guardar."
+    },
+    "feedback": {
+      "load_failed": "No se pudieron cargar los datos de revisión.",
+      "decision_failed": "No se pudo registrar la decisión.",
+      "apply_failed": "No se pudieron guardar las propuestas seleccionadas.",
+      "conflict": "El archivo o la revisión han cambiado. Actualiza la revisión y comprueba el archivo actual.",
+      "unverified": "No se pudo verificar el guardado. Comprueba el archivo actual antes de reintentar.",
+      "archive_failed": "No se pudo actualizar el archivo histórico de traducciones. Comprueba el archivo actual antes de reintentar.",
+      "save_unknown": "Se desconoce el resultado del guardado. Comprueba el archivo actual antes de reintentar.",
+      "saved": "Guardado y verificado en disco ({{count}}).",
+      "editor_reload_failed": "No se pudo recargar el editor de corrección. Recarga el archivo antes de editar.",
+      "refresh_failed": "No se pudieron actualizar los datos de revisión.",
+      "receipt_failed": "El archivo se guardó y verificó, pero no se pudo registrar la decisión."
+    },
+    "history": {
+      "title": "Historial de decisiones",
+      "failed": "No se pudo cargar el historial de decisiones.",
+      "empty": "Aún no hay decisiones registradas."
+    },
+    "document_block": {
+      "source_fallback": "No se encontró el archivo original correspondiente."
+    }
+  },
   "proofreading": {
     "draft_storage_failed": "No se pudo conservar el borrador. Guarda el archivo o sigue editando.",
     "target_language": "Idioma de destino",
