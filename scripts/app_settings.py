@@ -92,7 +92,7 @@ PROJECT_DISPLAY_NAME = "蕾姆丝计划 - Project Remis "
 VERSION = "3.7.0"
 if BUILD_PROFILE.channel == "agent-preview":
     VERSION = BUILD_PROFILE.version
-LAST_UPDATE_DATE = "2026-12-16"
+LAST_UPDATE_DATE = "2026-12-28"
 COPYRIGHT = "© 2026 Project Remis Team"
 
 # --- 项目信息显示配置 --------------------------------------------
