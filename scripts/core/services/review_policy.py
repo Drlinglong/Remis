@@ -86,13 +86,34 @@ def highlight_spans(text):
     return re.findall(r"#[\w.-]+;?\s*(.*?)#!", text, re.S)
 
 
-def preserves_quotes(before, after):
-    # These are decoded values. patch_text escapes them once at serialization.
-    def quotes(text):
-        return re.findall(r'["“”]', text)
+_CURLY_QUOTES = re.compile(r"[“”‘’]")
 
-    marks = quotes(before)
-    return marks == quotes(after) and marks.count('"') % 2 == 0
+
+def _balanced_curly_quotes(text):
+    closing = {"“": "”", "‘": "’"}
+    expected = []
+    for mark in _CURLY_QUOTES.findall(text):
+        if mark in closing:
+            expected.append(closing[mark])
+        elif not expected or expected.pop() != mark:
+            return False
+    return not expected
+
+
+def preserves_quotes(before, after, *, allow_repairs=False):
+    # These are decoded values. patch_text escapes them once at serialization.
+    marks = re.findall(r'["“”]', before)
+    even_straight_quotes = marks.count('"') % 2 == 0
+    if marks == re.findall(r'["“”]', after) and even_straight_quotes:
+        return True
+    if not allow_repairs:
+        return False
+    if before.startswith("\ufeff") and after == before[1:]:
+        return True
+    # Compare the text between quote marks, keeping every mark in its original position.
+    return (even_straight_quotes
+            and _CURLY_QUOTES.split(before) == _CURLY_QUOTES.split(after)
+            and _balanced_curly_quotes(after))
 
 
 def block_reason(item, row, document, candidates):
@@ -113,7 +134,7 @@ def block_reason(item, row, document, candidates):
         return "conflict"
     if (not row["target"].strip() or structure(edit) != structure(row["source"])
             or re.search(r'[\x00-\x1f\u2028\u2029\ufeff]', edit)
-            or not preserves_quotes(row["target"], edit)):
+            or not preserves_quotes(row["target"], edit, allow_repairs=item["category"] == "format")):
         return "unsafe_format"
     return None
 

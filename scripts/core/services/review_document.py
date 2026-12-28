@@ -51,6 +51,9 @@ def _document(revision: str, language: str | None, rows: list[dict], reason=None
 def _paired_rows(source_entries, target_entries) -> tuple[list[dict], int]:
     sources = defaultdict(list)
     targets = Counter(entry.key for entry in target_entries)
+    # Receipts distinguish occurrences, but game lookups ignore version suffixes.
+    # The archive cannot address an occurrence. Keep every colliding row read-only.
+    base_counts = Counter(entry.base_key for entry in target_entries)
     for entry in source_entries:
         sources[entry.key].append(entry)
 
@@ -69,7 +72,7 @@ def _paired_rows(source_entries, target_entries) -> tuple[list[dict], int]:
             "source": source.value,
             "target": target.value,
             "line_number": target.line_number,
-            "protected": targets[key] > 1 or getattr(source, "status", "eligible") != "eligible",
+            "protected": base_counts[target.base_key] > 1 or getattr(source, "status", "eligible") != "eligible",
         })
     unpaired = sum(
         max(len(sources[key]), targets[key])
@@ -165,8 +168,6 @@ def _paradox_write_block(project, target_path, source_report, target_report) -> 
     target_keys = Counter(entry.key for entry in target_report.entries)
     if source_keys != target_keys:
         return "missing_keys"
-    if any(count > 1 for count in Counter(entry.base_key for entry in target_report.entries).values()):
-        return "duplicate_keys"
     return None
 
 
@@ -262,6 +263,10 @@ def _validated_changes(document: dict, changes: list[dict]) -> dict[str, str]:
 
 
 def _render(report: ParseReport, edits: dict[str, str]) -> str:
+    # Also guard the final key-based patch against accidental fan-out.
+    counts = Counter(entry.base_key for entry in report.entries)
+    if any(counts[entry.base_key] != 1 for entry in report.entries if entry.key in edits):
+        raise ValueError("protected_entry")
     rendered = patch_text(report.source_text, ((entry, edits[entry.key]) for entry in report.entries if entry.key in edits))
     verification = parse_text(rendered)
     expected = [(entry.key, edits.get(entry.key, entry.value)) for entry in report.entries]

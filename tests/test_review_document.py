@@ -130,7 +130,7 @@ async def test_review_rejects_discarded_or_repeated_keys(review):
     assert [(row["occurrence"], row["target"], row["protected"]) for row in rows] == [
         (1, "Before", True), (2, "Another target", True),
     ]
-    with pytest.raises(ValueError, match="^duplicate_keys$"):
+    with pytest.raises(ValueError, match="^protected_entry$"):
         await save_document(review.service, "project", "target", document, [change()])
 
 
@@ -248,3 +248,28 @@ async def test_curly_archive_and_escaped_disk_quotes_survive_review(review):
     assert await save_document(review.service, "project", "target", doc, [change(expected=before, replacement=after)])
     assert review.target.read_bytes() == previous.replace(b"sounds madness", b"sounds like madness")
     assert not (await load_document(review.service, "project", "target"))["rows"][0]["protected"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("second", ["b:0", "b:", "b:1"])
+async def test_duplicate_base_keys_only_protect_the_colliding_rows(review, second):
+    from scripts.core.services.review_document import _render
+    from scripts.core.paradox_localization_parser import parse_text
+
+    with review.source.open("a", encoding="utf-8") as stream:
+        stream.write(f' {second} "Second B"\n')
+    before = review.target.read_bytes() + f'\r\n {second} "Another B" # untouched'.encode()
+    review.target.write_bytes(before)
+    doc = await load_document(review.service, "project", "target")
+    assert not doc["write_blocked"]
+    assert [row["protected"] for row in doc["rows"]] == [False, True, True]
+    for row in doc["rows"][1:]:
+        with pytest.raises(ValueError, match="protected_entry"):
+            await save_document(review.service, "project", "target", doc, [change(), dict(row, replacement="X")])
+    with pytest.raises(ValueError, match="protected_entry"):
+        _render(parse_text(before.decode()), {"b:0": "X"})
+    assert review.target.read_bytes() == before
+    assert await save_document(review.service, "project", "target", doc, [change()])
+    assert review.target.read_bytes() == before.replace(b'Before', b'After')
+    records = review.archive.get_entries(project_id="project", file_path=str(review.source), language="zh-CN")
+    assert {item["key"]: item["translation"] for item in records} == {"a:0": "After", "b:0": "Older"}
