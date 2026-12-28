@@ -2,6 +2,7 @@ import os
 import json
 import logging
 import asyncio
+from starlette.concurrency import run_in_threadpool
 from fastapi import APIRouter, HTTPException, BackgroundTasks
 from pathlib import Path
 from typing import Optional, Dict, Any, Callable, List
@@ -9,7 +10,9 @@ from datetime import datetime, timezone
 
 from scripts.shared.services import glossary_manager, project_manager
 from scripts.core.repositories.project_repository import ProjectHasContextArchiveError
+from scripts.routers.translation_admission import run_translation_admission
 from scripts.shared import task_state
+from scripts.shared.task_admission import rollback_unstarted_task
 from scripts.core.project_json_manager import ProjectJsonManager
 from scripts.schemas.project import (
     ActionResponse,
@@ -32,7 +35,6 @@ from scripts.core.services.translation_context_readiness_service import (
     TranslationContextReadinessService,
 )
 from scripts.core.services.initial_translation_start_service import (
-    ProjectTranslationLockError,
     claim_project_translation_lock,
 )
 from scripts.core.translation_cancellation import (
@@ -139,7 +141,8 @@ async def list_project_files(project_id: str):
 async def update_project_status(project_id: str, request: UpdateProjectStatusRequest):
     """Updates a project's status."""
     if request.status == "archived":
-        blocker = task_state.find_active_task_by_dedupe_key(
+        blocker = await run_in_threadpool(
+            task_state.find_active_task_by_dedupe_key,
             f"project_translation_write:{project_id}"
         )
         if blocker is not None:
@@ -626,6 +629,36 @@ def run_incremental_update_background(task_id: str, project_id: str, request: In
     finally:
         task_state.push_task_update(task_id)
 
+def _admit_incremental_task(task_id, project_id, request, context_resolution, provider_runtime):
+    # Keep the synchronous task lock and SQLite writes off the event loop.
+    # Project history may need that same loop to commit and release the writer.
+    task_state.create_task(
+        task_id,
+        status="pending",
+        log_message="Queuing incremental update...",
+        fields={
+            "kind": "incremental_translation",
+            "project_id": project_id,
+            "title": "Incremental translation",
+            "source_route": "/incremental-translation",
+            "created_by": {"type": "user"},
+            "blocking": True,
+            "workflow_context": {
+                "mode": "pre_scan" if request.dry_run else "execution",
+                "project_id": project_id,
+                **({"context_resolution": context_resolution.warning}
+                   if context_resolution.warning else {}),
+            },
+            **provider_task_fields(provider_runtime),
+        },
+        dedupe_key=f"project_translation_write:{project_id}",
+        reject_duplicate=True,
+        require_persistence=True,
+    )
+    with rollback_unstarted_task(task_id):
+        claim_project_translation_lock(task_id=task_id, project_id=project_id)
+
+
 @router.post("/api/project/{project_id}/incremental-update")
 async def run_incremental_update(project_id: str, request: IncrementalUpdateRequest, background_tasks: BackgroundTasks):
     """Triggers the incremental update workflow in background."""
@@ -657,48 +690,9 @@ async def run_incremental_update(project_id: str, request: IncrementalUpdateRequ
     request.translation_context_mode = context_resolution.effective_mode
 
     task_id = str(uuid.uuid4())
-    try:
-        task_state.create_task(
-            task_id,
-            status="pending",
-            log_message="Queuing incremental update...",
-            fields={
-                "kind": "incremental_translation",
-                "project_id": project_id,
-                "title": "Incremental translation",
-                "source_route": "/incremental-translation",
-                "created_by": {"type": "user"},
-                "blocking": True,
-                "workflow_context": {
-                    "mode": "pre_scan" if request.dry_run else "execution",
-                    "project_id": project_id,
-                    **({"context_resolution": context_resolution.warning}
-                       if context_resolution.warning else {}),
-                },
-                **provider_task_fields(provider_runtime),
-            },
-            dedupe_key=f"project_translation_write:{project_id}",
-            reject_duplicate=True,
-        )
-        claim_project_translation_lock(task_id=task_id, project_id=project_id)
-    except task_state.DuplicateTaskError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "code": "duplicate_task",
-                "message": "This project already has a translation task in progress.",
-                "existing_task_id": exc.existing_task.get("task_id"),
-            },
-        ) from exc
-    except ProjectTranslationLockError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "code": "duplicate_task",
-                "message": "This project already has a translation task in progress.",
-                "existing_task_id": exc.existing_task_id,
-            },
-        ) from exc
+    await run_translation_admission(
+        _admit_incremental_task, task_id, project_id, request, context_resolution, provider_runtime,
+    )
     
     if request.project_id != project_id:
         request.project_id = project_id

@@ -53,7 +53,7 @@ async def test_shell_identity_survives_plan_start_registry_reload_and_retry(tmp_
         return {"task_id": "shell-job"}
 
     monkeypatch.setattr(agent, "start_translation_project", start)
-    monkeypatch.setattr(agent.task_state, "update_task", lambda *a, **kw: None)
+    monkeypatch.setattr(agent.task_state, "update_task", lambda *a, **kw: {})
     monkeypatch.setattr(agent, "_build_job_response", AsyncMock(return_value={"job_id": "shell-job"}))
     await agent.start_agent_job(AgentJobStartRequest(plan_id=plan.plan_id, approved=True), BackgroundTasks())
     assert captured[0]["custom_lang_config"] == SHELL

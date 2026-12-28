@@ -1,8 +1,10 @@
 import logging
 import threading
+from contextlib import closing
 from typing import Any, List, Optional
 
 from scripts.core.parallel_processor import ParallelProcessor
+from scripts.core.parallel_types import BatchResultPersistenceError
 from scripts.core.translation_diagnostics import record
 from scripts.core.proofreading_tracker import create_proofreading_tracker
 from scripts.core.services.initial_translation_batch_service import (
@@ -74,20 +76,30 @@ def _persist_checkpoint_batch(checkpoint_manager, batch_task, progress_metadata)
     if (
         batch_task.failed
         or batch_task.fell_back_to_source
+        or batch_task.translated_texts is None
         or not hasattr(checkpoint_manager, "mark_batch_completed")
     ):
         return
-    checkpoint_manager.mark_batch_completed(
-        _batch_checkpoint_identity(batch_task),
-        batch_index=batch_task.batch_index,
-        start_index=batch_task.start_index,
-        end_index=batch_task.end_index,
-        source_texts=list(batch_task.texts),
-        source_entry_indices=_batch_entry_indices(batch_task),
-        translated_texts=list(batch_task.translated_texts or []),
-        warnings=list(batch_task.warnings or []),
-        progress_metadata=progress_metadata,
+    error_message = (
+        f"Could not save the translation checkpoint for {batch_task.file_task.filename}, "
+        f"batch {batch_task.batch_index + 1}."
     )
+    try:
+        saved = checkpoint_manager.mark_batch_completed(
+            _batch_checkpoint_identity(batch_task),
+            batch_index=batch_task.batch_index,
+            start_index=batch_task.start_index,
+            end_index=batch_task.end_index,
+            source_texts=list(batch_task.texts),
+            source_entry_indices=_batch_entry_indices(batch_task),
+            translated_texts=list(batch_task.translated_texts),
+            warnings=list(batch_task.warnings or []),
+            progress_metadata=progress_metadata,
+        )
+        if saved is False and not checkpoint_manager.save_checkpoint():
+            raise BatchResultPersistenceError(error_message)
+    except (OSError, TypeError, ValueError) as exc:
+        raise BatchResultPersistenceError(error_message) from exc
 
 
 def _process_file_tasks(
@@ -113,7 +125,11 @@ def _process_file_tasks(
     def translation_wrapper(batch_task):
         if _restore_checkpoint_batch(checkpoint_manager, batch_task):
             return batch_task
-        return handler.translate_batch(batch_task)
+        translated_batch = handler.translate_batch(batch_task)
+        # The collector can exit while other provider requests are still in flight.
+        # Save the accepted response in the worker before handing off its future.
+        _persist_checkpoint_batch(checkpoint_manager, translated_batch, {"total_batches": total_batches})
+        return translated_batch
 
     def on_batch_completed(batch_task):
         resumed = bool(getattr(batch_task, "resumed_from_checkpoint", False))
@@ -126,23 +142,15 @@ def _process_file_tasks(
                     run_state.failed_batches += 1
                 else:
                     run_state.successful_batches += 1
-                progress_metadata = {
-                    **run_state.checkpoint_progress(),
-                    "total_batches": total_batches,
-                }
-            _persist_checkpoint_batch(checkpoint_manager, batch_task, progress_metadata)
         update_progress(batch_task.file_task.filename)
 
+    stream_options = {"batch_progress_callback": on_batch_completed}
+    if should_cancel is not None:
+        stream_options["should_cancel"] = should_cancel
+    stream = processor.process_files_stream(file_task_generator, translation_wrapper, **stream_options)
     with temporary_rpm_limit(rpm_limit):
-        with progress_log_bridge(update_progress):
-            stream_options = {"batch_progress_callback": on_batch_completed}
-            if should_cancel is not None:
-                stream_options["should_cancel"] = should_cancel
-            for file_task, translated_texts, warnings, is_failed in processor.process_files_stream(
-                file_task_generator,
-                translation_wrapper,
-                **stream_options,
-            ):
+        with progress_log_bridge(update_progress), closing(stream):
+            for file_task, translated_texts, warnings, is_failed in stream:
                 classification = classify_batch_warnings(
                     file_task.filename,
                     warnings,

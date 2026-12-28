@@ -7,6 +7,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile, File,
 from starlette.concurrency import run_in_threadpool
 from scripts.shared.task_admission import rollback_unstarted_task
 from scripts.shared.services import project_manager, glossary_manager
+from scripts.routers.translation_admission import run_translation_admission
 from scripts.shared import task_state
 from scripts.schemas.translation import (
     InitialTranslationRequest,
@@ -27,7 +28,6 @@ from scripts.core.services.reference_reuse_preview_service import ReferenceReuse
 from scripts.core.services.translation_progress_callback import build_translation_progress_callback
 from scripts.core.services.game_language_policy import validate_target_language_codes
 from scripts.core.services.initial_translation_start_service import (
-    ProjectTranslationLockError,
     create_initial_translation_task,
 )
 from scripts.core.services.translation_task_runtime import (
@@ -393,41 +393,22 @@ async def start_translation_project(request: InitialTranslationRequest, backgrou
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     resume_supported = checkpoint_resume_enabled()
-    try:
-        await run_in_threadpool(
-            create_initial_translation_task,
-            task_id=task_id,
-            project=project,
-            request=request,
-            context_resolution=context_resolution,
-            provider_fields=provider_task_fields(provider_runtime),
-            recovery=recovery,
-            resume_supported=resume_supported,
-        )
-    except task_state.DuplicateTaskError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "code": "duplicate_task",
-                "message": "This project already has a translation task in progress.",
-                "existing_task_id": exc.existing_task.get("task_id"),
-            },
-        ) from exc
-    except ProjectTranslationLockError as exc:
-        raise HTTPException(
-            status_code=409,
-            detail={
-                "code": "duplicate_task",
-                "message": "This project already has a translation task in progress.",
-                "existing_task_id": exc.existing_task_id,
-            },
-        ) from exc
+    await run_translation_admission(
+        create_initial_translation_task,
+        task_id=task_id,
+        project=project,
+        request=request,
+        context_resolution=context_resolution,
+        provider_fields=provider_task_fields(provider_runtime),
+        recovery=recovery,
+        resume_supported=resume_supported,
+    )
 
     # Background tasks run only after a successful response, so any failure
     # before returning must release the task instead of leaving it pending.
     with rollback_unstarted_task(task_id):
-        task_state.update_task(
-            task_id,
+        await run_in_threadpool(
+            task_state.update_task, task_id,
             status="starting",
             append_log=f"Starting translation for project: '{mod_name}'",
             push=True,
@@ -585,7 +566,7 @@ async def websocket_status(websocket: WebSocket, task_id: str):
     await ws_manager.connect(websocket, task_id)
     try:
         # Send initial state
-        task_data = task_state.get_task_payload(task_id)
+        task_data = await run_in_threadpool(task_state.get_task_payload, task_id)
         if task_data:
             await websocket.send_json(task_data)
         

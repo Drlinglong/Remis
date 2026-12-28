@@ -11,7 +11,7 @@ import concurrent.futures
 import threading
 from contextvars import copy_context
 from typing import List, Dict, Any, Callable, Optional, Tuple
-from scripts.core.parallel_types import FileTask, BatchTask
+from scripts.core.parallel_types import BatchResultPersistenceError, FileTask, BatchTask
 from scripts.core.services.translation_batch_policy import file_spans
 from scripts.core.provider_errors import ProviderFatalError
 from scripts.core.translation_diagnostic_texts import batch_diagnostics
@@ -274,7 +274,7 @@ class ParallelProcessor:
             raise
         except concurrent.futures.CancelledError as exc:
             raise ProcessingCancelledError("Translation cancelled by user.") from exc
-        except ProviderFatalError:
+        except (ProviderFatalError, BatchResultPersistenceError):
             raise
         except Exception as e:
             self.logger.error(
@@ -337,7 +337,7 @@ class ParallelProcessor:
         try:
             with batch_diagnostics(batch_task):
                 return self._process_single_batch(batch_task, translation_function)
-        except ProviderFatalError:
+        except (ProviderFatalError, BatchResultPersistenceError):
             abort_event.set()
             raise
 
@@ -374,7 +374,7 @@ class ParallelProcessor:
     ) -> Tuple[BatchTask, List[Dict[str, Any]]]:
         try:
             return self._resolve_batch_future(future, batch_task, filename, batch_index)
-        except (ProviderFatalError, ProcessingCancelledError):
+        except (ProviderFatalError, ProcessingCancelledError, BatchResultPersistenceError):
             abort_event.set()
             self._cancel_pending(pending_futures)
             raise

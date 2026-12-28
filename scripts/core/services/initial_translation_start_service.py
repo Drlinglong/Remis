@@ -99,6 +99,7 @@ def create_initial_translation_task(
         },
         dedupe_key=f"project_translation_write:{request.project_id}",
         reject_duplicate=True,
+        require_persistence=True,
     )
     with rollback_unstarted_task(task_id):
         claim_project_translation_lock(

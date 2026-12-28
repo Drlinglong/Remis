@@ -1,14 +1,22 @@
 """Agent task dispatch reuses the existing initial and incremental runners."""
 import uuid
+from starlette.concurrency import run_in_threadpool
 from scripts.schemas.translation import InitialTranslationRequest
 
 
 async def create_readiness_job(plan, plan_id, *, registry, project_manager, task_state):
     args = plan["execution_args"]
     if args.get("workflow") == "incremental":
-        return create_incremental_preview_job(plan, plan_id, registry=registry, task_state=task_state)
+        return await run_in_threadpool(create_incremental_preview_job, plan, plan_id, registry=registry, task_state=task_state)
     project = await project_manager.get_project(plan["project_id"])
     files = await project_manager.get_project_files(plan["project_id"])
+    return await run_in_threadpool(
+        _record_readiness, plan, plan_id, project, files, registry, task_state,
+    )
+
+
+def _record_readiness(plan, plan_id, project, files, registry, task_state):
+    args = plan["execution_args"]
     job_id = f"job_{uuid.uuid4().hex}"
     task_state.create_task(job_id, status="completed", log_message="Agent dry-run readiness check completed.",
         fields={"kind": "dry_run", "project_id": plan["project_id"],

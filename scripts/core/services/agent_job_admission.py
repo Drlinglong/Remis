@@ -25,7 +25,7 @@ def bind_agent_translation_job(
     kind = "incremental_translation" if execution_args.get("workflow") == "incremental" else "translation"
     try:
         with rollback_unstarted_task(job_id):
-            task_state.update_task(
+            snapshot = task_state.update_task(
                 job_id,
                 fields={
                     "project_id": project_id,
@@ -34,6 +34,8 @@ def bind_agent_translation_job(
                     "idempotency_key": plan_id,
                 },
             )
+            if snapshot.get("persistence_failure"):
+                raise task_state.TaskPersistenceError(job_id, snapshot["persistence_failure"])
             registry.record_job(
                 job_id=job_id,
                 project_id=project_id,

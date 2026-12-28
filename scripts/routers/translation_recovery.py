@@ -53,7 +53,7 @@ async def resume_translation_task(
     if not checkpoint_resume_enabled():
         raise HTTPException(status_code=409, detail="Checkpoint resume is disabled")
     if payload.idempotency_key:
-        existing = task_state.find_task_by_idempotency_key(payload.idempotency_key)
+        existing = await run_in_threadpool(task_state.find_task_by_idempotency_key, payload.idempotency_key)
         if existing is not None:
             recovery = existing.get("recovery") or {}
             if recovery.get("resumed_from_task_id") != task_id:
@@ -96,7 +96,7 @@ async def start_translation_over(task_id: str, background_tasks: BackgroundTasks
     repository = task_state.get_repository()
     if repository is None:
         raise HTTPException(status_code=503, detail="Task persistence is unavailable")
-    original = repository.get_task(task_id)
+    original = await run_in_threadpool(repository.get_task, task_id)
     if original is None or not original.get("recovery"):
         raise HTTPException(status_code=404, detail="Recovery task not found")
     try:

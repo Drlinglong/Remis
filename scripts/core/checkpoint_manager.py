@@ -316,14 +316,21 @@ class CheckpointManager:
             self.metadata["last_completed_file"] = normalized
             self.metadata["last_saved_at"] = datetime.now().isoformat(timespec="seconds")
             if progress_metadata:
-                for key in ("completed_batches", "successful_batches", "failed_batches"):
+                # Workers can save results while the collector is finalizing a
+                # different file. Its counters must not replace newer saves.
+                for key in ("completed_batches", "successful_batches"):
                     if key in progress_metadata:
-                        self.progress[key] = int(progress_metadata[key])
+                        self.progress[key] = max(
+                            self.progress.get(key, 0), int(progress_metadata[key])
+                        )
+                if "failed_batches" in progress_metadata:
+                    self.progress["failed_batches"] = int(progress_metadata["failed_batches"])
                 self.metadata.update(progress_metadata)
+                self.metadata.update(self.progress)
             recent = list(self.metadata.get("recent_completed_files", []))
             recent.append(normalized)
             self.metadata["recent_completed_files"] = recent[-10:]
-        self.save_checkpoint()
+            self.save_checkpoint()
 
     @staticmethod
     def _batch_source_hash(
@@ -352,8 +359,8 @@ class CheckpointManager:
         translated_texts: List[str],
         warnings: Optional[List[Dict[str, Any]]] = None,
         progress_metadata: Optional[Dict[str, Any]] = None,
-    ) -> None:
-        """Persist one accepted batch result before the containing file completes."""
+    ) -> bool:
+        """Persist one accepted batch result and report whether it reached disk."""
         if (
             batch_index < 0
             or start_index < 0
@@ -401,7 +408,7 @@ class CheckpointManager:
                 current_batch=durable_count,
                 last_saved_at=datetime.now().isoformat(timespec="seconds"),
             )
-        self.save_checkpoint()
+            return self.save_checkpoint()
 
     def restore_batch(
         self,

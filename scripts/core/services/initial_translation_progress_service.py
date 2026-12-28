@@ -2,10 +2,26 @@ import hashlib
 import json
 import logging
 from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from scripts.core.checkpoint_manager import CheckpointManager
+
+
+_active_progress_log_handler: ContextVar[Optional[logging.Handler]] = ContextVar(
+    "active_progress_log_handler", default=None,
+)
+
+
+@contextmanager
+def _suspend_progress_log_capture():
+    # Persistence and listener errors should reach diagnostic handlers only.
+    token = _active_progress_log_handler.set(None)
+    try:
+        yield
+    finally:
+        _active_progress_log_handler.reset(token)
 
 
 @dataclass
@@ -143,7 +159,10 @@ def emit_progress(
     if format_issues_override is not None:
         run_state.format_issues = format_issues_override
 
-    if progress_callback:
+    if not progress_callback:
+        return
+
+    with _suspend_progress_log_capture():
         progress_callback(
             current=run_state.completed_batches,
             total=total_batches,
@@ -200,22 +219,32 @@ def build_progress_emitter(
 
 @contextmanager
 def progress_log_bridge(progress_logger):
+    """Capture logs from this translation and workers with its copied context."""
     class CallbackHandler(logging.Handler):
-        def emit(self, record):
-            try:
-                msg = self.format(record)
-                if "GET /api/status" in msg:
-                    return
-                progress_logger(log_message=msg, event_level=record.levelname.lower())
-            except Exception:
-                self.handleError(record)
+        def handle(self, record):
+            if _active_progress_log_handler.get() is not self:
+                return
+            # The callback can acquire the task state lock. A logging lock
+            # held here would invert lock order with a logging task update.
+            with _suspend_progress_log_capture():
+                try:
+                    msg = self.format(record)
+                    if "GET /api/status" in msg:
+                        return
+                    progress_logger(log_message=msg, event_level=record.levelname.lower())
+                except Exception:
+                    self.handleError(record)
 
     log_handler = CallbackHandler()
     log_handler.setLevel(logging.INFO)
     formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
     log_handler.setFormatter(formatter)
-    logging.getLogger().addHandler(log_handler)
+    root_logger = logging.getLogger()
+    root_logger.addHandler(log_handler)
+    token = _active_progress_log_handler.set(log_handler)
     try:
         yield
     finally:
-        logging.getLogger().removeHandler(log_handler)
+        _active_progress_log_handler.reset(token)
+        root_logger.removeHandler(log_handler)
+        log_handler.close()

@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 import requests
+from starlette.concurrency import run_in_threadpool
 from fastapi import APIRouter, BackgroundTasks, HTTPException
 
 from scripts.app_settings import (
@@ -45,7 +46,8 @@ from scripts.core.services.project_import_policy import (
     ExternalProjectReferenceError, ProjectSourceBlockedError, project_import_blockers, resolve_project_import_paths,
 )
 from scripts.core.services.agent_game_review_service import merge_game_review_payload
-from scripts.core.services.agent_job_execution_service import project_job_result
+from scripts.core.services.agent_job_execution_service import create_readiness_job, dispatch_translation, project_job_result
+from scripts.routers.translation_admission import run_translation_admission
 from scripts.core.services.agent_game_output_service import (
     SUPPORTED_GAME_IDS, AgentGameOutputError, filter_game_actions, guard_deployment, preview_game_output,
 )
@@ -267,7 +269,7 @@ _normalize_status = validation_projection.normalize_status
 async def _build_job_response(job_id: str) -> AgentJobResponse:
     from scripts.core.services.agent_progress_service import project_agent_progress
     metadata = agent_registry.get_job(job_id)
-    live_task = task_state.get_task(job_id)
+    live_task = await run_in_threadpool(task_state.get_task, job_id)
     recovered = False
     if live_task is None:
         if not metadata:
@@ -555,19 +557,17 @@ async def start_agent_job(
         raise _error(400, "wrong_plan_type", "Expected an Agent translation plan")
     args = plan["execution_args"]
     if plan["dry_run"]:
-        from scripts.core.services.agent_job_execution_service import create_readiness_job
         job_id = await create_readiness_job(plan, request.plan_id, registry=agent_registry,
             project_manager=project_manager, task_state=task_state)
         return await _build_job_response(job_id)
 
     try:
-        from scripts.core.services.agent_job_execution_service import dispatch_translation
         response = await dispatch_translation(args, request.plan_id, background_tasks, start_translation_project)
     except Exception:
         agent_registry.release_plan(request.plan_id)
         raise
     job_id = response["task_id"]
-    bind_agent_translation_job(
+    await run_translation_admission(bind_agent_translation_job,
         job_id=job_id,
         project_id=plan["project_id"],
         plan_id=request.plan_id,
@@ -599,7 +599,7 @@ async def get_agent_job(job_id: str):
 @router.get("/jobs/{job_id}/validation")
 async def get_agent_job_validation(job_id: str):
     metadata = agent_registry.get_job(job_id)
-    live_task = task_state.get_task(job_id)
+    live_task = await run_in_threadpool(task_state.get_task, job_id)
     task = (
         live_task
         if live_task is not None
@@ -654,7 +654,7 @@ async def retry_agent_job(job_id: str, request: Optional[AgentRetryRequest] = No
     if args.get("workflow") == "incremental" or metadata.get("kind") == "incremental_translation":
         raise _error(409, "incremental_resume_unsupported", "Create a fresh incremental translation plan; checkpoint retry is unavailable.")
     try:
-        retry_checkpoint = translation_plan.resolve_agent_retry_checkpoint(
+        retry_checkpoint = await run_in_threadpool(translation_plan.resolve_agent_retry_checkpoint,
             task_state.get_repository(), task_id=job_id, project_id=metadata["project_id"],
         )
         plan = await translation_plan.create_retry_plan(
@@ -743,8 +743,8 @@ async def repair_agent_job(
         background_tasks,
     )
     repair_job_id = response.task_id
-    task_state.update_task(
-        repair_job_id,
+    await run_in_threadpool(
+        task_state.update_task, repair_job_id,
         fields={
             "project_id": metadata["project_id"],
             "parent_job_id": job_id,
@@ -806,7 +806,7 @@ def _validate_deploy_target(
 @router.get("/jobs/{job_id}/export-preview")
 async def preview_agent_export(job_id: str, output_folder_name: Optional[str] = None):
     metadata = agent_registry.get_job(job_id)
-    task = task_state.get_task(job_id) or {}
+    task = await run_in_threadpool(task_state.get_task, job_id) or {}
     if not metadata:
         raise _error(404, "job_not_found", "Agent job not found")
     folder_name, source_path = _export_candidate(
@@ -847,7 +847,7 @@ async def approve_agent_export(job_id: str, request: AgentExportRequest):
             "Custom export targets require overwrite confirmation",
         )
     metadata = agent_registry.get_job(job_id)
-    task = task_state.get_task(job_id) or {}
+    task = await run_in_threadpool(task_state.get_task, job_id) or {}
     if not metadata:
         raise _error(404, "job_not_found", "Agent job not found")
     project = await project_manager.get_project(metadata["project_id"])

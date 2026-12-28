@@ -4,6 +4,7 @@ from typing import Annotated, Any, Dict, Optional
 
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import PlainTextResponse
+from starlette.concurrency import run_in_threadpool
 
 from scripts.core.agent_service import agent_registry
 from scripts.routers.task_visibility import persist_visibility
@@ -448,7 +449,8 @@ async def list_task_summaries(
         if job.get("job_id")
     }
     if glossary_id is None:
-        persisted_page = _persisted_task_page(
+        persisted_page = await run_in_threadpool(
+            _persisted_task_page,
             jobs=jobs,
             include_archived=include_archived,
             include_children=include_children,
@@ -464,7 +466,7 @@ async def list_task_summaries(
             await _enrich_project_context(persisted_page.tasks)
             return persisted_page
 
-    summaries = _collect_task_summaries(include_archived=include_archived)
+    summaries = await run_in_threadpool(_collect_task_summaries, include_archived=include_archived)
     if not include_children:
         summaries = [item for item in summaries if not item.parent_task_id]
     await _enrich_project_context(summaries)
@@ -515,14 +517,14 @@ async def get_task_detail(
     task_id: str,
     include_diagnostics: Annotated[bool, Query()] = False,
 ):
-    task, job = _raw_task_and_job(task_id)
+    task, job = await run_in_threadpool(_raw_task_and_job, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
 
     summary = _from_live_task(task, job)
     await _enrich_project_context([summary])
-    events = task_state.get_task_events(
-        task_id,
+    events = await run_in_threadpool(
+        task_state.get_task_events, task_id,
         include_diagnostics=include_diagnostics,
     )
     if not events:
@@ -565,11 +567,11 @@ async def export_task_events(
     task_id: str,
     include_diagnostics: Annotated[bool, Query()] = False,
 ):
-    task, _job = _raw_task_and_job(task_id)
+    task, _job = await run_in_threadpool(_raw_task_and_job, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
-    events = task_state.get_task_events(
-        task_id,
+    events = await run_in_threadpool(
+        task_state.get_task_events, task_id,
         limit=5000,
         include_diagnostics=include_diagnostics,
     )
@@ -602,15 +604,15 @@ async def export_task_events(
 
 @router.post("/{task_id}/archive")
 async def archive_task(task_id: str):
-    task, job = _raw_task_and_job(task_id)
+    task, job = await run_in_threadpool(_raw_task_and_job, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     status = _status(task.get("status"))
     if status in ACTIVE_STATUSES:
         raise HTTPException(status_code=409, detail="Active tasks cannot be archived")
     archived_at = task_state.utc_now_iso()
-    if task_state.get_task(task_id) is not None:
-        updated = persist_visibility(task_id, archived_at)
+    if await run_in_threadpool(task_state.get_task, task_id) is not None:
+        updated = await run_in_threadpool(persist_visibility, task_id, archived_at)
     else:
         updated = {**task, "archived_at": archived_at, "updated_at": archived_at}
     if job is not None:
@@ -620,7 +622,7 @@ async def archive_task(task_id: str):
 
 @router.post("/{task_id}/cancel")
 async def cancel_task(task_id: str):
-    task, job = _raw_task_and_job(task_id)
+    task, job = await run_in_threadpool(_raw_task_and_job, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
     kind = str(task.get("kind") or task.get("task_kind") or "")
@@ -631,7 +633,7 @@ async def cancel_task(task_id: str):
         return {"task_id": task_id, "status": "cancelling"}
     if status not in ACTIVE_STATUSES:
         raise HTTPException(status_code=409, detail="Only active translation tasks can be cancelled")
-    updated = task_state.request_task_cancellation(task_id)
+    updated = await run_in_threadpool(task_state.request_task_cancellation, task_id)
     if job is not None:
         agent_registry.update_snapshot(task_id, updated)
     return {"task_id": task_id, "status": _status(updated.get("status"))}
@@ -639,11 +641,11 @@ async def cancel_task(task_id: str):
 
 @router.post("/{task_id}/restore")
 async def restore_task(task_id: str):
-    task, job = _raw_task_and_job(task_id)
+    task, job = await run_in_threadpool(_raw_task_and_job, task_id)
     if task is None:
         raise HTTPException(status_code=404, detail="Task not found")
-    if task_state.get_task(task_id) is not None:
-        updated = persist_visibility(task_id, None)
+    if await run_in_threadpool(task_state.get_task, task_id) is not None:
+        updated = await run_in_threadpool(persist_visibility, task_id, None)
     else:
         updated = {**task, "archived_at": None, "updated_at": task_state.utc_now_iso()}
     if job is not None:

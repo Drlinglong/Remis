@@ -1,6 +1,10 @@
 from dataclasses import dataclass, field
 from typing import List, Dict, Any, Optional
 
+class BatchResultPersistenceError(RuntimeError):
+    """A translated batch could not be saved for recovery."""
+
+
 @dataclass
 class FileTask:
     """文件任务数据结构"""
