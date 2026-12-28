@@ -80,13 +80,14 @@ def _persist_checkpoint_batch(checkpoint_manager, batch_task, progress_metadata)
         or not hasattr(checkpoint_manager, "mark_batch_completed")
     ):
         return
+    identity = _batch_checkpoint_identity(batch_task)
     error_message = (
-        f"Could not save the translation checkpoint for {batch_task.file_task.filename}, "
+        f"Could not save the translation checkpoint for {identity}, "
         f"batch {batch_task.batch_index + 1}."
     )
     try:
         saved = checkpoint_manager.mark_batch_completed(
-            _batch_checkpoint_identity(batch_task),
+            identity,
             batch_index=batch_task.batch_index,
             start_index=batch_task.start_index,
             end_index=batch_task.end_index,
