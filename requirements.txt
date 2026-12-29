@@ -37,6 +37,7 @@ pypinyin
 pykakasi
 jamo
 python-Levenshtein
+rapidfuzz>=3.14,<4
 
 # Database
 sqlmodel

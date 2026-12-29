@@ -31,15 +31,8 @@ def update_archive_translations(
         if mod_id is None:
             raise LookupError(f"Archive project not found: {mod_name}")
 
-        version_row = archive_manager._get_latest_version_row(
-            cursor,
-            mod_id,
-            language=language,
-            require_translations=True,
-        )
-        if not version_row:
-            version_row = archive_manager._get_latest_version_row(cursor, mod_id)
-        if not version_row:
+        version_id = archive_manager._get_preferred_version_id(cursor, mod_id, language)
+        if version_id is None:
             raise LookupError(f"Archive baseline not found: {mod_name}")
 
         path_candidates = archive_manager._build_file_path_candidates(file_path)
@@ -49,7 +42,7 @@ def update_archive_translations(
             key = entry["key"].strip()
             row = archive_manager._find_source_entry_id(
                 cursor,
-                version_row["version_id"],
+                version_id,
                 key,
                 path_candidates,
             )

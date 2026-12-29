@@ -15,7 +15,8 @@ from scripts.core.services.review_edits import apply_unique_edit, document_lock
 from scripts.schemas.localization_quality import ReviewEdit
 from scripts.core.services.proofreading_service import ProofreadingConflictError, ProofreadingDataError
 from scripts.core.services.review_document import load_document, save_document
-from scripts.core.services.review_context import matches, receipt_rows, simulate, verified_readback
+from scripts.core.services.review_overview import overview
+from scripts.core.services.review_context import attach_confirmation, matches, receipt_rows, simulate, verified_readback
 from scripts.core.services.review_policy import build_plan, position
 from scripts.core.services.review_receipts import ReviewReceipts, ReviewStorageError
 from scripts.shared.services import proofreading_service
@@ -162,18 +163,23 @@ async def snapshot(project, file, doc, db, expected=None):
     plan = await run_in_threadpool(build_plan, project, file, doc, stored)
     if expected is not None and plan["plan_id"] != expected:
         raise HTTPException(409, "plan_changed")
-    plan["context_review"] = None
     ids = [item["id"] for item in plan["findings"] if item["eligible"]]
     confirmation = await run_in_threadpool(db.context_review, project, file) if ids else None
-    if confirmation:
-        try:
-            preview = simulate(project, file, doc, plan, ids)
-        except ValueError:
-            return plan
-        if matches(preview, confirmation):
-            plan["context_review"] = dict(changed=preview["changed"], related=preview["related"],
-                                          reviewer=confirmation["reviewer"])
-    return plan
+    return attach_confirmation(project, file, doc, plan, confirmation)
+
+
+class OverviewSelection(Payload):
+    file_ids: list[str] = Field(min_length=1, max_length=256)
+
+
+@router.post("/api/translation-review/{project_id}/overview")
+async def project_overview(project_id: str, body: OverviewSelection, request: Request):
+    if len(set(body.file_ids)) != len(body.file_ids) or not all(key.strip() for key in body.file_ids):
+        raise HTTPException(422, "invalid_file_selection")
+    try:
+        return await overview(proofreading_service, project_id, body.file_ids, ledger(), request.is_disconnected)
+    except ProofreadingDataError as exc:
+        raise HTTPException(exc.status_code, exc.code) from exc
 
 
 @router.post(AGENT + "/context-preview")

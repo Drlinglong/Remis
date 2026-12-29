@@ -50,3 +50,19 @@ def matches(preview, confirmation):
 
 def verified_readback(project, file, actual, preview):
     return not actual["write_blocked"] and _signature(evidence(project, file, actual)) == preview["signature"]
+
+
+def attach_confirmation(project, file, doc, plan, confirmation):
+    plan["context_review"] = None
+    if confirmation:
+        ids = [item["id"] for item in plan["findings"] if item["eligible"]]
+        if not ids:
+            return plan
+        try:
+            preview = simulate(project, file, doc, plan, ids)
+        except ValueError:
+            return plan
+        if matches(preview, confirmation):
+            plan["context_review"] = dict(changed=preview["changed"], related=preview["related"],
+                                          reviewer=confirmation["reviewer"])
+    return plan

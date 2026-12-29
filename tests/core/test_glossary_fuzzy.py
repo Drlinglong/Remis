@@ -48,6 +48,7 @@ def test_lookup_reuse_is_batch_local(monkeypatch):
         calls.append((left, right))
         return original(left, right, limit)
 
+    monkeypatch.setattr(glossary_fuzzy, "_native_extract_one", None)
     monkeypatch.setattr(glossary_fuzzy, "_distance", record)
     batch = BatchFuzzyMatcher("colour colour mine", "en")
     assert batch.confidence("color mine") == 0.6
@@ -61,3 +62,21 @@ def test_preserves_threshold_and_language_specific_tokenization():
     assert BatchFuzzyMatcher("a full phrase", "en").confidence("a full phrase") == 0.5
     assert BatchFuzzyMatcher("领地", "zh-CN").confidence("领土") is None
     assert BatchFuzzyMatcher("text", "en").confidence("...") is None
+
+
+@pytest.mark.parametrize("language,text,terms", [
+    ("en", "colour mine somersault caboodle 12_03", ("color mine", "color coler mines", "12_03 mine", "xx yy")),
+    ("pl", "łódka żółta i Źdźbło".lower(), ("łódki żółta", "żółto źdźbło", "żółta!!! i")),
+    ("tr", "İzmir Isparta".lower(), ("izmir isparta", "ızmir Isparta", "izmir isp")),
+    ("en", "ﬀleet_𐐨", ("ﬀleet_𐐩", "ﬀlet_𐐨 ﬀleet_𐐨", "𐐨")),
+    ("ja", "港へ向かう", ("港へ向かう", "港へ向かいます", "港")),
+    ("en", "terrific", ("teriffic", "terrifying", "teriyaki", "Terrific")),
+])
+def test_native_and_python_fallback_scores_match(monkeypatch, language, text, terms):
+    pytest.importorskip("rapidfuzz")
+    native = BatchFuzzyMatcher(text, language)
+    native_scores = [native.confidence(term) for term in terms]
+    monkeypatch.setattr(glossary_fuzzy, "_native_extract_one", None)
+    monkeypatch.setattr(glossary_fuzzy, "_native_levenshtein", None)
+    fallback = BatchFuzzyMatcher(text, language)
+    assert native_scores == [fallback.confidence(term) for term in terms]

@@ -144,6 +144,7 @@ def test_pyinstaller_explicitly_collects_fpk_and_zstandard_modules():
     assert "--collect-submodules zstandard" in command
     assert "--collect-submodules dnfile" in command
     assert "--collect-submodules dncil" in command
+    assert "--collect-submodules rapidfuzz" in command
     assert "--hidden-import tools.remis_fpk" in command
 
 

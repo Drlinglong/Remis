@@ -431,6 +431,209 @@ async def test_save_updates_disk_and_incremental_archive_baseline(tmp_path, monk
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("submit_unchanged", [True, False])
+async def test_save_only_synchronizes_changed_target_values(tmp_path, submit_unchanged):
+    source = tmp_path / "demo_l_english.yml"
+    target = tmp_path / "demo_l_simp_chinese.yml"
+    source.write_text(
+        'l_english:\n changed:0 "Source"\n unchanged:0 "Source text"\n',
+        encoding="utf-8-sig",
+    )
+    target.write_text(
+        'l_simp_chinese:\n changed:0 "Draft"\n unchanged:0 "External \\"edit\\""\n extra:0 "Target only" # retained\n',
+        encoding="utf-8-sig",
+    )
+    manager = FakeProjectManager(
+        files=[{"file_id": "file-1", "file_path": str(target)}],
+        project={"name": "Demo", "source_language": "en"},
+    )
+    archive = FakeArchiveManager()
+    entries = [{"key": "changed:0", "translation": r"Polished\nnext line"}]
+    if submit_unchanged:
+        entries.append({"key": "unchanged:0", "translation": 'External "edit"'})
+
+    result = await ProofreadingService(manager, archive).save_proofread_data(
+        "project-1", "file-1", entries, [], _file_revision(str(target)),
+    )
+
+    assert result["status"] == "success"
+    assert len(archive.updates) == 1
+    assert archive.updates[0][2] == [{"key": "changed:0", "translation": r"Polished\nnext line"}]
+    assert target.read_text(encoding="utf-8-sig") == (
+        'l_simp_chinese:\n changed:0 "Polished\\nnext line"\n unchanged:0 "External \\"edit\\""\n'
+        ' extra:0 "Target only" # retained\n'
+    )
+
+
+@pytest.mark.asyncio
+async def test_save_only_comment_changes_without_touching_archive(tmp_path):
+    target = tmp_path / "demo_l_english.yml"
+    target.write_text('l_english:\n # Original\n demo.key:0 "Draft"\n', encoding="utf-8-sig")
+    manager = FakeProjectManager(
+        files=[{"file_id": "file-1", "file_path": str(target)}],
+        project={"name": "Demo", "source_language": "en"},
+    )
+    archive = FakeArchiveManager(error=RuntimeError("database unavailable"))
+
+    result = await ProofreadingService(manager, archive).save_proofread_data(
+        "project-1",
+        "file-1",
+        [{"key": "demo.key:0", "translation": "Draft"}],
+        [{"line_start": 2, "line_end": 2, "content": " # Edited"}],
+        _file_revision(str(target)),
+    )
+
+    assert result["status"] == "success"
+    assert target.read_text(encoding="utf-8-sig") == 'l_english:\n # Edited\n demo.key:0 "Draft"\n'
+
+
+@pytest.mark.asyncio
+async def test_save_rechecks_the_revision_after_finding_the_source(tmp_path, monkeypatch):
+    target = tmp_path / "demo_l_simp_chinese.yml"
+    target.write_text('l_simp_chinese:\n demo.key:0 "Draft"\n', encoding="utf-8-sig")
+    manager = FakeProjectManager(
+        files=[{"file_id": "file-1", "file_path": str(target)}],
+        project={"name": "Demo", "source_language": "en"},
+    )
+    archive = FakeArchiveManager()
+    service = ProofreadingService(manager, archive)
+    external = 'l_simp_chinese:\n demo.key:0 "External edit"\n'
+
+    async def find_source(*args):
+        target.write_text(external, encoding="utf-8-sig")
+        return ""
+
+    monkeypatch.setattr(service, "find_source_template", find_source)
+
+    with pytest.raises(ProofreadingConflictError):
+        await service.save_proofread_data(
+            "project-1", "file-1", [{"key": "demo.key:0", "translation": "Polished"}],
+            [], _file_revision(str(target)),
+        )
+
+    assert target.read_text(encoding="utf-8-sig") == external
+    assert archive.updates == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("change_duplicate", [False, True])
+async def test_save_does_not_conflate_duplicate_key_occurrences(tmp_path, change_duplicate):
+    target = tmp_path / "demo_l_english.yml"
+    original = 'l_english:\n repeated:0 "First"\n repeated:0 "Second"\n other:0 "Draft"\n'
+    target.write_text(original, encoding="utf-8-sig")
+    manager = FakeProjectManager(
+        files=[{"file_id": "file-1", "file_path": str(target)}],
+        project={"name": "Demo", "source_language": "en"},
+    )
+    archive = FakeArchiveManager()
+    result = await ProofreadingService(manager, archive).save_proofread_data(
+        "project-1",
+        "file-1",
+        [
+            {"key": "repeated:0", "translation": "Ambiguous" if change_duplicate else "Second"},
+            {"key": "repeated:0", "translation": "Second"},
+            {"key": "other:0", "translation": "Polished"},
+        ],
+        [],
+        _file_revision(str(target)),
+    )
+
+    if change_duplicate:
+        assert result is False
+        assert target.read_text(encoding="utf-8-sig") == original
+        assert archive.updates == []
+    else:
+        assert result["status"] == "success"
+        assert target.read_text(encoding="utf-8-sig") == original.replace("Draft", "Polished")
+        assert archive.updates[0][2] == [{"key": "other:0", "translation": "Polished"}]
+
+
+@pytest.mark.asyncio
+async def test_full_snapshot_keeps_legal_empty_and_variable_translations(tmp_path, monkeypatch):
+    source = tmp_path / "demo_l_english.yml"
+    target = tmp_path / "demo_l_simp_chinese.yml"
+    source.write_text('l_english:\n blank:0 "A"\n variable:0 "B"\n edit:0 "C"\n', encoding="utf-8-sig")
+    target.write_text('l_simp_chinese:\n blank:0 ""\n variable:0 "$REF$"\n edit:0 "Draft"\n', encoding="utf-8-sig")
+    manager = FakeProjectManager(
+        files=[{"file_id": "file-1", "file_path": str(target)}],
+        project={"name": "Demo", "source_language": "en"},
+    )
+    archive = FakeArchiveManager()
+    service = ProofreadingService(manager, archive)
+    monkeypatch.setattr(service, "_load_archive_translation_map", lambda *args: {
+        "blank:0": "Original draft", "variable:0": "Another draft", "edit:0": "Draft",
+    })
+    data = await service.get_proofread_data("project-1", "file-1")
+    entries = [
+        {"key": row["key"], "translation": row["final_value"]}
+        for row in data["rows"] if row["row_type"] == "translation"
+    ]
+    assert [entry["translation"] for entry in entries] == ["", "$REF$", "Draft"]
+    entries[-1]["translation"] = "Polished"
+
+    result = await service.save_proofread_data("project-1", "file-1", entries, [], data["document_revision"])
+
+    assert result["status"] == "success"
+    assert archive.updates[0][2] == [{"key": "edit:0", "translation": "Polished"}]
+    assert target.read_text(encoding="utf-8-sig") == (
+        'l_simp_chinese:\n blank:0 ""\n variable:0 "$REF$"\n edit:0 "Polished"\n'
+    )
+
+
+@pytest.mark.asyncio
+async def test_save_customizable_localization_uses_scripted_path(tmp_path):
+    folder = tmp_path / "customizable_localization"
+    folder.mkdir()
+    target = folder / "demo_l_english.txt"
+    target.write_text('l_english:\n effect = { add_custom_loc = "Draft" }\n', encoding="utf-8-sig")
+    manager = FakeProjectManager(
+        files=[{"file_id": "file-1", "file_path": str(target)}],
+        project={"name": "Demo", "source_language": "en"},
+    )
+    archive = FakeArchiveManager()
+    entries = [{"key": "add_custom_loc", "translation": "Polished"}]
+
+    result = await ProofreadingService(manager, archive).save_proofread_data(
+        "project-1", "file-1", entries, [], _file_revision(str(target)),
+    )
+
+    assert result["status"] == "success"
+    assert target.read_text(encoding="utf-8-sig") == 'l_english:\n effect = { add_custom_loc = "Polished" }\n'
+    assert archive.updates[0][2] == entries
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("final_newline", [True, False])
+async def test_save_inserts_a_requested_missing_row_only_with_a_safe_boundary(tmp_path, final_newline):
+    source = tmp_path / "demo_l_english.yml"
+    target = tmp_path / "demo_l_simp_chinese.yml"
+    source.write_bytes(b'l_english:\r\n old:0 "Old source"\r\n new:0 "New source"\r\n')
+    original = b'l_simp_chinese:\r\n old:0 "Existing translation"'
+    if final_newline:
+        original += b"\r\n"
+    target.write_bytes(original)
+    manager = FakeProjectManager(
+        files=[{"file_id": "file-1", "file_path": str(target)}],
+        project={"name": "Demo", "source_language": "en"},
+    )
+    archive = FakeArchiveManager()
+    entries = [{"key": "new:0", "translation": "New translation"}]
+
+    result = await ProofreadingService(manager, archive).save_proofread_data(
+        "project-1", "file-1", entries, [], _file_revision(str(target)),
+    )
+
+    if final_newline:
+        assert result["document_revision"] == _file_revision(str(target))
+        assert target.read_bytes() == original + b' new:0 "New translation"\r\n'
+        assert archive.updates[0][2] == entries
+    else:
+        assert result is False
+        assert target.read_bytes() == original
+        assert archive.updates == []
+
+
+@pytest.mark.asyncio
 async def test_save_restores_file_when_archive_lacks_new_source_keys(tmp_path, monkeypatch):
     import scripts.core.archive_manager as archive_module
 
@@ -500,8 +703,8 @@ async def test_save_restores_file_when_archive_lacks_new_source_keys(tmp_path, m
 @pytest.mark.asyncio
 async def test_save_restores_disk_when_archive_update_fails(tmp_path):
     target = tmp_path / "demo_l_english.yml"
-    original = 'l_english:\n demo.key:0 "Original"\n'
-    target.write_text(original, encoding="utf-8-sig")
+    original = b'l_english:\r\n demo.key:0 "Original"'
+    target.write_bytes(original)
     manager = FakeProjectManager(
         files=[{"file_id": "file-1", "file_path": str(target)}],
         project={"name": "Demo", "source_language": "en", "source_path": str(tmp_path)},
@@ -518,7 +721,7 @@ async def test_save_restores_disk_when_archive_update_fails(tmp_path):
     )
 
     assert result is False
-    assert target.read_text(encoding="utf-8-sig") == original
+    assert target.read_bytes() == original
     assert manager.status_updates == []
 
 

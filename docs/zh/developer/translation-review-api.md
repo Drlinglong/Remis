@@ -11,13 +11,19 @@
 - 暂缓、驳回、意见冲突、疑点、上游问题、纯风格、空改法、部分语法风险和旧版意见都会被挡下。遇到不同改法，先驳回或暂缓其中一条再查看其余候选。静态检查无法判定语义正确，选择全部保存意味着信任审校者对问题的分类和建议。
 - 当前只开放可核验的 Paradox 本地化文件写入。同文件中同名键（包括版本号不同的键）按出现顺序审校，所有重名项只读，其余唯一键可以独立保存。原译文无法一一配对、解析异常及源文件定位歧义仍会拦截整份文件。结构化适配器与火星 CSV 仅提供审校预览和记录。归档缺失或不能核对时保存会失败。对照归档时，允许归档中的成对弯双引号在游戏文件中表示为转义直双引号。判断范围限于这类序列化差异，正文变化仍受保护。保存时按当前译文核对引号。格式类建议可单独移除译文值开头的 U+FEFF，或在保持其他文字和引号位置不变时将弯引号配平。变量、转义、标签及作用范围仍按源文检查。已同步进归档的人工定稿没有统一的身份字段，需由用户或审校者排除。GUI 有草稿时先自行处理。外部 Agent 看不到浏览器内存中的草稿。
 
+## 桌面端项目概览
+
+`POST /api/translation-review/{project_id}/overview` 只读。请求体 `{"file_ids":["id1","id2"]}` 接受 1 至 256 个互异的非空文件 ID。响应 `files` 按请求顺序返回，每项含 `file_id`、`view`、`error`。成功时 view 与单文件 compact 结果相同。失败时 view 为空，error 为 `file_not_indexed` 或 `load_failed`。未读文件不能算作审校通过。项目不存在返回 404，选择无效返回 422。
+
+桌面端先请求 4 份，后续每批最多 64 份。旧后端缺少此路由时回退到单文件读取。外部 Agent 仍使用下方接口。
+
 ## 外部 Agent 接口
 
 沿用 [本地预检](../../../.agents/skills/remis-agent/SKILL.md#establish-the-local-boundary)。以下路径相对于 `/api/agent/translation-review/{project_id}/{file_id}`，使用项目索引中的译文文件 ID。跨文件按指定范围分别核对和保存，逐文件报告成功与失败。没有跨文件事务。
 
 | 操作 | 结果与边界 |
 | --- | --- |
-| GET 根路径 | 当前 revision、language、entries、coverage、findings、plan_id、write_blocked。项目列表使用 compact=true 省略 entries。条目含可复制证据、范围标记、行号及依赖线索。 |
+| GET 根路径 | 当前 revision、language、entries、coverage、findings、plan_id、write_blocked。可用 compact=true 省略 entries。条目含可复制证据、范围标记、行号及依赖线索。 |
 | GET /validation | 复用 Copilot 的校验报告读取、文件匹配和分类，仅显示可定位到该文件的历史线索。revision_verified 为 false，不能据此认定问题仍存在。 |
 | POST /preview | 提交下列报告，返回逐条 checks。材料不符、重复位置或无法唯一定位的局部修改会列出错误，不写入。 |
 | POST /submit | 同样的报告，每次 1 至 2000 个条次，整次校验通过才写入回执。失败可保留原报告，核对后仅重交可确认的条目。 |

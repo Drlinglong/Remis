@@ -11,6 +11,7 @@ from typing import Any
 from scripts.core import surviving_mars_csv
 from scripts.core.game_adapters.registry import resource_adapter
 from scripts.core.paradox_localization_parser import ParseReport, parse_text, patch_text
+from scripts.core.services.project_manifest_scope import reuse_project_files
 from scripts.core.services.proofreading_service import ProofreadingConflictError, ProofreadingDataError
 from scripts.core.services.review_document_archive import matches_review_baseline, read_review_archive
 from scripts.core.services.surviving_mars_proofreading import _source_file, _target_language
@@ -82,10 +83,14 @@ def _paired_rows(source_entries, target_entries) -> tuple[list[dict], int]:
     return rows, unpaired
 
 
-async def _indexed_sources(service, project_id, target, source_lang, target_lang) -> set[Path]:
-    source_name = re.sub(
+def source_name_for(target, source_lang, target_lang):
+    return re.sub(
         re.escape(f"_l_{target_lang}"), f"_l_{source_lang}", target.name, flags=re.IGNORECASE,
     )
+
+
+async def _indexed_sources(service, project_id, target, source_lang, target_lang) -> set[Path]:
+    source_name = source_name_for(target, source_lang, target_lang)
     indexed = await service.project_manager.get_project_files(project_id)
     return {
         Path(item["file_path"]).resolve()
@@ -100,6 +105,10 @@ def _protect_archive_divergence(service, rows, project_id, source_path, language
         archived = read_review_archive(service.archive_manager, project_id, source_path, language)
     except (OSError, sqlite3.Error):
         return
+    protect_archive_rows(rows, archived)
+
+
+def protect_archive_rows(rows, archived):
     records = defaultdict(list)
     for record in archived:
         records[record["key"]].append(record)
@@ -142,18 +151,20 @@ async def _paradox(service, project_id, project, path) -> tuple[dict, ParadoxDoc
 
     source_path = Path(source)
     source_revision, source_text = _read(source_path)
+    doc, target_report = parse_paradox_pair(project, path, revision, target_text, source_text, language)
+    if doc["write_blocked"] is None:
+        _protect_archive_divergence(service, doc["rows"], project_id, source_path, language)
+    if sha256(path.read_bytes()).hexdigest() != revision:
+        raise ValueError("stale_document")
+    return doc, ParadoxDocument(path, source_path, source_revision, target_report)
+
+
+def parse_paradox_pair(project, path, revision, target_text, source_text, language):
     target_report = parse_text(target_text)
     source_report = parse_text(source_text)
     rows, unpaired = _paired_rows(source_report.entries, target_report.entries)
     reason = _paradox_write_block(project, path, source_report, target_report)
-    if reason is None:
-        _protect_archive_divergence(service, rows, project_id, source_path, language)
-    if sha256(path.read_bytes()).hexdigest() != revision:
-        raise ValueError("stale_document")
-    return (
-        _document(revision, language, rows, reason, unpaired),
-        ParadoxDocument(path, source_path, source_revision, target_report),
-    )
+    return _document(revision, language, rows, reason, unpaired), target_report
 
 
 def _paradox_write_block(project, target_path, source_report, target_report) -> str | None:
@@ -215,6 +226,7 @@ def _mars_preview(project, path) -> dict:
     return _document(revision, language, rows, "unsupported_write_format", unpaired)
 
 
+@reuse_project_files
 async def _load(service, project_id, file_id) -> tuple[dict, ParadoxDocument | None]:
     try:
         project, file_path = await service._resolve_target_file_path(project_id, file_id, translation_only=True)

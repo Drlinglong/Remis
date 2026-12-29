@@ -1,15 +1,14 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import api from '../utils/api';
+import { planPath, readCompactReview, readReviewOverview } from './projectReviewReader';
 import { readProofreadingSession } from './proofreadingSession';
 import { classifyReviewError, isApplicableReview } from './useTranslationReview';
 
+const FIRST_BATCH_SIZE = 4;
+const OVERVIEW_BATCH_SIZE = 64;
 const initialState = {
-  files: [], busy: null, progress: { done: 0, total: 0 }, results: [],
+  files: [], busy: null, loadCancelled: false, progress: { done: 0, total: 0 }, results: [],
 };
-
-const planPath = (projectId, fileId) => (
-  `/api/translation-review/${encodeURIComponent(projectId)}/${encodeURIComponent(fileId)}`
-);
 
 const hasDraft = (projectId, fileId) => Boolean(
   readProofreadingSession(undefined, { projectId, fileId })?.patches?.length,
@@ -23,27 +22,22 @@ const currentFile = (projectId, file) => ({
     : [],
 });
 
-const loadReview = async (scope, file) => {
-  const { projectId, signal } = scope;
-  try {
-    const { data } = await api.get(planPath(projectId, file.fileId), {
-      params: { compact: true }, signal, silent: true,
-    });
-    if (!data?.plan_id || !Array.isArray(data.findings)) throw new Error('Invalid review plan');
-    return currentFile(projectId, { ...file, view: data, error: null });
-  } catch {
-    return currentFile(projectId, { ...file, view: null, error: 'load_failed' });
-  }
-};
+const withReview = (projectId, file, view) => currentFile(projectId, {
+  ...file, view, error: view ? null : 'load_failed',
+});
+
+const loadReview = async ({ projectId, signal }, file) => (
+  withReview(projectId, file, await readCompactReview(projectId, file.fileId, signal))
+);
 
 const resultFor = (fileId, code, count = 0) => ({ fileId, code, count });
 
-const loadProject = async (scope) => {
-  scope.publish({ files: [] });
+const loadProject = async (scope, signal) => {
+  const { projectId } = scope;
   let files;
   try {
-    const { data } = await api.get(`/api/project/${encodeURIComponent(scope.projectId)}/files`, {
-      signal: scope.signal, silent: true,
+    const { data } = await api.get(`/api/project/${encodeURIComponent(projectId)}/files`, {
+      signal, silent: true,
     });
     files = data.filter(file => file.file_type === 'translation').map(file => ({
       fileId: file.file_id,
@@ -52,18 +46,45 @@ const loadProject = async (scope) => {
       error: null,
     }));
   } catch {
-    scope.publish({ results: [resultFor(null, 'load_failed')] });
+    if (!signal.aborted) scope.publish({ results: [resultFor(null, 'load_failed')] });
     return;
   }
 
-  // Keep the number of simultaneous document parses small for large projects.
+  if (signal.aborted) return;
   const total = files.length;
   scope.publish({ progress: { done: 0, total } });
   const loaded = [];
-  for (let index = 0; index < total && !scope.signal.aborted; index += 4) {
-    const batch = await Promise.all(files.slice(index, index + 4).map(file => loadReview(scope, file)));
-    loaded.push(...batch);
+  let hasOverview = true;
+  while (loaded.length < total && !signal.aborted) {
+    const offset = loaded.length;
+    const limit = offset && hasOverview ? OVERVIEW_BATCH_SIZE : FIRST_BATCH_SIZE;
+    const batch = files.slice(offset, offset + limit);
+    const views = hasOverview
+      ? await readReviewOverview(projectId, batch.map(file => file.fileId), signal)
+      : null;
+    if (signal.aborted) return;
+    hasOverview = views !== null;
+    const next = hasOverview
+      ? batch.map(file => withReview(projectId, file, views.get(file.fileId) ?? null))
+      : await Promise.all(batch.slice(0, FIRST_BATCH_SIZE).map(file => loadReview({ projectId, signal }, file)));
+    if (signal.aborted) return;
+    loaded.push(...next);
     scope.publish({ files: [...loaded], progress: { done: loaded.length, total } });
+  }
+};
+
+const runLoad = async (scope) => {
+  if (!scope || scope.signal.aborted || scope.state.busy) return;
+  const controller = new AbortController();
+  scope.loadController = controller;
+  scope.publish({ ...initialState, busy: 'load' });
+  try {
+    await loadProject(scope, controller.signal);
+  } finally {
+    if (scope.loadController === controller) {
+      scope.loadController = null;
+      scope.publish({ busy: null });
+    }
   }
 };
 
@@ -177,9 +198,10 @@ export const useProjectReview = (projectId) => {
       },
     };
     scopeRef.current = scope;
-    void run(scope, 'load', loadProject);
+    void runLoad(scope);
     return () => {
       controller.abort();
+      scope.loadController?.abort();
       scopeRef.current = null;
     };
   }, [projectId]);
@@ -188,7 +210,15 @@ export const useProjectReview = (projectId) => {
     scopeRef.current?.projectId === projectId ? scopeRef.current : null
   ), [projectId]);
 
-  const refresh = useCallback(() => run(activeScope(), 'load', loadProject), [activeScope]);
+  const refresh = useCallback(() => runLoad(activeScope()), [activeScope]);
+  const cancelLoad = useCallback(() => {
+    const scope = activeScope();
+    const controller = scope?.loadController;
+    if (!controller) return;
+    scope.loadController = null;
+    controller.abort();
+    scope.publish({ busy: null, loadCancelled: true });
+  }, [activeScope]);
   const decide = useCallback((fileId, id, status, reason = '') => (
     run(activeScope(), 'decision', scope => decideFinding(scope, fileId, id, status, reason))
   ), [activeScope]);
@@ -206,5 +236,5 @@ export const useProjectReview = (projectId) => {
   }, [activeScope]);
 
   const state = snapshot?.projectId === projectId ? snapshot.state : initialState;
-  return { ...state, refresh, decide, save, saveAll };
+  return { ...state, refresh, cancelLoad, decide, save, saveAll };
 };

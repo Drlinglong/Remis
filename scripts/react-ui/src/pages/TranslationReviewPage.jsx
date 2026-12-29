@@ -158,7 +158,7 @@ function Detail({ item, projectId, review, items, select }) {
 function ProjectReview({ projectId, projects, change }) {
   const { t } = useTranslation();
   const review = useProjectReview(projectId);
-  const { files, busy, progress, refresh, results } = review;
+  const { files, busy, loadCancelled, progress, refresh, cancelLoad, results } = review;
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
   const [fileId, setFileId] = useState(null);
@@ -172,7 +172,8 @@ function ProjectReview({ projectId, projects, change }) {
   const related = preReviewedRelatedCount(files, selection);
   const count = selection.reduce((n, f) => n + f.ids.length, 0);
   const total = field => files.reduce((n, f) => n + (f.view?.coverage?.[field] || 0), 0);
-  const showIntro = !busy && !all.length && !total('reviewed') && !results.length && !files.some(f => f.error);
+  const hasReadError = loadCancelled || files.some(f => f.error);
+  const showIntro = !busy && !all.length && !total('reviewed') && !results.length && !hasReadError;
   const guide = <ReviewGuide projectId={projectId} projectName={projects.find(p => p.value === projectId)?.label}
     empty={showIntro} onRefresh={refresh} busy={busy} />;
   const reset = setter => value => { select(null); setter(value); };
@@ -182,7 +183,7 @@ function ProjectReview({ projectId, projects, change }) {
         <Group gap="sm">
           <Title order={2}>{t('translation_review.title')}</Title>
           <Select aria-label={t('translation_review.project')} searchable allowDeselect={false}
-            data={projects} value={projectId} onChange={change} disabled={Boolean(busy)} className={styles.project} />
+            data={projects} value={projectId} onChange={change} disabled={busy === 'apply' || busy === 'decision'} className={styles.project} />
           <ActionIcon variant="default" size="lg" aria-label={t('translation_review.refresh')}
             title={t('translation_review.refresh')} onClick={() => refresh()} disabled={Boolean(busy)}><IconRefresh size={18} /></ActionIcon>
           {!showIntro && guide}
@@ -208,12 +209,17 @@ function ProjectReview({ projectId, projects, change }) {
         </Group>
         <Text c="dimmed" size="sm">{t(query || fileId || filter !== 'all' ? 'translation_review.scope' : 'translation_review.batch')}</Text>
       </Group>
-      {busy && <Group gap="xs" role="status"><Loader size="xs" />{t(busy === 'apply' ? 'translation_review.saving' : 'translation_review.loading')} {progress?.done} / {progress?.total}</Group>}
+      {(busy || loadCancelled) && <Group gap="xs">
+        {busy ? <Group gap="xs" role="status"><Loader size="xs" />
+          {t(busy === 'apply' ? 'translation_review.saving' : 'translation_review.loading')} {progress.done} / {progress.total}
+        </Group> : <Text size="sm" c="dimmed" role="status">{t('task_center.status.cancelled')}</Text>}
+        {busy === 'load' && <Button variant="subtle" size="compact-sm" onClick={cancelLoad}>{t('cancel')}</Button>}
+      </Group>}
       {total('unpaired') > 0 && <Text c="orange" size="sm">{t('translation_review.coverage.unpaired', { count: total('unpaired') })}</Text>}
       {!!results.length && <Results results={results} files={files} />}
       {files.some(f => f.error) && <Text c="orange" size="sm">{t('translation_review.feedback.load_failed')} {files.filter(f => f.error).map(f => f.filename).join(', ')}</Text>}
       {showIntro && guide}
-      {!busy && !showIntro && !all.length && !results.length && !files.some(f => f.error) && (
+      {!busy && !showIntro && !all.length && !results.length && !hasReadError && (
         <Paper withBorder p="xl" ta="center">{t(total('reviewed') ? 'translation_review.empty' : 'translation_review.no_records')}</Paper>
       )}
       {!!all.length && <div className={styles.columns}>

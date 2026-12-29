@@ -1,6 +1,8 @@
-import pytest
 from unittest.mock import MagicMock
-from scripts.utils.glossary_validator import GlossaryValidator
+import re
+
+import pytest
+from scripts.utils.glossary_validator import GlossaryValidator, _fold_ascii
 from scripts.core.parallel_types import BatchTask, FileTask
 
 # --- Mocks and Fixtures ---
@@ -106,3 +108,54 @@ def test_glossary_validator(validator, mock_i18n, name, source_lang, target_lang
         assert len(warnings) > 0, f"Test case '{name}' should have produced a warning, but did not."
     else:
         assert len(warnings) == 0, f"Test case '{name}' produced an unexpected warning: {warnings}"
+
+
+@pytest.mark.parametrize("language", ["en-US", "pl", "zh-tw", "ja", "ko"])
+@pytest.mark.parametrize("term,text", [
+    ("I", "İ I i ı K ſ and_in İ鼠 İ́ ı²"),
+    ("k s", "K ſ, K s. ak s. k ſ_"),
+    ("$foo$", "$foo$ x$FOO$y x$foo$ $foo$y"),
+    ("...", "x.......y .... x...y"),
+    ("_", "_ a_a a_ _a"),
+    ("a.a", "a.a a.a.a a.a.  a.aΊ"),
+    ("end\nstart", "end\nSTART xend\nstart end\nstartx"),
+    ("İ", "İ I i ı K ſ"),
+    ("e", "é e E e\u0301"),
+    ("舰舰", "舰舰舰舰お舰舰"),
+    ("𐐀", "𐐀 𐐨 x𐐨𐐀x"),
+    ("", "empty 𐐀 _? end"),
+])
+def test_literal_count_agrees_with_original_regex(language, term, text):
+    validator = GlossaryValidator()
+    pattern = re.escape(term)
+    if language in {"en-US", "pl"}:
+        pattern = r"\b" + pattern + r"\b"
+    expected = len(re.findall(pattern, text, re.IGNORECASE))
+    counter = validator._compile_counter(term, language)
+    assert counter.count(text, _fold_ascii(text)) == expected
+
+
+def test_index_reuse_respects_glossary_edits_order_and_language(validator, mock_i18n):
+    file_task = MockFileTask("test.yml", "en", "zh-CN")
+    task = BatchTask(file_task=file_task, batch_index=1, start_index=0, end_index=1, texts=["İD port"])
+    task.translated_texts = ["友舰"]
+    glossary = {"ID": "舰", "port": "港"}
+
+    assert [warning["source_term"] for warning in validator.validate_batch(task, glossary)] == ["port"]
+    previous_hits = validator._build_index.cache_info().hits
+    assert GlossaryValidator().validate_batch(task, dict(glossary)) == validator.validate_batch(task, glossary)
+    assert validator._build_index.cache_info().hits == previous_hits + 2
+
+    glossary["ID"] = "新"
+    assert [warning["source_term"] for warning in validator.validate_batch(task, glossary)] == ["ID", "port"]
+    glossary["ID"] = glossary.pop("ID")
+    assert [warning["source_term"] for warning in validator.validate_batch(task, glossary)] == ["port", "ID"]
+
+    glossary["ID"] = "舰"
+    file_task.target_lang["code"] = "en"
+    warnings = validator.validate_batch(task, glossary)
+    assert [warning["source_term"] for warning in warnings] == ["port", "ID"]
+    assert warnings[1]["source_count"] == 1
+    assert warnings[1]["translated_count"] == 0
+    assert warnings[1]["batch_id"] == 1
+    assert warnings[1]["file_path"] == "test.yml"

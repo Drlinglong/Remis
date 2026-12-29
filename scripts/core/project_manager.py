@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 from scripts.core.project_json_manager import ProjectJsonManager
 from scripts.core.services.kanban_service import KanbanService
+from scripts.core.services.project_manifest_scope import discover_project_files
 from scripts.core.services.project_import_policy import check_project_import_source, resolve_project_import_paths
 from scripts.core.services.translation_archive_service import TranslationArchiveService
 from scripts.core.services.project_version_context import (
@@ -300,15 +301,13 @@ class ProjectManager:
                     logger.error(f"Failed to persist normalized source_path for project {project_id}: {exc}")
         return project_data
 
-    def _discover_project_files(self, project: Dict[str, Any]) -> Dict[str, Any]:
+    def _discover_project_files(self, project: Dict[str, Any], *, reuse=False) -> Dict[str, Any]:
         sidecar = read_project_sidecar(project["source_path"])
         config = sidecar.get("config", {}) if isinstance(sidecar.get("config"), dict) else {}
         raw_translation_dirs = config.get("translation_dirs", [])
-        translation_dirs = (
-            [resolve_path(path) for path in raw_translation_dirs if isinstance(path, str) and path]
-            if isinstance(raw_translation_dirs, list)
-            else []
-        )
+        translation_dirs = [
+            resolve_path(path) for path in raw_translation_dirs if isinstance(path, str) and path
+        ] if isinstance(raw_translation_dirs, list) else []
         kanban = sidecar.get("kanban", {}) if isinstance(sidecar.get("kanban"), dict) else {}
         tasks = kanban.get("tasks", {}) if isinstance(kanban.get("tasks"), dict) else {}
         status_by_file_id = {
@@ -316,7 +315,8 @@ class ProjectManager:
             for task_id, task in tasks.items()
             if isinstance(task, dict) and isinstance(task.get("status"), str)
         }
-        return self.file_service.discover_files(
+        return discover_project_files(
+            self, reuse=reuse,
             project_id=project.get("project_id") or project.get("id"),
             source_path=project["source_path"],
             translation_dirs=translation_dirs,
@@ -339,12 +339,12 @@ class ProjectManager:
             )
         return project
 
-    async def refresh_project_files(self, project_id: str) -> Dict[str, Any]:
+    async def refresh_project_files(self, project_id: str, *, _reuse=False) -> Dict[str, Any]:
         """Return a fresh, read-only disk manifest for the project."""
         project = await self._get_project_for_discovery(project_id)
         if not project:
             raise ValueError(f"Project {project_id} not found")
-        return self._discover_project_files(project)
+        return self._discover_project_files(project, reuse=_reuse)
 
     async def repair_project_metadata(self, project_id: str) -> Dict[str, Any]:
         """
@@ -649,7 +649,7 @@ class ProjectManager:
 
     async def get_project_files(self, project_id: str) -> List[Dict[str, Any]]:
         """Return the current transient disk manifest's file list."""
-        manifest = await self.refresh_project_files(project_id)
+        manifest = await self.refresh_project_files(project_id, _reuse=True)
         return manifest["files"]
 
     async def get_dashboard_stats(self) -> Dict[str, Any]:

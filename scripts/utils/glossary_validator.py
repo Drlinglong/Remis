@@ -1,25 +1,93 @@
 # scripts/utils/glossary_validator.py
 import logging
 import re
+from dataclasses import dataclass
+from functools import lru_cache
+from threading import Lock
 from typing import List, Dict, Any
 
 from scripts.utils import i18n
-# Assuming BatchTask is available from scripts.core.parallel_processor
-# We will handle the exact import path later if needed.
 from scripts.core.parallel_types import BatchTask
+
+# These four code points share an ASCII letter's re.IGNORECASE equivalence class.
+# Translate one-to-one to keep the original word boundaries and offsets.
+_ASCII_IGNORECASE = str.maketrans("ABCDEFGHIJKLMNOPQRSTUVWXYZ\u0130\u0131\u017f\u212a", "abcdefghijklmnopqrstuvwxyziisk")
+_index_lock = Lock()
+
+
+def _fold_ascii(text: str) -> str:
+    return text.lower() if text.isascii() else text.translate(_ASCII_IGNORECASE)
+
+
+def _is_word_character(char: str) -> bool:
+    return char == "_" or char.isalnum()
+
+
+def _uses_word_boundaries(lang_code: str) -> bool:
+    return not any(lang in lang_code for lang in ("zh", "ja", "ko"))
+
+
+@dataclass(frozen=True)
+class _TermCounter:
+    term: str
+    boundaries: tuple[bool, bool] | None = None
+    pattern: re.Pattern[str] | None = None
+
+    def count(self, text: str, folded: str) -> int:
+        if self.pattern is not None:
+            return len(self.pattern.findall(text))
+        if self.boundaries is None:
+            return folded.count(self.term)
+
+        count = offset = 0
+        before_word, after_word = self.boundaries
+        while (start := folded.find(self.term, offset)) != -1:
+            end = start + len(self.term)
+            before = _is_word_character(folded[start - 1]) if start else False
+            after = _is_word_character(folded[end]) if end < len(folded) else False
+            if before == before_word and after == after_word:
+                count += 1
+                offset = end
+            else:
+                offset = start + 1
+        return count
+
 
 class GlossaryValidator:
     """
     Validates translation consistency against a glossary.
     """
 
-    def _get_pattern_for_lang(self, term: str, lang_code: str) -> str:
+    @staticmethod
+    def _get_pattern_for_lang(term: str, lang_code: str) -> str:
         """根据语言代码，为术语生成合适的正则表达式模式。"""
-        is_cjk = any(lang in lang_code for lang in ['zh', 'ja', 'ko'])
-        if is_cjk:
-            return re.escape(term)
-        else:
+        if _uses_word_boundaries(lang_code):
             return r'\b' + re.escape(term) + r'\b'
+        return re.escape(term)
+
+    @classmethod
+    def _compile_counter(cls, term: str, lang_code: str) -> _TermCounter:
+        if not term or not term.isascii():
+            pattern = cls._get_pattern_for_lang(term, lang_code)
+            return _TermCounter(term, pattern=re.compile(pattern, re.IGNORECASE))
+        if _uses_word_boundaries(lang_code):
+            boundaries = (not _is_word_character(term[0]), not _is_word_character(term[-1]))
+            return _TermCounter(term.lower(), boundaries)
+        return _TermCounter(term.lower())
+
+    @classmethod
+    @lru_cache(maxsize=4)
+    def _build_index(cls, pairs: tuple[tuple[str, str], ...], source_lang: str, target_lang: str) -> tuple:
+        entries = []
+        for source_term, target_term in pairs:
+            try:
+                source_counter = cls._compile_counter(source_term, source_lang)
+                target_counter = cls._compile_counter(target_term, target_lang)
+            except re.error as exc:
+                logging.warning("Skipping glossary term due to regex error: %s", exc)
+                continue
+            entries.append((source_term, target_term, source_counter, target_counter))
+        return tuple(entries)
 
     def validate_batch(self, task: BatchTask, glossary: Dict[str, str]) -> List[Dict[str, Any]]:
         """
@@ -45,18 +113,22 @@ class GlossaryValidator:
         target_lang_code = task.file_task.target_lang.get("code", "").lower()
         source_lang_code = task.file_task.source_lang.get("code", "").lower()
 
-        for source_term, target_term in glossary.items():
-            try:
-                source_pattern = self._get_pattern_for_lang(source_term, source_lang_code)
-                target_pattern = self._get_pattern_for_lang(target_term, target_lang_code)
+        # Validation workers may share a glossary, including when a fresh mapping
+        # is built for each batch. The ordered contents detect edits and preserve
+        # the warning order. Serialize the lookup to avoid duplicate cold builds.
+        pairs = tuple(glossary.items())
+        with _index_lock:
+            index = self._build_index(pairs, source_lang_code, target_lang_code)
+        folded_original = _fold_ascii(original_chunk)
+        folded_translated = _fold_ascii(translated_chunk)
 
-                source_count = len(re.findall(source_pattern, original_chunk, re.IGNORECASE))
-                translated_count = len(re.findall(target_pattern, translated_chunk, re.IGNORECASE))
-            except re.error as e:
-                logging.warning(f"Skipping glossary term due to regex error: {e}")
+        for source_term, target_term, source_counter, target_counter in index:
+            source_count = source_counter.count(original_chunk, folded_original)
+            if not source_count:
                 continue
+            translated_count = target_counter.count(translated_chunk, folded_translated)
 
-            if source_count > 0 and source_count != translated_count:
+            if source_count != translated_count:
                 warnings.append({
                     "level": "warning",
                     "file_path": file_path,

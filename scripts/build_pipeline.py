@@ -556,6 +556,7 @@ def pyinstaller_command(env_pyinstaller, add_data_args, web_server_script):
         f'--hidden-import pypinyin --hidden-import pypinyin.seg --hidden-import pypinyin.style '
         f'--hidden-import pykakasi --hidden-import jaconv '
         f'--hidden-import jamo '
+        f'--collect-submodules rapidfuzz '
         f'{add_data_args} '
         f'"{web_server_script}"'
     )

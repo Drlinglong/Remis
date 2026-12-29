@@ -3,6 +3,13 @@
 import re
 from collections import defaultdict
 
+try:
+    from rapidfuzz.distance import Levenshtein as _native_levenshtein
+    from rapidfuzz.process import extractOne as _native_extract_one
+except (ImportError, OSError):
+    _native_levenshtein = None
+    _native_extract_one = None
+
 
 def _tokens(text: str, language: str) -> list[str]:
     if language in {"zh-CN", "zh-TW", "ja", "ko"}:
@@ -37,6 +44,7 @@ class BatchFuzzyMatcher:
             if len(word) >= 3:
                 self.by_length[len(word)].append(word)
         self.matches = {}
+        self.candidates_by_length = {}
 
     def _contains(self, word: str) -> bool:
         if len(word) < 2:
@@ -46,13 +54,24 @@ class BatchFuzzyMatcher:
         if len(word) < 3:
             return False
         if word not in self.matches:
-            limit = max(1, len(word) // 4)
-            self.matches[word] = any(
-                _distance(word, other, limit) <= limit
-                for length in range(len(word) - limit, len(word) + limit + 1)
-                for other in self.by_length.get(length, ())
-            )
+            self.matches[word] = self._has_nearby_word(word)
         return self.matches[word]
+
+    def _has_nearby_word(self, word: str) -> bool:
+        size = len(word)
+        limit = max(1, size // 4)
+        if size not in self.candidates_by_length:
+            self.candidates_by_length[size] = [
+                candidate
+                for length in range(size - limit, size + limit + 1)
+                for candidate in self.by_length.get(length, ())
+            ]
+        candidates = self.candidates_by_length[size]
+        if _native_extract_one is not None:
+            return _native_extract_one(
+                word, candidates, scorer=_native_levenshtein.distance, score_cutoff=limit,
+            ) is not None
+        return any(_distance(word, candidate, limit) <= limit for candidate in candidates)
 
     def confidence(self, term: str) -> float | None:
         tokens = _tokens(term, self.language)
@@ -63,7 +82,13 @@ class BatchFuzzyMatcher:
             if min(len(term), len(self.text)) < 3:
                 return None
             limit = max(1, len(term) // 4)
-            distance = _distance(term, self.text, limit)
+            if abs(len(term) - len(self.text)) > limit:
+                return None
+            distance = (
+                _native_levenshtein.distance(term, self.text, score_cutoff=limit)
+                if _native_levenshtein is not None
+                else _distance(term, self.text, limit)
+            )
             return 0.6 - (distance / limit) * 0.3 if distance <= limit else None
         ratio = sum(self._contains(word) for word in tokens) / len(tokens)
         return 0.3 + (ratio * 0.3) if ratio > 0.5 else None

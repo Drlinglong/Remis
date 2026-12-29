@@ -13,6 +13,14 @@ from scripts.core.loc_parser import unescape_value
 from scripts.utils.i18n_utils import iso_to_paradox
 from scripts.schemas.common import LanguageCode
 from scripts.core import surviving_mars_csv
+from scripts.core.paradox_localization_parser import parse_text
+from scripts.core.services.paradox_proofreading_changes import (
+    insert_template_rows,
+    map_comment_patch_ranges,
+    patch_paradox_translations,
+    render_proofread_template,
+)
+from scripts.core.services.project_manifest_scope import reuse_project_files
 from scripts.core.services.review_document_archive import matches_review_baseline, read_review_archive
 
 if TYPE_CHECKING:
@@ -455,6 +463,7 @@ class ProofreadingService:
             if entry["translation"]
         }
 
+    @reuse_project_files
     async def get_proofread_data(self, project_id: str, file_id: str) -> Dict[str, Any]:
         project, target_file_path = await self._resolve_target_file_path(project_id, file_id)
         from scripts.core.game_adapters.registry import resource_adapter
@@ -497,11 +506,13 @@ class ProofreadingService:
             # Disk State
             disk_translation_map = {}
             target_lines = original_lines
-            if os.path.exists(target_file_path):
+            if any("entry" not in item for item in key_map.values()):
                 target_lines, target_texts, target_map = QuoteExtractor.extract_from_file(target_file_path)
-                for i, text in enumerate(target_texts):
-                    if i in target_map:
-                        disk_translation_map[target_map[i]['key_part'].strip()] = self._normalize_translation_value(text)
+                disk_translation_map = {target_map[i]['key_part'].strip(): text for i, text in enumerate(target_texts)}
+            else:
+                with open(target_file_path, "r", encoding="utf-8-sig", newline="") as handle:
+                    target_lines = handle.readlines()
+                disk_translation_map = {entry.key: entry.value for entry in parse_text("".join(target_lines)).entries}
 
             entries = []
             ai_translated_texts = []
@@ -645,6 +656,35 @@ class ProofreadingService:
             ) from exc
         return True
 
+    def _patch_target_comments(self, source_lines, target_lines, patches):
+        if not patches:
+            return target_lines
+        source_blocks = self._collect_structure_blocks(source_lines, "comment")
+        target_blocks = self._collect_structure_blocks(target_lines, "comment")
+        return self._apply_structure_patches(target_lines, map_comment_patch_ranges(source_blocks, target_blocks, patches))
+
+    def _render_missing_rows(
+        self, source_lines, texts, key_map, edited_text, changes, missing, source_lang, current_lang,
+    ):
+        translations = {entry.key: entry.value for entry in parse_text(edited_text).entries}
+        translations.update({entry["key"]: entry["translation"] for entry in changes})
+        rendered = render_proofread_template(source_lines, texts, key_map, translations, source_lang, current_lang)
+        preserved_comments = self._build_preserved_comment_patches(rendered, edited_text.splitlines(keepends=True))
+        rendered = self._apply_structure_patches(rendered, preserved_comments)
+        return insert_template_rows("".join(rendered), edited_text, missing)
+
+    def _render_customizable_localization(
+        self, source_lines, texts, key_map, target_lines, entries, patches, source_lang, current_lang,
+    ):
+        translations = {entry["key"]: self._normalize_translation_value(entry["translation"]) for entry in entries}
+        normalized_texts = [self._normalize_translation_value(text) for text in texts]
+        rendered = render_proofread_template(source_lines, normalized_texts, key_map, translations, source_lang, current_lang)
+        comment_patches = self._build_preserved_comment_patches(source_lines, target_lines)
+        merged_patches = {(patch["line_start"], patch["line_end"]): patch for patch in comment_patches}
+        merged_patches.update({(patch["line_start"], patch["line_end"]): patch for patch in (patches or [])})
+        return "".join(self._apply_structure_patches(rendered, list(merged_patches.values())))
+
+    @reuse_project_files
     async def save_proofread_data(
         self,
         project_id: str,
@@ -689,62 +729,54 @@ class ProofreadingService:
                 )
             filename = os.path.basename(target_file_path)
             current_lang = self._detect_paradox_language(target_file_path, filename)
-            
-            current_lang_key = f"l_{current_lang}"
             iso_source = project.get('source_language', 'en')
             disk_source_lang = iso_to_paradox(iso_source)
-            source_lang_key = f"l_{disk_source_lang}"
 
-            # 2. Locate Template
             if current_lang == disk_source_lang:
                 template_file_path = target_file_path
             else:
                 template_file_path = await self.find_source_template(target_file_path, disk_source_lang, current_lang, project_id)
-            
             if not template_file_path or not os.path.exists(template_file_path):
                 template_file_path = target_file_path
 
-            # 3. Read Template and Prepare Data
+            previous = Path(target_file_path).read_bytes()
+            if hashlib.sha256(previous).hexdigest() != current_revision:
+                raise ProofreadingConflictError("The proofreading target changed after it was loaded.")
+            encoding = 'utf-8-sig' if previous.startswith(codecs.BOM_UTF8) else 'utf-8'
+            target_text = previous.decode(encoding)
+            target_lines = target_text.splitlines(keepends=True)
             original_lines, texts_to_translate, key_map = QuoteExtractor.extract_from_file(template_file_path)
-            texts_to_translate = [self._normalize_translation_value(text) for text in texts_to_translate]
-            target_lines, _, _ = QuoteExtractor.extract_from_file(target_file_path)
-            user_translation_map = {
-                e['key']: self._normalize_translation_value(e['translation'])
-                for e in entries_list
-            }
-            
-            translated_texts = []
-            for i, text in enumerate(texts_to_translate):
-                key = key_map[i]['key_part'].strip()
-                translated_texts.append(user_translation_map.get(key, text))
-                
-            # 4. Patch and Write
-            patched_lines = patch_file_content(original_lines, texts_to_translate, translated_texts, key_map, source_lang_key, current_lang_key)
-            preserved_patches = self._build_preserved_comment_patches(original_lines, target_lines)
-            merged_patches = {
-                (patch["line_start"], patch["line_end"]): patch
-                for patch in preserved_patches
-            }
-            merged_patches.update({
-                (patch["line_start"], patch["line_end"]): patch
-                for patch in (structure_patches or [])
-            })
-            patched_lines = self._apply_structure_patches(patched_lines, list(merged_patches.values()))
-            
-            _atomic_write_lines(target_file_path, patched_lines)
+            if any("entry" not in item for item in key_map.values()):
+                edited_text = self._render_customizable_localization(
+                    original_lines, texts_to_translate, key_map, target_lines, entries_list,
+                    structure_patches, disk_source_lang, current_lang,
+                )
+                changes = entries_list
+            else:
+                target_with_comments = "".join(self._patch_target_comments(original_lines, target_lines, structure_patches))
+                edited_text, changes, missing = patch_paradox_translations(
+                    target_with_comments, key_map, entries_list, self._normalize_translation_value,
+                )
+                if missing:
+                    edited_text = self._render_missing_rows(
+                        original_lines, texts_to_translate, key_map, edited_text,
+                        changes, missing, disk_source_lang, current_lang,
+                    )
 
-            # Incremental translation reads this archive baseline, not the file.
-            self._sync_archive_baseline(
-                project,
-                template_file_path,
-                target_file_path,
-                target_lines,
-                entries_list,
-                current_lang,
-                project_id,
-            )
+            if _file_revision(target_file_path) != current_revision:
+                raise ProofreadingConflictError("The proofreading target changed after it was loaded.")
+            if edited_text != target_text:
+                _atomic_write_lines(target_file_path, [edited_text], encoding=encoding)
+            saved_revision = _file_revision(target_file_path)
+            if saved_revision != hashlib.sha256(edited_text.encode(encoding)).hexdigest():
+                raise ProofreadingConflictError("The proofreading target changed during the save.")
+            if changes:
+                # Incremental translation reads the archive baseline for committed edits.
+                self._sync_archive_baseline(
+                    project, template_file_path, target_file_path, [target_text],
+                    changes, current_lang, project_id, encoding=encoding,
+                )
 
-            # 5. Update project-local workflow state
             await self.project_manager.update_file_status_with_kanban_sync(
                 project_id,
                 file_id,
@@ -752,7 +784,7 @@ class ProofreadingService:
             )
             return {
                 "status": "success",
-                "document_revision": _file_revision(target_file_path),
+                "document_revision": saved_revision,
             }
 
         except ProofreadingConflictError:

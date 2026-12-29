@@ -8,6 +8,7 @@ import json
 
 from scripts.utils import i18n
 from scripts.app_settings import PROJECT_ROOT, MODS_CACHE_DB_PATH
+from scripts.core.archive_entry_lookup import file_path_where_clause, read_version_entries
 from scripts.core.archive_operation import archive_operation
 from scripts.core.archive_result_persistence import source_entry_rows
 from scripts.core.archive_shell_identity import create_shell_identity_table, shell_snapshot_hash
@@ -355,6 +356,19 @@ class ArchiveManager:
         )
         return cursor.fetchone()
 
+    def _get_preferred_version_id(self, cursor: sqlite3.Cursor, mod_id: int, language: str) -> Optional[int]:
+        """Resolve the baseline without aggregating translations when it cannot change the choice."""
+        versions = cursor.execute(
+            "SELECT version_id FROM source_versions WHERE mod_id = ? LIMIT 2", (mod_id,)
+        ).fetchall()
+        if len(versions) < 2:
+            return versions[0]["version_id"] if versions else None
+
+        row = self._get_latest_version_row(cursor, mod_id, language=language, require_translations=True)
+        if row is None:
+            row = self._get_latest_version_row(cursor, mod_id)
+        return row["version_id"] if row is not None else None
+
     @archive_operation
     def create_source_version(self, mod_id: int, all_files_data: List[Dict], *, shell_config=None) -> Optional[int]:
         """阶段二: 计算哈希，如果不存在则创建源版本快照"""
@@ -537,73 +551,14 @@ class ArchiveManager:
         
         if not mod_id: return []
 
-        ver_row = self._get_latest_version_row(cursor, mod_id, language=language, require_translations=True)
-        if not ver_row:
-            ver_row = self._get_latest_version_row(cursor, mod_id, require_translations=False)
-        if not ver_row: return []
-        return self._get_version_entries(cursor, ver_row['version_id'], language, file_path, limit)
+        version_id = self._get_preferred_version_id(cursor, mod_id, language)
+        if version_id is None:
+            return []
+        return self._get_version_entries(cursor, version_id, language, file_path, limit)
 
     def _get_version_entries(self, cursor, version_id, language, file_path=None, limit=None):
-        if file_path:
-            path_candidates = self._build_file_path_candidates(self._normalize_archive_file_path(file_path))
-            query = (
-                "SELECT source_entry_id, entry_key, source_text, file_path FROM source_entries "
-                f"WHERE version_id = ? AND {self._build_file_path_where_clause(path_candidates)}"
-            )
-            params = (version_id, *path_candidates)
-        else:
-            query = "SELECT source_entry_id, entry_key, source_text, file_path FROM source_entries WHERE version_id = ?"
-            params = (version_id,)
-
-        if limit:
-            query += f" LIMIT {int(limit)}"
-
-        cursor.execute(query, params)
-        source_rows = cursor.fetchall()
-        
-        if not source_rows:
-            return []
-
-        deep_query = '''
-            SELECT s.entry_key, t.translated_text
-            FROM translated_entries t
-            JOIN source_entries s ON t.source_entry_id = s.source_entry_id
-            WHERE s.version_id = ? AND t.language_code = ?
-        '''
-        deep_params = [version_id, language]
-        if file_path:
-            deep_query += f" AND {self._build_file_path_where_clause(path_candidates, table_alias='s')}"
-            deep_params.extend(path_candidates)
-        
-        deep_query += " ORDER BY t.last_translated_at ASC"
-        
-        cursor.execute(deep_query, tuple(deep_params))
-        trans_rows = cursor.fetchall()
-        
-        translation_map = {}
-        for row in trans_rows:
-            ek = row['entry_key']
-            if ek.endswith(":"):
-                ek = ek[:-1].strip()
-            translation_map[ek] = row['translated_text']
-
-        results = []
-        for s_row in source_rows:
-            lookup_key = s_row['entry_key']
-            if lookup_key.endswith(":"):
-                lookup_key = lookup_key[:-1].strip()
-                
-            original = s_row['source_text']
-            translation = translation_map.get(lookup_key, None)
-            
-            results.append({
-                "key": lookup_key,
-                "original": original if original is not None else "",
-                "translation": translation,
-                "file_path": s_row["file_path"] or ""
-            })
-            
-        return results
+        candidates = self._build_file_path_candidates(self._normalize_archive_file_path(file_path)) if file_path else []
+        return read_version_entries(cursor, version_id, language, candidates, limit)
 
     @archive_operation
     def get_source_entry(
@@ -663,7 +618,7 @@ class ArchiveManager:
         params = list(base_params)
         if normalized_file_path:
             path_candidates = self._build_file_path_candidates(normalized_file_path)
-            query += f" AND {self._build_file_path_where_clause(path_candidates)}"
+            query += f" AND {file_path_where_clause(path_candidates)}"
             params.extend(path_candidates)
 
         query += " ORDER BY source_entry_id DESC LIMIT 1"
@@ -751,12 +706,6 @@ class ArchiveManager:
 
         return candidates or [normalized]
 
-    def _build_file_path_where_clause(self, candidates: List[str], table_alias: str = "") -> str:
-        column = f"{table_alias}.file_path" if table_alias else "file_path"
-        comparisons = [f"{column} = ?" for _ in candidates]
-        comparisons.append(f"{column} IS NULL")
-        return "(" + " OR ".join(comparisons) + ")"
-
     def _find_source_entry_id(
         self,
         cursor: sqlite3.Cursor,
@@ -764,13 +713,19 @@ class ArchiveManager:
         entry_key: str,
         file_path_candidates: List[str],
     ):
+        # A combined OR with IS NULL can force a version-wide scan per key.
+        # Probe the existing (version_id, file_path, entry_key) index in
+        # specificity order, including legacy pathless entries only as fallback.
         query = (
             "SELECT source_entry_id FROM source_entries "
-            f"WHERE version_id = ? AND entry_key = ? AND {self._build_file_path_where_clause(file_path_candidates)}"
+            "WHERE version_id = ? AND file_path IS ? AND entry_key = ?"
         )
-        params = (version_id, entry_key, *file_path_candidates)
-        cursor.execute(query, params)
-        return cursor.fetchone()
+        for path in (*file_path_candidates, None):
+            cursor.execute(query, (version_id, path, entry_key))
+            row = cursor.fetchone()
+            if row is not None:
+                return row
+        return None
 
     @archive_operation
     def close(self):
