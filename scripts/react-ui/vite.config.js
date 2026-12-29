@@ -43,7 +43,7 @@ export default defineConfig({
   base: './',
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
-    __APP_RELEASE_DATE__: JSON.stringify(packageJson.releaseDate),
+    __APP_RELEASE_DATE__: JSON.stringify(buildChannel === 'agent-preview' ? packageJson.previewReleaseDate : packageJson.releaseDate),
   },
   server: {
     port: 5174,

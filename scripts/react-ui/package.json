@@ -3,6 +3,7 @@
   "private": true,
   "version": "3.7.0",
   "releaseDate": "2026-12-28",
+  "previewReleaseDate": "2026-12-30",
   "type": "module",
   "engines": {
     "node": ">=22.22.0 <23"
